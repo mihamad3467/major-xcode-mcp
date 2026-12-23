@@ -1,0 +1,8 @@
+Package: major-xcode-sample
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: MAJOR XCODE MCP <noreply@example.com>
+Description: Sample Debian package built by MAJOR XCODE MCP via GitHub Actions
+ Built cleanly from examples/hello.c on an isolated Ubuntu runner.

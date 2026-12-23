@@ -6,11 +6,11 @@ on:
       source_file:
         description: "Source file path relative to repo root"
         required: false
-        default: "examples/WelcomeBanner.m"
+        default: "examples/TikTokMAJOR_AllInOne.m"
       output_name:
         description: "Output dylib base name"
         required: false
-        default: "WelcomeBanner"
+        default: "TikTokMAJOR"
 
 jobs:
   build-ios-dylib:
@@ -22,23 +22,22 @@ jobs:
       - name: Compile unsigned ARM64 iOS dylib
         shell: bash
         run: |
-          SRC="${{ github.event.inputs.source_file || 'examples/WelcomeBanner.m' }}"
-          OUT="$(echo "${{ github.event.inputs.output_name || 'WelcomeBanner' }}" | tr -cd 'A-Za-z0-9._-')"
+          SRC="${{ github.event.inputs.source_file || 'examples/TikTokMAJOR_AllInOne.m' }}"
+          OUT="$(echo "${{ github.event.inputs.output_name || 'TikTokMAJOR' }}" | tr -cd 'A-Za-z0-9_-')"
           case "$SRC" in *".."*|/*) echo "Invalid source path"; exit 1 ;; esac
           test -f "$SRC"
           SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
           mkdir -p dist
-          xcrun --sdk iphoneos clang -dynamiclib -arch arm64 -fobjc-arc \
-            -isysroot "$SDK_PATH" -mios-version-min=15.0 \
-            -framework UIKit -framework Foundation \
-            -O2 -o "dist/${OUT}.dylib" "$SRC"
+          xcrun --sdk iphoneos clang -dynamiclib -arch arm64 -fobjc-arc -mios-version-min=15.0 \
+            -isysroot "$SDK_PATH" \
+            -framework UIKit -framework Foundation -framework Photos -framework LocalAuthentication -framework QuartzCore \
+            -o "dist/${OUT}.dylib" "$SRC"
+          echo "NOTE: Unsigned iOS binary requires legitimate Apple code signing to install on standard devices." > dist/NOTICE.txt
           file "dist/${OUT}.dylib"
           otool -L "dist/${OUT}.dylib"
-          echo "NOTE: Unsigned iOS binary requires legitimate Apple code signing to install on standard devices." > dist/NOTICE.txt
-          echo "OUT=${OUT}" >> "$GITHUB_ENV"
 
       - name: Upload dylib artifact
         uses: actions/upload-artifact@v4
         with:
-          name: "${{ env.OUT }}-ios-arm64-dylib-unsigned"
-          path: "dist/*"
+          name: ${{ github.event.inputs.output_name || 'TikTokMAJOR' }}-ios-arm64-dylib-unsigned
+          path: dist/

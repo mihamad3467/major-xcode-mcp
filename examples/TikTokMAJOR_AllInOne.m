@@ -1,4 +1,4 @@
-// TikTokMAJOR_AllInOne.m — v0.6 (Major Tweaks v0.6 Pill Button, Photos-Only Auto Cleanup, BiDi Fix, Zero Swizzles, Honest Hooks)
+// TikTokMAJOR_AllInOne.m — v0.7 (Custom Download Sheet with Fixed Arabic, Button Above Manage Posts, Locked Developer Telegram)
 
 
 // ===== TikTokMAJOR.h =====
@@ -10,7 +10,7 @@
 
 #define MAJOR_TWEAK_NAME        @"TikTok MAJOR"
 #define MAJOR_TWEAK_VERSION     @"0.2"
-#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.6"
+#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.7"
 #define MAJOR_AUTHOR            @"MAJOR"
 #define MAJOR_TAGLINE           @"Your TikTok. Your Control."
 #define MAJOR_BUNDLE_SUITE      @"com.major.tiktokmajor"
@@ -513,18 +513,18 @@ NS_ASSUME_NONNULL_END
 
 - (void)buildDictionaries {
     self.en = @{
-        @"welcome.title": @"Welcome to TikTok MAJOR v0.6",
+        @"welcome.title": @"Welcome to TikTok MAJOR v0.7",
         @"welcome.subtitle": @"Your TikTok. Your Control.",
         @"welcome.enter": @"Enter",
         @"welcome.help": @"Help",
-        @"welcome.badge": @"MAJOR v0.6 • iOS TWEAK",
+        @"welcome.badge": @"MAJOR v0.7 • iOS TWEAK",
 
-        @"settings.title": @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.6",
+        @"settings.title": @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.7",
         @"settings.close": @"Done",
         @"settings.search": @"Search features...",
         @"settings.language": @"Language",
         @"settings.accent": @"Accent Color",
-        @"settings.help_url": @"Official Telegram Channel",
+        @"settings.help_url": @"Official Developer Telegram",
         @"settings.help_url_prompt": @"Enter Help URL",
         @"settings.save": @"Save",
         @"settings.cancel": @"Cancel",
@@ -553,8 +553,8 @@ NS_ASSUME_NONNULL_END
 
         @"tool.downloader": @"Quick Media Downloader",
         @"tool.downloader_desc": @"Download an accessible MP4 or image by direct URL.",
-        @"tool.downloader_prompt": @"Paste direct media URL (https://...)",
-        @"tool.download_btn": @"Download",
+        @"tool.downloader_prompt": @"Paste a direct MP4 or image URL",
+        @"tool.download_btn": @"Save to Photos",
         @"tool.downloading": @"Downloading...",
         @"tool.download_done": @"Saved successfully.",
         @"tool.download_fail": @"Download failed: %@",
@@ -564,7 +564,7 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"Export Settings Backup",
         @"tool.restore": @"Restore Settings Backup",
         @"tool.clear_cache": @"Clear MAJOR Local Cache",
-        @"tool.about": @"About TikTok MAJOR v0.6",
+        @"tool.about": @"About TikTok MAJOR v0.7",
         @"tool.auth_reason": @"Authenticate to open Hack MAJOR settings",
         @"tool.auth_failed": @"Authentication failed.",
         @"tool.saved_photos": @"Saved directly to Photos app ✅",
@@ -576,18 +576,18 @@ NS_ASSUME_NONNULL_END
     };
 
     self.ar = @{
-        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.6",
+        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.7",
         @"welcome.subtitle": @"تيك توك بطريقتك. تحكمك الكامل.",
         @"welcome.enter": @"دخول",
         @"welcome.help": @"مساعدة",
-        @"welcome.badge": @"MAJOR v0.6 • أداة iOS",
+        @"welcome.badge": @"MAJOR v0.7 • أداة iOS",
 
-        @"settings.title": @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.6",
+        @"settings.title": @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.7",
         @"settings.close": @"إغلاق",
         @"settings.search": @"ابحث عن ميزة...",
         @"settings.language": @"اللغة",
         @"settings.accent": @"اللون المميز",
-        @"settings.help_url": @"قناة التلغرام الرسمية",
+        @"settings.help_url": @"حساب المطور الرسمي على تلغرام",
         @"settings.help_url_prompt": @"أدخل رابط المساعدة",
         @"settings.save": @"حفظ",
         @"settings.cancel": @"إلغاء",
@@ -616,8 +616,8 @@ NS_ASSUME_NONNULL_END
 
         @"tool.downloader": @"التحميل السريع للوسائط",
         @"tool.downloader_desc": @"حمّل ملف MP4 أو صورة متاحة عبر رابط مباشر.",
-        @"tool.downloader_prompt": @"الصق رابط الوسائط المباشر (https://...)",
-        @"tool.download_btn": @"تحميل",
+        @"tool.downloader_prompt": @"الصق رابط فيديو أو صورة مباشر (MP4 / JPG)",
+        @"tool.download_btn": @"حفظ في الصور",
         @"tool.downloading": @"جاري التحميل...",
         @"tool.download_done": @"تم الحفظ بنجاح.",
         @"tool.download_fail": @"فشل التحميل: %@",
@@ -627,7 +627,7 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"نسخ احتياطي للإعدادات",
         @"tool.restore": @"استعادة الإعدادات",
         @"tool.clear_cache": @"مسح الكاش المحلي",
-        @"tool.about": @"حول TikTok MAJOR v0.6",
+        @"tool.about": @"حول TikTok MAJOR v0.7",
         @"tool.auth_reason": @"تحقق من هويتك لفتح إعدادات Hack MAJOR",
         @"tool.auth_failed": @"فشل التحقق من الهوية.",
         @"tool.saved_photos": @"تم الحفظ في تطبيق الصور مباشرة ✅",
@@ -1852,7 +1852,7 @@ didFinishDownloadingToURL:(NSURL *)location {
     [card addSubview:av];
 
     UILabel *title = [[UILabel alloc] initWithFrame:txtFrameTitle];
-    title.text = @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.6";
+    title.text = @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.7";
     title.textColor = UIColor.whiteColor;
     title.textAlignment = loc.naturalAlignment;
     title.font = [UIFont systemFontOfSize:19.0 weight:UIFontWeightBlack];
@@ -2258,6 +2258,197 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 
 // ===== MAJORQuickButton.m =====
+@interface MAJORQuickDownloadSheet : UIViewController <UITextFieldDelegate>
+@property (nonatomic, strong) UITextField *urlField;
+@property (nonatomic, strong) UILabel *statusLabel;
+@property (nonatomic, strong) UIButton *saveBtn;
+@property (nonatomic, copy) NSString *initialURL;
+@end
+
+@implementation MAJORQuickDownloadSheet
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    MAJORLocalization *loc = [MAJORLocalization shared];
+    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
+    BOOL isAR = loc.isArabic;
+
+    self.view.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.58];
+    if (@available(iOS 13.0, *)) {
+        self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    }
+
+    UIView *card = [[UIView alloc] init];
+    card.translatesAutoresizingMaskIntoConstraints = NO;
+    card.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.10 alpha:0.98];
+    card.layer.cornerRadius = 22.0;
+    card.layer.borderWidth = 1.4;
+    card.layer.borderColor = [accent colorWithAlphaComponent:0.55].CGColor;
+    card.semanticContentAttribute = isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
+    [self.view addSubview:card];
+
+    UILabel *titleLbl = [[UILabel alloc] init];
+    titleLbl.translatesAutoresizingMaskIntoConstraints = NO;
+    titleLbl.text = [loc t:@"tool.downloader"];
+    titleLbl.textColor = UIColor.whiteColor;
+    titleLbl.font = [UIFont systemFontOfSize:18.0 weight:UIFontWeightBold];
+    titleLbl.textAlignment = NSTextAlignmentCenter;
+    titleLbl.semanticContentAttribute = isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
+    [card addSubview:titleLbl];
+
+    UILabel *subLbl = [[UILabel alloc] init];
+    subLbl.translatesAutoresizingMaskIntoConstraints = NO;
+    subLbl.text = [loc t:@"tool.downloader_prompt"];
+    subLbl.textColor = [UIColor colorWithWhite:0.74 alpha:1.0];
+    subLbl.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightRegular];
+    subLbl.textAlignment = NSTextAlignmentCenter;
+    subLbl.numberOfLines = 2;
+    subLbl.semanticContentAttribute = isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
+    [card addSubview:subLbl];
+
+    UITextField *tf = [[UITextField alloc] init];
+    tf.translatesAutoresizingMaskIntoConstraints = NO;
+    tf.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.08];
+    tf.textColor = UIColor.whiteColor;
+    tf.font = [UIFont systemFontOfSize:14.0];
+    tf.layer.cornerRadius = 12.0;
+    tf.layer.borderWidth = 1.0;
+    tf.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.15].CGColor;
+    tf.keyboardType = UIKeyboardTypeURL;
+    tf.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    tf.autocorrectionType = UITextAutocorrectionTypeNo;
+    tf.clearButtonMode = UITextFieldViewModeWhileEditing;
+    tf.textAlignment = NSTextAlignmentLeft;
+    tf.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
+    tf.attributedPlaceholder = [[NSAttributedString alloc] initWithString:@"https://.../video.mp4"
+                                                               attributes:@{NSForegroundColorAttributeName: [UIColor colorWithWhite:0.45 alpha:1.0]}];
+    tf.leftView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 12, 44)];
+    tf.leftViewMode = UITextFieldViewModeAlways;
+    tf.delegate = self;
+    if (self.initialURL.length > 0) tf.text = self.initialURL;
+    [card addSubview:tf];
+    self.urlField = tf;
+
+    UILabel *statusLbl = [[UILabel alloc] init];
+    statusLbl.translatesAutoresizingMaskIntoConstraints = NO;
+    statusLbl.text = @"";
+    statusLbl.textColor = [UIColor systemOrangeColor];
+    statusLbl.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightMedium];
+    statusLbl.textAlignment = NSTextAlignmentCenter;
+    statusLbl.numberOfLines = 3;
+    statusLbl.semanticContentAttribute = isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
+    [card addSubview:statusLbl];
+    self.statusLabel = statusLbl;
+
+    UIButton *cancelBtn = [UIButton buttonWithType:UIButtonTypeSystem];
+    cancelBtn.translatesAutoresizingMaskIntoConstraints = NO;
+    [cancelBtn setTitle:[loc t:@"settings.cancel"] forState:UIControlStateNormal];
+    [cancelBtn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    cancelBtn.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.12];
+    cancelBtn.layer.cornerRadius = 14.0;
+    cancelBtn.titleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightSemibold];
+    [cancelBtn addTarget:self action:@selector(cancelTapped) forControlEvents:UIControlEventTouchUpInside];
+    [card addSubview:cancelBtn];
+
+    UIButton *saveBtn = [UIButton buttonWithType:UIButtonTypeSystem];
+    saveBtn.translatesAutoresizingMaskIntoConstraints = NO;
+    [saveBtn setTitle:[loc t:@"tool.download_btn"] forState:UIControlStateNormal];
+    [saveBtn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    saveBtn.backgroundColor = accent;
+    saveBtn.layer.cornerRadius = 14.0;
+    saveBtn.titleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightBold];
+    [saveBtn addTarget:self action:@selector(saveTapped) forControlEvents:UIControlEventTouchUpInside];
+    [card addSubview:saveBtn];
+    self.saveBtn = saveBtn;
+
+    [NSLayoutConstraint activateConstraints:@[
+        [card.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+        [card.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor constant:-40.0],
+        [card.widthAnchor constraintEqualToConstant:MIN(UIScreen.mainScreen.bounds.size.width - 40.0, 340.0)],
+
+        [titleLbl.topAnchor constraintEqualToAnchor:card.topAnchor constant:20.0],
+        [titleLbl.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
+        [titleLbl.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
+
+        [subLbl.topAnchor constraintEqualToAnchor:titleLbl.bottomAnchor constant:6.0],
+        [subLbl.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
+        [subLbl.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
+
+        [tf.topAnchor constraintEqualToAnchor:subLbl.bottomAnchor constant:14.0],
+        [tf.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
+        [tf.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
+        [tf.heightAnchor constraintEqualToConstant:44.0],
+
+        [statusLbl.topAnchor constraintEqualToAnchor:tf.bottomAnchor constant:8.0],
+        [statusLbl.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
+        [statusLbl.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
+
+        [saveBtn.topAnchor constraintEqualToAnchor:statusLbl.bottomAnchor constant:14.0],
+        [saveBtn.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
+        [saveBtn.heightAnchor constraintEqualToConstant:44.0],
+        [saveBtn.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-18.0],
+
+        [cancelBtn.topAnchor constraintEqualToAnchor:saveBtn.topAnchor],
+        [cancelBtn.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
+        [cancelBtn.heightAnchor constraintEqualToConstant:44.0],
+        [cancelBtn.trailingAnchor constraintEqualToAnchor:saveBtn.leadingAnchor constant:-10.0],
+        [cancelBtn.widthAnchor constraintEqualToAnchor:saveBtn.widthAnchor multiplier:0.85],
+    ]];
+}
+
+- (void)cancelTapped {
+    MAJORHapticTap(UIImpactFeedbackStyleLight);
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)saveTapped {
+    MAJORHapticTap(UIImpactFeedbackStyleMedium);
+    MAJORLocalization *loc = [MAJORLocalization shared];
+    NSString *raw = [self.urlField.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    NSURL *url = [NSURL URLWithString:raw];
+    if (!url || (![url.scheme.lowercaseString isEqualToString:@"https"] && ![url.scheme.lowercaseString isEqualToString:@"http"])) {
+        self.statusLabel.textColor = [UIColor systemOrangeColor];
+        self.statusLabel.text = loc.isArabic ? @"يرجى إدخال رابط مباشر صحيح." : @"Please enter a valid direct URL.";
+        return;
+    }
+
+    NSString *host = (url.host ?: @"").lowercaseString;
+    NSString *ext = (url.pathExtension ?: @"").lowercaseString;
+    BOOL looksLikeMedia = [@[@"mp4", @"mov", @"m4v", @"jpg", @"jpeg", @"png", @"webp", @"heic"] containsObject:ext];
+    if ([host containsString:@"vt.tiktok.com"] || ([host containsString:@"tiktok.com"] && !looksLikeMedia)) {
+        self.statusLabel.textColor = [UIColor systemOrangeColor];
+        self.statusLabel.text = loc.isArabic
+            ? @"هذا رابط صفحة ويب وليس ملف فيديو مباشر. للحفظ من تيك توك استخدم: مشاركة ← حفظ الفيديو، أو الصق رابط MP4 مباشر."
+            : @"This is a webpage link, not a direct media file. Use TikTok's Share → Save video, or paste a direct MP4 URL.";
+        return;
+    }
+
+    self.saveBtn.enabled = NO;
+    self.statusLabel.textColor = [UIColor colorWithWhite:0.82 alpha:1.0];
+    self.statusLabel.text = [loc t:@"tool.downloading"];
+
+    [[MAJORDownloader shared] downloadMediaFromURL:url preferredName:nil progress:nil completion:^(NSURL *localURL, NSError *error) {
+        if (error || !localURL) {
+            self.saveBtn.enabled = YES;
+            self.statusLabel.textColor = [UIColor systemRedColor];
+            self.statusLabel.text = [NSString stringWithFormat:[loc t:@"tool.download_fail"], error.localizedDescription ?: @"Unknown"];
+            return;
+        }
+        [[MAJORDownloader shared] saveFileToPhotosIfSupported:localURL fromPresenter:self completion:^(BOOL saved, NSString *msg) {
+            self.saveBtn.enabled = YES;
+            self.statusLabel.textColor = saved ? [UIColor systemGreenColor] : [UIColor systemOrangeColor];
+            self.statusLabel.text = msg;
+            if (saved) {
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.9 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    [self dismissViewControllerAnimated:YES completion:nil];
+                });
+            }
+        }];
+    }];
+}
+
+@end
+
 @interface MAJORQuickButton ()
 @property (nonatomic, strong) UIImageView *avatarView;
 @property (nonatomic, strong) UIButton *feedDownloadBtn;
@@ -2419,34 +2610,15 @@ didFinishDownloadingToURL:(NSURL *)location {
 
     UIViewController *top = MAJORTopViewController();
     if (!top) return;
-    MAJORLocalization *loc = [MAJORLocalization shared];
     NSString *clip = UIPasteboard.generalPasteboard.string ?: @"";
     BOOL autoClip = [[MAJORFeatureManager shared] isEnabled:@"dl_auto_clipboard"];
     BOOL hasURL = autoClip && ([clip hasPrefix:@"http://"] || [clip hasPrefix:@"https://"]);
 
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[loc t:@"tool.downloader"]
-                                                                   message:[loc t:@"tool.downloader_prompt"]
-                                                            preferredStyle:UIAlertControllerStyleAlert];
-    [alert addTextFieldWithConfigurationHandler:^(UITextField *tf) {
-        tf.placeholder = @"https://...";
-        tf.keyboardType = UIKeyboardTypeURL;
-        if (hasURL) tf.text = clip;
-    }];
-    [alert addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:[loc t:@"tool.download_btn"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-        NSString *raw = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-        NSURL *url = [NSURL URLWithString:raw];
-        if (!url || (![url.scheme.lowercaseString isEqualToString:@"https"] && ![url.scheme.lowercaseString isEqualToString:@"http"])) return;
-        [[MAJORDownloader shared] downloadMediaFromURL:url preferredName:nil progress:nil completion:^(NSURL *localURL, NSError *error) {
-            if (error || !localURL) return;
-            [[MAJORDownloader shared] saveFileToPhotosIfSupported:localURL fromPresenter:top completion:^(BOOL saved, NSString *msg) {
-                UIAlertController *done = [UIAlertController alertControllerWithTitle:MAJOR_TWEAK_NAME message:msg preferredStyle:UIAlertControllerStyleAlert];
-                [done addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-                [top presentViewController:done animated:YES completion:nil];
-            }];
-        }];
-    }]];
-    [top presentViewController:alert animated:YES completion:nil];
+    MAJORQuickDownloadSheet *sheet = [[MAJORQuickDownloadSheet alloc] init];
+    sheet.initialURL = hasURL ? clip : @"";
+    sheet.modalPresentationStyle = UIModalPresentationOverFullScreen;
+    sheet.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
+    [top presentViewController:sheet animated:YES completion:nil];
 }
 
 @end
@@ -2488,6 +2660,17 @@ static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
     BOOL matchClass = ([cls containsString:@"awesetting"] || [cls containsString:@"tiktoksetting"] || [cls containsString:@"settingsviewcontroller"]) &&
                       ![cls containsString:@"sub"] && ![cls containsString:@"item"];
     return (matchTitle || matchClass);
+}
+
+
+static UITableView *MAJORFindFirstTableView(UIView *root) {
+    if (!root) return nil;
+    if ([root isKindOfClass:[UITableView class]]) return (UITableView *)root;
+    for (UIView *sub in root.subviews) {
+        UITableView *found = MAJORFindFirstTableView(sub);
+        if (found) return found;
+    }
+    return nil;
 }
 
 @implementation MAJORRuntimeHooks
@@ -2565,6 +2748,42 @@ static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
 }
 
 + (void)injectSettingsBarButtonInto:(UIViewController *)vc {
+    // 1) Try placing sleek "𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.7" card RIGHT ABOVE "إدارة المنشورات" (tableHeaderView)
+    UITableView *tv = [vc isKindOfClass:[UITableViewController class]] ? ((UITableViewController *)vc).tableView : MAJORFindFirstTableView(vc.view);
+    if (tv && tv.tableHeaderView.tag != 770077) {
+        CGFloat w = tv.bounds.size.width > 0 ? tv.bounds.size.width : UIScreen.mainScreen.bounds.size.width;
+        UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, 72.0)];
+        wrap.tag = 770077;
+        wrap.backgroundColor = UIColor.clearColor;
+
+        UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
+        UIButton *cardBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+        cardBtn.frame = CGRectMake(16.0, 10.0, w - 32.0, 52.0);
+        cardBtn.backgroundColor = [UIColor colorWithRed:0.08 green:0.08 blue:0.11 alpha:1.0];
+        cardBtn.layer.cornerRadius = 14.0;
+        cardBtn.layer.borderWidth = 1.4;
+        cardBtn.layer.borderColor = [accent colorWithAlphaComponent:0.65].CGColor;
+        cardBtn.layer.masksToBounds = YES;
+        [cardBtn setTitle:@"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.7" forState:UIControlStateNormal];
+        [cardBtn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+        cardBtn.titleLabel.font = [UIFont systemFontOfSize:15.5 weight:UIFontWeightBold];
+        [cardBtn addTarget:self action:@selector(openSettingsFromBarButton) forControlEvents:UIControlEventTouchUpInside];
+
+        UIImageView *av = [[UIImageView alloc] initWithFrame:CGRectMake(w - 32.0 - 46.0, 8.0, 36.0, 36.0)];
+        av.image = MAJOREmbeddedAvatarImage();
+        av.contentMode = UIViewContentModeScaleAspectFill;
+        av.layer.cornerRadius = 18.0;
+        av.layer.masksToBounds = YES;
+        av.layer.borderWidth = 1.5;
+        av.layer.borderColor = accent.CGColor;
+        av.userInteractionEnabled = NO;
+        [cardBtn addSubview:av];
+
+        [wrap addSubview:cardBtn];
+        tv.tableHeaderView = wrap;
+    }
+
+    // 2) Keep compact nav-bar button as backup entry point
     UIBarButtonItem *existing = vc.navigationItem.rightBarButtonItem;
     if ([existing.accessibilityIdentifier isEqualToString:@"MAJOR_SETTINGS_BTN"]) return;
     for (UIBarButtonItem *it in vc.navigationItem.rightBarButtonItems) {
@@ -2579,13 +2798,13 @@ static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
     btn.layer.masksToBounds = YES;
     btn.layer.borderWidth = 1.4;
     btn.layer.borderColor = accent.CGColor;
-    [btn setTitle:@"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.6" forState:UIControlStateNormal];
+    [btn setTitle:@"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.7" forState:UIControlStateNormal];
     [btn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
     btn.titleLabel.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightBold];
     btn.titleLabel.adjustsFontSizeToFitWidth = YES;
     btn.titleLabel.minimumScaleFactor = 0.75;
     btn.contentEdgeInsets = UIEdgeInsetsMake(0, 10, 0, 10);
-    btn.accessibilityLabel = @"Major Tweaks v0.6";
+    btn.accessibilityLabel = @"Major Tweaks v0.7";
     [btn addTarget:self action:@selector(openSettingsFromBarButton) forControlEvents:UIControlEventTouchUpInside];
 
     UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithCustomView:btn];

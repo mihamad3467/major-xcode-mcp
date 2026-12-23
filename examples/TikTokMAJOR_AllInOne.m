@@ -1,4 +1,4 @@
-// TikTok MAJOR v0.1.1 — Amalgamated Single-File Build
+// TikTok MAJOR v0.2 — Premium Edition (Embedded Avatar + iOS 26 Scroll Fix)
 // Developer: MAJOR | Your TikTok. Your Control.
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -15,8 +15,8 @@
 #import <UIKit/UIKit.h>
 
 #define MAJOR_TWEAK_NAME        @"TikTok MAJOR"
-#define MAJOR_TWEAK_VERSION     @"0.1.1"
-#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.1.1"
+#define MAJOR_TWEAK_VERSION     @"0.2"
+#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.2"
 #define MAJOR_AUTHOR            @"MAJOR"
 #define MAJOR_TAGLINE           @"Your TikTok. Your Control."
 #define MAJOR_BUNDLE_SUITE      @"com.major.tiktokmajor"
@@ -44,10 +44,16 @@ typedef NS_ENUM(NSInteger, MAJORFeatureCategory) {
 };
 
 typedef NS_ENUM(NSInteger, MAJORFeatureSupportState) {
-    MAJORFeatureSupportReady            = 0, // Pure iOS API (works on all versions)
-    MAJORFeatureSupportHookDetected     = 1, // TikTok target class detected at runtime
-    MAJORFeatureSupportHookUnavailable  = 2  // Target class absent in this TikTok build
+    MAJORFeatureSupportReady            = 0,
+    MAJORFeatureSupportHookDetected     = 1,
+    MAJORFeatureSupportHookUnavailable  = 2
 };
+
+static inline void MAJORHapticTap(UIImpactFeedbackStyle style) {
+    UIImpactFeedbackGenerator *gen = [[UIImpactFeedbackGenerator alloc] initWithStyle:style];
+    [gen prepare];
+    [gen impactOccurred];
+}
 
 static inline UIWindow * _Nullable MAJORKeyWindow(void) {
     if (@available(iOS 13.0, *)) {
@@ -57,7 +63,10 @@ static inline UIWindow * _Nullable MAJORKeyWindow(void) {
             if (ws.activationState == UISceneActivationStateForegroundActive ||
                 ws.activationState == UISceneActivationStateForegroundInactive) {
                 for (UIWindow *win in ws.windows) {
-                    if (win.isKeyWindow) return win;
+                    if (win.isKeyWindow && win.windowLevel == UIWindowLevelNormal) return win;
+                }
+                for (UIWindow *win in ws.windows) {
+                    if (win.windowLevel == UIWindowLevelNormal && win.rootViewController) return win;
                 }
                 if (ws.windows.count > 0) return ws.windows.firstObject;
             }
@@ -81,15 +90,190 @@ static inline UIViewController * _Nullable MAJORTopViewController(void) {
 static inline UIColor *MAJORColorForTheme(MAJORAccentTheme theme) {
     switch (theme) {
         case MAJORAccentThemeRed:
-            return [UIColor colorWithRed:0.95 green:0.18 blue:0.32 alpha:1.0];
+            return [UIColor colorWithRed:0.93 green:0.15 blue:0.27 alpha:1.0];
         case MAJORAccentThemeCyan:
-            return [UIColor colorWithRed:0.13 green:0.83 blue:0.93 alpha:1.0];
+            return [UIColor colorWithRed:0.12 green:0.84 blue:0.96 alpha:1.0];
         case MAJORAccentThemeGold:
-            return [UIColor colorWithRed:0.98 green:0.75 blue:0.18 alpha:1.0];
+            return [UIColor colorWithRed:0.98 green:0.74 blue:0.16 alpha:1.0];
         case MAJORAccentThemePurple:
         default:
-            return [UIColor colorWithRed:0.60 green:0.28 blue:0.98 alpha:1.0];
+            return [UIColor colorWithRed:0.62 green:0.26 blue:1.00 alpha:1.0];
     }
+}
+
+static inline UIColor *MAJORSecondaryColorForTheme(MAJORAccentTheme theme) {
+    switch (theme) {
+        case MAJORAccentThemeRed:
+            return [UIColor colorWithRed:0.55 green:0.06 blue:0.16 alpha:1.0];
+        case MAJORAccentThemeCyan:
+            return [UIColor colorWithRed:0.08 green:0.42 blue:0.90 alpha:1.0];
+        case MAJORAccentThemeGold:
+            return [UIColor colorWithRed:0.90 green:0.42 blue:0.08 alpha:1.0];
+        case MAJORAccentThemePurple:
+        default:
+            return [UIColor colorWithRed:0.92 green:0.16 blue:0.35 alpha:1.0];
+    }
+}
+
+#endif
+
+// ===== MAJORAvatar.h =====
+#ifndef MAJOR_AVATAR_H
+#define MAJOR_AVATAR_H
+
+#import <UIKit/UIKit.h>
+
+static inline UIImage * _Nullable MAJOREmbeddedAvatarImage(void) {
+    static UIImage *cached = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSString *b64 = [@[
+        @"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEAwUEBAQGBQUGCA0ICAcHCBALDAkNExAUExIQEhIUFx0ZFBYcFhISGiMaHB4fISEhFBkkJyQgJh0gISD/"
+        @"2wBDAQUGBggHCA8ICA8gFRIVICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCAEAAQADASIAAhEBAxEB/8QA"
+        @"HAAAAQUBAQEAAAAAAAAAAAAABAECAwUGAAcI/8QAQBAAAgEDAgQFAQYEAwcEAwAAAQIDAAQRBSESMUFRBhMiYXGBFDJSkaGxI0LB0WKC8AcVJEOS4fEWM1Ny"
+        @"NLLC/8QAGAEBAQEBAQAAAAAAAAAAAAAAAAECAwT/xAAfEQEBAQEBAQEAAgMAAAAAAAAAARECITESA0EiUWH/2gAMAwEAAhEDEQA/APk5E2omOEnpT44dsnYe"
+        @"/So21KKM8FrGLiT8R+4P70aFMIrWDz524E5Z7nsKrrjUGuFKgm3gP8q7yOPnoP8AW9DXNxLNKHuJTNINh+FPZRQ+R95zj550QSJyqcEKCNByHOoHbJznLHqa"
+        @"ie4HJd/iojKxG2AKAjBO5P1NNMiKOeT2FDcTHmTXZxQ1JK7N95voKirq6iFrsZ2FOVSR2p4HDtQIq8PzS4pa6immupTSUDaUMVOQa44rqCQTHkw/KneYM7b1"
+        @"Dyqa2GZw2ccO+ex6UCF15FT9aj8vi+6P1oy9miutTmkxwB23b3xuT8nJ+tQNBJGTjcdxQRiBupArjCwOxBp6yHkd6k2PI0EI8wEAAt2qz03VdS0qYy6feTW0"
+        @"nJgrEA+xHWgGJXIOxHepotQBVYbuJZowdnAw6/5uo9jRZ42uvfZ9b0WLX4PTM3CLpByzjHH7EHY9wQelYuRCrFSMEHBrW+Gp7eAslvMLq3myZIHHrUYwduuB"
+        @"zxzHxVXq+lSWd1IqjMIGYn/Enb5XbPtg0avvqhrqeVrsUcyAU4LsT3pyoWIA608r68DptQRvLcXC4uJDwZyI12H/AHpryCJfLTY9cdKg4zxcQO9NJCLnrRSt"
+        @"Jwj0j1HrUO55nJrs53NdRCYpa7BNJvnA50Hcq6nhCee1OARaCMIT7VIEC+5ruJT1pc7bUVxrtqYzMP8AxTSxPOglJpKiB7U8EE9qDsmkz704j3ppFBLFctGO"
+        @"FlWSPsyg4olvszKJFtgV6lWIx9KAxUkMxhfOMg81NAVNA0kKvBCoUZzw8z2pGX7OFgkT1E5Yht8jO1RQyzNMioNycgAdaNt5o2mQsizMMZjcZTA79d6AK5BW"
+        @"5kBJJLZ3XH6UglJUDJDKNiDR5gs7q59TyWwCKpbHGOIbHO+R0oWbT7iEs6FZ4x/PEeIfUcx+VAVa2CXtt5/nqhRyJVC7hcbN2wdx7Y960ltpOl2k0FzbpNdK"
+        @"HDLLLsOHbLY23HbFZq2lW1sVldGKs2CMEcQ6jNWb6k0tpClpPK6At/DIGUJ2Ofxbb0VDrtmbqNvEltwfZ7yZvNiXY28p3II6K25U9cEc1NZ8rk7CthoMcct7"
+        @"JpWoTm3s7+PyZGO7Z4gVZV5EqRncjbO9ZMlVmJjOVDeknqKI63nmtbiO4t5DHLGwZWXmDW90/XLTX7AaffAw3DfeZAMEg7Mo7jt13HWsDLHwPt907ilt5ngm"
+        @"WRGII7UWXGg1XTJbG8eF0VcYI4TlSCMgqeqkbj8juDVbwYrY6ZdWev6bJpt/LFBfxDzLG6kOEfP3oJD/ACqx9St/K3PYk1n7m0lt55IZYnikjYo8cgwyMNir"
+        @"DoRQsAxjhbIp6R5anBcbGpYwM0FEMCmHLtsCaVsq5FKJiowoH1ojhE3UgClIjX/EaaHy2X3FSeg7gCgiL526dqTjPTapcL2ruFO1DEJYnmaSp/LTtSeWvQkU"
+        @"MQ0uTTzGR1FMwRRDgzAUvErcximdKUK3QUU4oP5TTeA04KwpckHcZoGBiNjyp+xGQfpT1eM8wBTiikcqCGmkbVIcKeFtx3ruDbKnNB1vJ5dzG++x6UYjqHkf"
+        @"zA6FGwpO42IGfjNV+6MDyIq2tUSSVriHhBKsGQtw7lTsM8+XKgDij4YZJQwUclPFg5+O1SSvc20ojmB4wemxH1oSF1SVWkjDr1U9aNVeOJOG5Ku5PCxyF26e"
+        @"1A+S7eW3i3MoReAo5yFGdsdt81PMsUdsBbwJFHIv8SQNxMGHQb7VUwzGJ88weYNEuPLUeY5KkZA670EttHNFDNdW7+aYxzAOwb05HvQBbG1EG5IcNCrLGmNl"
+        @"ON+9FfbYrr0TwxuAObDDD/MP60AwZZbcIT6xyofFWVv/ALugnZ5IXmjYFeFzjhz1BHUdD+lD3dsYGDrIssT7h1/YjofailtJzHlG3Hv1HUVprO4udfBtZist"
+        @"9aw+mRj67iFcDh/xOi7g8yoK74WsgpIORsRRdrdva3kN1E3A0bhwRvjBoLee1MTDBDqwyrKcqw7g9qiUEMOlb/VNGi1PRpPEunKqREl7uCMZEB5l1A6fiA5j"
+        @"Dd6w7wnmCMc8ihZijk0++jGHtjgdedRCxn5tFJjuEJraa5f2FrMUtWDTn70SHKL8n+lZp7m7uiVLPIOfAg2H0omK42wDcOWHyKZ5TBsIc+9WAt5mPqAXPTO/"
+        @"1ouGz4BkkcXsKCnEEx5AGmuskWOPG/Y1d3bR20W4DyN90Ef62qpCu0uSod2NBDkgZIOD3FJxHoRVxFp8xXMg4R7b0s9vZwR+qPjkP3VJ50FKS4+PimlmJqwh"
+        @"sVlUszFB04aa9jKD6Ckg99jQAEk867J6U4hcnYr+tNxjcHNEdk9zXZNdmu27UCUoJHKuxXcqBeNu9IGIORtSgr1FLhTyNFODqww4/KjbAHglOxAIVcZ4lYg4"
+        @"YDrsDt70DwDvVhp9v6HmM0YGGVVL4YNjZsfWgriBipIpUTKzIZIzvw8WN+9dNH5MrRlkfh/mQ5U/BqPnQWEyG5RnNukRzlGU7Mv4fcj/AM0DIJEkYSqwYbEM"
+        @"MEe1Ohl8tirlgjAg8Jo248m4jth9sMknCVZ5FxyOwzzxjG5/agAjl8t+IAEciDyI7GpGui0ZjVEiQ8wg5/J51FJE0cjIy4ZTgimUQTBO0MTqqBsnYk7CpIr+"
+        @"5ikLIYwSCCCgIYHmCDsaCBIOxp3H3GaKn99hntXDnimrIpGKcMZz0oPUPBfiiPTbJYLtuCGVljdzuq52RmHbOVJ7Fe1J4o8PppdzDPYIDpN0f4R5m3kIz5J9"
+        @"uq+23QVirNgLOWHIcSxtEe2DuPyOD9K1XhzxPJL4eOn38C3tsoFtdQuxBZM5jYHow9QB6HHtUx0l2ZQC8HlHjt4oo13zw71XzTPcErGeCIfm1T3BmunKxj+C"
+        @"vNuQPvmolSJF45X4V6KObVWEcUBY8Ma71LMiQD1N90ZZj0o6EYQZThzyXt8+9V+rBSVi/H6m+ByH+u1BTlJL66MmOFTsuegqzgtorcYVct1Y8zUlvCIoycDP"
+        @"X+1ER27uQTsD1PbvQDySmBC+M9FH4jVbLbTzTR5yZZvUxPIDoP61auq3N3HGv3chE9h1P1qZUB1OaTGyKAB8/wDagabWARrFwDCjAPWhZ7ZI5IkRyC7YGfgm"
+        @"rRkONh1qq1R2W6tmUbR5c/GQKClEXlXkkb7EORU7WsL7FBnuNqOmtw1+5YYEicQPvy/tR8enQTwhxxRnBBKb+r49x+1EZuTTh/y5Po1DyWc8Qy0ZYd13rTza"
+        @"RdR7x4mX/DsfyoQ8ULcMqHHUHY/PzQZzB5da7ftWiurATQeYoDjGQ4G/1qme3wp4chh0oBqT4qY28hUFQGB7VEylTggj5FEJxHvRVi6C7XzchDscULg129A/"
+        @"K522HSuwDTDSUXT+HanxTGMcBVXQnJVqiya7PeiLSZ1vJw32dY0kACMmTwY6bc/yzQlzbiC4kh8xJeBiodDlWHcexqOG4mt2LQyuhOx4TjNH2slmLnje2S4h"
+        @"xlopHIf4UjG/UUVWEEUlG/YpWtJrqJo5IoSA4WQcQB5Hh5496E2/DQNBpwO3PBpQU7Cp4rWeeOWSGEukK8cjDkozjJPyaCS0vmgIVhlPYcqkeSSy1B3RsJIA"
+        @"xAP3lbDf6+KsDZSQ2WnNp9q7yzFyZwCyzMr7DhPJVxvkb752qs1eeG41e4kt2zASOAAYCjHIDsOQ9qDQz3zzMI4F4I15LXWdu1zO0rklEPM/zt/YVwh4nW3h"
+        @"ADNux7L1NTTXsVnbM0O0cQxnueg/rRViilhtvviqQ/8AE6m7D1erCjvjYftVxFIYtJ85eaR8R+eHP7mgdMt/KgNw/wB9lwPagJSJRscHG3z70l5J5UYhUEvJ"
+        @"z9h2qdCCcDpuTUcURuJmujuBso7VRHawCC9tjIRlnx7fFRwOHncfzecUbbG6nFDX12w1SOJfuW5Vmx+I74/L96sHiWO/4ot1lbzQR77n+tQECMtsBvzqovoM"
+        @"3/A528rH5k1ewM2OCTZsbHuKqtXCreK4z6oc/kaAC3uFuNFLAcc1o3C2BuVH/b9qS31GVeNY4ZMMBzwP61V6Pcta3RkYfwyv8QdSvf3xVtJYRR3CrBGJEkHH"
+        @"E3cf9v7UFgNXIUD7I5brl1FRXN688QH2AuAdiWzj9KKTTrVokKpwsRnJ5/FFQWsUcSloVVsb7daGKSL7QkpNvaSrEwzwFgcH2PvVdeD+KJ0tJAv/ADFwMY7j"
+        @"HWthJaW9xH5ciek75U4/UUHd2UdocQKAkxC5JOQaGMvHBboPMeQ+S52blg9qSW2wvFHMk6dhzH0o5LMRy3mkPuZlEkOd8ON8fkTVLcWdzZSETJjO4IoGGFFb"
+        @"i4SV6rnBFTLp6zJx284YdmFDebIxy0jH3zmpba5NtOJCA6n7y8s0MRy2VxEfVGT7rvUHCAcHIPuK18ttBc2ourKUn08Sqd89xQf2Q3EAnESyoeo3IojOcPvX"
+        @"cNWE9kisDHlQdiOxoc2s2TwgP8UA3CaVWKOGU4YHINOIKnDAg9jTTjNAVHNC6yGUtE7dY12I6jHSj5S11CimxhdFYCHyECyOOx4dz9QTVLypVZkYMrFSOoNB"
+        @"dpaW7XEbWtibh5B6rcu/8H2Jwufz2pLi7iWa8Sf7OI2wot7deFSRy3H4d9znO/fNU3G7EksSTzJPOlVC5Cjck4FAdazSLP5yRsYEUh0QkekgjmP3oA8sVoND"
+        @"hnhubuCXzI5Vtbgqo2yfKYfUb1V3unXenx273cQjFwnmIOIE4zjcDkduR35UGiuLuO3jeKEh3k++y/ze3wP1oC5QtGIZfuInEwH4yM/oMCpY7YIvE/qI6dKJ"
+        @"EBnWVsZVPWx+tFWcKMdNkjI9Lov6gZpzJwpgDYHAqSydZNK4eqAqfp/2oho8RKcc6KEVG8rhUeqQ8Oew6n8qMJitrcuBhEUs3wBSxqArMRsAAPmhb4F7UQ9J"
+        @"GCsf8PM/tQZm7cx2jXL/APuSEs3yTyq28OXIvdMWJzxT2zED3U/6P5VQ69KDd/Zl2VfUfnpUehXy6fqqPISIZPRJ7A9fpRI3gQHBPQ5ql19uCCKTtxxk/IyP"
+        @"2rQRrxNgkZO2eh96qtds2l0m5UD1Kvmr9Nz+maLWBEsgZH4zlRgewrQaXqST2x0u4KoGOYJCdkb8J9jVNHZzyPCioMy/dJOAfrV0nh2VYwfKjmc8yJNge2MU"
+        @"FnaTTWcpjmRwCccDdGq0t7q0uccMoRvwP6TmqJoZ7m2zcyGCa3wqyq5BUdA47dm6ddqk0x9RuLmazu7zE6DiRLiNXDjqM/rQaMqp2BOR70Pd2s09u0STYLcu"
+        @"Jcj2pqrqUQZVsreXG/8ACkKE++DkUx9U8lT9ptbiBh+OPiH5rQUWpG5guoJyg+0RBW4lPUbj9Nqsr2GLUFA8xY7dwspJxkKRkDf8qD1K6hnmjnhkSUj73Ac8"
+        @"j2O9WFlFDeaVHA0ayRoWQA9s5H70RR6hokEavJaNhwM8HQ47e/tVA0e5B2PXNaifTljleeyujAoyGklbKEZO1UWoW1zBcmWWJUEhLKY8cJ+OwqNzMT6LevaX"
+        @"Pks2I3I3P8jdD8UWlw2ma3JBL6baY5K/hz2+DkVQhjkOBnuO9WF7J9q063lZuOaJvKY9wd1P6Yqs2NXNaQXVt5YCtxL6HxuOxzWeNm6oJVOGU4dT0ParTw9c"
+        @"NLYNBJ9+A4/ynkf3rp2VdZngOOGZVkA75G/6g0RXvYmaAXCIJYT7bg9iKq57FQpaLII5jnWrs0EU0loSeCX1L7Gp5tPgnBMg4ZPxLsaGMA0bDOVzjtUZFaLU"
+        @"dKmtJFukwYWbBZf5Ce47UI1vFcDePDjnw8wf60RUZp6Nh1J6GpZrVofV95e/UVAWXtQaHTLh7vUI9Pt5TGszY8zG/FjGAeYBofWdcn1mzsEuSrS2ysnEIwh4"
+        @"TjA2wDyO/Pel8NNENctzKjOBIpCqd85zQN9Atvqd1Bz8qZ0x8MRQaO8IglEB3I5nscZ/SrbS7EnT/MI//I3bPReg/rQVrYpqV/LPOT9mik9YzgyN0Qfufb5q"
+        @"3u7vyMW9uytcSEKkaj7vuf7UaAWTi1uWgnGFkyje3QH/AF3q3kXMW3Tagrm2KuruvGE9L55sOp/eiYpAmLeVsnB4HP8AOB/XFA9kAQL25/NBXjKpjVuQVnJ/"
+        @"Sj7YNJCkrHIbc/Oao9bl8pblMkOYAg/zPigyMytdyy3QDs7sTgLsO29RwWs0xcLHnh2Oc+mrePy0Kxl1RBtlzgAVbaWwRrwW0LSK0uRwrgEcI6nFBNoN9I8S"
+        @"6fcuDcRL6G/+RO3yP2rQH1gLIARyJ7g8xWU1CwuoMX0KrCVYNlDkoe/xV/o+px6kpjlURXSDLx9CPxL7ftQZGdl0y4awvIXcW8i8DoAQVByDv3BFWVt4h0xU"
+        @"w8zqxJyXiPfbkasta023OowXEpdYZx5MhRscLfyn4O4/Kqq68JR4LxXAA5+vY/nQ9HNqGmXahkvIPNAwDx8JI7ENzFBSSpbvFmMzQxNxQyRkcUfsD1Hsdvis"
+        @"7faPd2L+tQ69GQg/tQA4k+6xHxtRNeu2Nzb3sMdxBJxxP6c4wQexHQipZ4Gw8ZHqxn5rA+EtUeDUTZSP/DuD6cnk/T8+X5V6R5hbgZwCQMGiz1g/ENjGbm2u"
+        @"QgBfijbhGOmQdvrQiS3dhI8EVxBKiYbDkOGyByI3rUa/iGwF3nhWGdHzjlnIP70NDLBqInuIpUMvm8SuhDY2A3A3wcdqIroNetX/AId7aMhHJuHzE/uKC1KO"
+        @"O9Wa7t4WlBQANHICFIPVeY2Fabhsbwbxoz8mU8wR0oB9AsQXPAyFiWDo5BAzyosYyC3eYk8QRBzduQ/1mjXs5rAFZQJE4hyPMfFHjTHtpVhilSRQT/CZuFpF"
+        @"6jPLtzrmu7W4jjgVuF0bAWXZlH7HlRqoNInaHWY0OyTfwj753X9f3qbXZvsuq2sy9EIP0c1WrNEp4kb1QMChbngHIqXxBI0l9HnJxHn82JozY0gdHiiuYhxF"
+        @"cOvuO35VYybyNgbbEH2NZ/QpvN0xY23aJuE/HMf1q/t5fMSJuHY5jYfBx+2KDmhjuIDbzH0Sgqfb3+nOqDUtPNndRyD0+aeB8DYOOvsDWmurZ7SVOM5Xi2Pc"
+        @"UZq+mx3en6dIpYi/SSPccpI2A2+jIaDERxRXTmG4UxTnkw5NVfeaDPFl7fEg6gH+lXzwOrvb3KcE0TYYciGH+s/WrO2sWu7QTRSqWTaRD94HvjsaGMRpqT2e"
+        @"oQySwSRYZWBdSM4Pv80X4kiQeL9Q+xoXWWXzEAGcBwG//qtHqmm3c9nC0P8AGMLEsqnfBxy78qvdE8LaHqwin8TyPY8IVeKBWeVwAFGSNgcAd6JjKX+rSxW8"
+        @"cNlD9liAIUvvIe7Y6Enqd6K8O6bM1xb3MzlpmUvht8Z5ZPfc1WSRlZJLuUffGEB/lXHP5xv9a2Ohlfss742hRFDdzjlRUvlfxWUHIB3NCywQujQlcpvgZ5fH"
+        @"ajJXEVuTn1HA/Wo1XLkEUU21hMdoELcQ2IPX61lPFAYarHGCR5qIdvYtWwtCJYQw5Af6FZbxjFJHfWFzHj1B0ydwOv8AeiUHp1nCzNO/NdhkcRNWEerWdrdX"
+        @"KzHgbCZ4m3bAxsNz0FV9pYPPbq81zKyNvwKeEfpVjFp9pCuI7dAe+MmhCvr1q78McM0qdSqAA/8AVj9qo53uGuftFnBJbBDxIxb1J9QK08UIxwqoA9hRS2iH"
+        @"0+bv7EUXFTba3Fe2jWOrqqF14DINkf6/yn9KAZdcWea0Ny+Y/wACqOJTybl1/etDJpunxFnLesjBHDxBh2IxvVbNp49EmnXUkLRZ4YnjZkHcA4yAe3KiM/d/"
+        @"71IMUt5cBeoc7H8qqZra6Q8TqzZ6881u0lYhY5rOeOQjcFMqfg9qe1tEIzGYl4TvgihjztGaOVZEJV0OQexFep6fqgnjgupD/CuIlY/4W5H9RWYv9FiZS8Ef"
+        @"ETzXr9DS6DMV83T5M/wCWXPYkbUTMaLxMc+Gr8EbDh//AGGKwHBag8f2zhYctzn8wK1HiG9b/cNxCTs5jjHvvn9krDBsbYFC1brrE0RGLkzgdJk4/wBTuKPg"
+        @"8UjAW4t2GBjiRs/o396zHGf/ABXEnnk0TWxa/sb6Pgtntg5/+ReFge/vQOp6VPJ/H8yHjK54QCCx79qzfEaIhvbmDaOZwv4Scj8qLOksNnJIAeIAsQAp5nfF"
+        @"F3s6Tatdux2DFE7EDb+lCw3RChyODyzniHU522/1yom3SKaAqpViOYHX5HOijtGk+zag8JHpmjP/AFLuP0zWv06FpY4lAwBKc/GAf6VhoFa3v4JCx4BIBj2O"
+        @"39a9F0SJhbSM349vy3oQfeW6XFuytuwGV+ad4pMqf7ItBe2JhuYNRuLsOB6kX+FGT8ZJqRWUytGSMhc5/wBfFa3T9Fl8QWf+7Hj44V0eeBEXmZZcvw+x9UbC"
+        @"jWa8tiaPxAvm4EGsRqAI+SXeOYUn+YcwOvLtVnbW8B4LqFjHIdjw7b9QR0INDeHLP7THFYyRrIt9HgRuP+auTjfqcEfIxVVe6k+j+I5ILiaWOGQCVHI8xeE7"
+        @"YYHfYgjOc0R6s2j32o+HpGitII9REYMDSxrJbzkcsMuCueR32znFeZJ4p1VlltLiy0uwuYWKPG1tIXVhsQeKTANbXw14xu9HT/hZIb6yl3lhJyje458J/wBG"
+        @"rvxR4f0j/aRaW914Y1FbXXLVCDZ3RCrMDuVJxnPZhkdwKF9+PD9TkM2IYA0hf0KBuXY7fqa2+m2bWOkpaPJxSxkGU9C2/Efodqz1msWmyHW77EKKMWxcd/5w"
+        @"Opx938+1Wuk6nHqGlteeV5EZkKJk5JUdT8k/pRCXtxx6nBBGMgEMw+u1HmPcN+dVkLBop74L95iwJ/CD/YVbRNl2UnJB/Siqmzn+zavdWDtgM5eMHsd/3P61"
+        @"H4pgMmjiUDPkSrJ9Pun9DUPiON4tStbmBSjcJ/idOIdD8g1Y2l3bavpLxPvxqYpEJ3U4wR/Wif8AGefULCzQRtcoCoA4Qcn9KAl8TWqk+XFK/wBQoqu1HTDZ"
+        @"BJpIz6HMUyknmOvwaMttJeZBJDaqEIyGONxQ2oG8SNxcS2MbHoZWL0v/AKt1VQRGltGD+GL+9EXnh+8ktWeNFaRNwiblh1FZryn5ciO9E9X41jxNcFSk77jI"
+        @"CIvL8qr31zV3yGv5focftSRahqkNkbKK7lSA5BRWwMHmPihoraSaVYo0LyOcKo6miDbeXU7kGYX8oIPVzWvso72KIC6eOUkZ4lLZ+uafp2lW9lZwwPDHJLj1"
+        @"MRnJ61ZGIUagLgzt1NVumwhtWurgjIkR8H/MMftVpdcUcOEGZJDwIB3P9uf0qma+S3mmhsWDuFEEZ55bq3wNvrQql1+5ea+KAkwxHh9uLr/aqQjBrXXOiq1k"
+        @"EjJLgeoH+Y9/mstJE8cjRSDDLRmxFiu607G21NojjXCu513Kg7iOMdOdcCQQQcHvSUvSgNhuppZ4Y5W4wWUAnnzFer6VPHLp6BGwx3x2BryaxgknvoI4xuW5"
+        @"9h1Nb1rmO0tfLQHzbgFVUH7sY+8x7dh9e1Go0dg8V25mBxE7Z4j+AbZ+uP1reeDtebT9auGaNne4X7VEinkYzwsPf+GT/wBIrzuxVhZQbYPljbHtVzqct1oO"
+        @"peFbqFeKeKCa4dV3JzPgD/pU/nRsd410yDR/GJn0weVDO4vYRghQxbiJU9uLJx0z8VV/7VtIjUaN4htY3jgv5GR2UY8qRl9SH2LLkfLV7BcJoXiHwdayeWLy"
+        @"xlAMYBw6HoA3NWU+n9DtXmCeOvDviW2n8N6w80GlXEQiCTIEuLeRTtKm+Gw3QHpQrxxbRrebzYLuaKTqYsJ+1XFl4o8RaYP+GvbaQ9GuLKKRh/mIzSa1o97o"
+        @"t4Le64ZY5AWguo94rpPxof3HNTsaqitGAOoX95qN69zeXElzK2cO56ew5AVp0Lw6JpOkQLmWZFcjuz7jP5k1QT2MlpDFNIPVLG4Y9AcZC/lmtd4fha6WXXJF"
+        @"ISJVtYO3GVHEf8qAD5agKvlFroU0aAYWLgB752/rUGl3oltIpy2XjPkyrnOCBsfqMGoPFF4INPWPiAz6237ch9T+1ZfTL1dNnMsjl0kA89M7nrke4/XlRa9A"
+        @"vOG6tGAAbh9Sk/qPyrDXhvdC16aW2m9MgVyD92Rff/W1ayG4V40eCRXRxxBlOQRVP4lgE1jBcIwSSF+E5GxVv++NvehXSXVvrCtMy8L8HDcW7nfA5OvcDrjp"
+        @"v0oGxv5dCYW18oa1JyhB4ig/qKjs4prbhEtqksZ6h9h7g8waPgj065cJBNFP5ZyIpyCU7gEcx85oNFFqNvc26tZyRyAj+Q5x9KqL7RbS/mMsqeXKebx7E/PQ"
+        @"0PL4dspJ1mgZ7M4wRC3WmrouoC4KLrVyIguQc5YnPLGe1AxfCVuGJa+lK9uAD9anim0fSMwWUJubsjBWP1ufluQFJFoFtJMVvNQurlh6ijSYyPcdqu7SztbO"
+        @"Py7aBIl/wjn8nrQxFZWs4Y3N2wNw4xwr92Nfwjv7nrRchjijMkrBFXcseQqUYFcY0dgzKCV5Z6UVQTfabvzLqZHtrRQVUHZ2Xrgfy8X54wBzNMsNJ8stcyoF"
+        @"nkOQg5RDoo+BWhaMMRkA4OR7Gk4OwoYrzaSIFOxBqt1PQ4tRiBLCKdfuvj9DWjZTgDFQlKGPLrq0nspzDcpwsOvMN7g0OfivT72wtry2MVxErqeXcfB6VkL3"
+        @"w1NCS1nL5i/gfnRnGcpDiiJbaeFissDKR7VDt3x9KMm4pyjcE8velA2yAT74ou2tZ3uQoARhuMjJ+lFiwtbiLR4GnkUPeTLhY/wL79s9qsNGd75zPP65Z3K5"
+        @"+BsPYCqS7tPIu4rd88TKJGPMnPetH4ak8uZgsfEYwx9Q2BY45fQ0WPRNJ0mbUoXFufWkkUKKOrMcD+n51VeOfENgv+0m4022n8yHSwlgr9HKD1sD/wDct+Vb"
+        @"mz1FfBn+zAa7PAGvJ3ae1VucszDgi+gwW+FrwG8s5Y7jjlLXCzBJmlbmWcZOfkg0atx7N4R8QW+l3EtjqHmHSr04lCHeJjt5i+/LPwDzFYTxfpYsPEF5ZXfB"
+        @"KzSNMpA9MqOeJZU/wtknbkcjpVXperXcUhtrqN57dACHTeRQfY/eG3fNb60vfDPizRE0PVtSitrm1y1jfjAktyeaSRthmQ9cZ7896J9jzQvcJZNYxXdwloW4"
+        @"zB5pKZ7gHOD7jemqhHN2Yf4q0Ov+FtU8OtE2oiCSCYZjubWUSwvv0ccj7HB3qjYDGxoiwv7SS+tVsIYmmnuHWOBF5tIT6cfrWtv1sfD9hb6Is0awaenltLxb"
+        @"PM28je5zsPYUDpt/DpDG/wDKMusSxlLG3T71ujDDTP8AgZhsoO4GTjcVn9Xs7tzbXd7Nxt5pURp9xBwkjGeZyOZoKXVruTUZzPIGSEMqoh/lXIGT70beaTIb"
+        @"OIpEqoZQDn7xzyP50BPZT/YHvj6raaRocfgI5H6nP5VsLG6XUtFjucgOR5cv+CQD+uzD69qLGWfz9EmRhOF5nC75+RR8HiCwvoWt9QXyBIpRjzQ5/UfWqbW5"
+        @"mN8ElYNJEQHZDlf9e1U5XBI6jrRB96stt/wzuZEySuGyhHRh3zQBO+WxShyYlTJ9JP601skbb+9EaLRdeuIW+yznzlIxGW5g/hz8cqt7vUIr+Bbe1hZ5m3AO"
+        @"VaI7eo45Y/WsMC6HiGQVOcjoaubG+spY2W8ke3uN2FyuSW9mHUe1F1pIppNGdjfDzYZTlrwDLMcbKw/bG1aCMq8aupBDDIIOazWkzpc3cMl6FSQJi2RR/DAx"
+        @"uRz9XseQrSxhEQJGoVQMAKMAUah4xT9qaOVLnailyKcNhmkVcmhbv7bJMLa2/gRkZe4OCR7KO/udh70BJweYpjAUB9guLQh9PunZc+uG5curdyG5qf09qsQN"
+        @"qCPhBGKHkgB3xRZwKD1IXTabMtk2JyPTg4PPfB6HGaCn1Ce3tw6cHnSjmgGeH5/tzpq6LZXNqsqPHIsg4hIFzn6dPiqmMB0JweZHCeanqD796ms7trK7zxYh"
+        @"f769FJ24h/X86iUt5owt14lPFEfvAD7vv8UdZNH4ehh8QTCIvE/FbwSrx+eQdwR+HGd/7Vqby90DwzbY1eb7TqUpUi1g3aJMZKseQ4vu9didq8ulluL67R7p"
+        @"mdUXhSMnPAo5ChsgiXUmvb+51O4/i3Vy5kZI1wFHQdgAP2rb+B9Jt5YDdatL9lsUH2q9uD/y4z91R3ZuQA3JNZg6ZZ2lwlpNIykqss6IuXIxngUdz3OABua2"
+        @"nhrxTbSeKtMg1GFbPTrefiitTgqSRjzmb+eQZ5/ygekCqzFV4r8UT+Lddk1N1+z2EWYrO05eRGvpHEPxYH0z71Sm5F3psKMgQmIJnrgE8JqO90+5sr+6065H"
+        @"AbeeSOUE7sQ5/Tr70kUck8yQwgeY54VB2H17CgJ8o22m6bO//uXELsR7CVlH7GoZDFMMSxrIP8QzU2qXUVzehbY5treNbeE91UY4v8x4m/zUIo23oOFvbDPD"
+        @"BGAegXY04gAYQADsBikzjaloNFbeRCCIowiscnHU9z3PvRl3Ab3T3jiwZEIkQd2U5x9eX1qjjnPWr3TbhY8O5GOmaAC1to7zwU8aDCNHKdxyIZj+YIFZJZ7n"
+        @"T7VL61laJro8AXGUkVeZI9idjXotxZs63FqjmO3u2LM6D/2+L74H/wBu/IZPtVR4j8PrNpcb2aBGslPDFyDJjdfnbNCvOJXeUBnbOcknuc7mlldJCsiDhJUB"
+        @"h0yNqawKHhByp9QNcFAhD534iCKIUIPJ8w54ixH0xTSPemsex+lKCOpFFdjscUuMbjApcA11A+GaSCUPGzRsOTRtwmtFp3ie4gIW+BuIurgYdfkdazdJkq3E"
+        @"pwRQeqW17BdQLNbSrKjdRRAYDlXmNlqM+mym5tmIVtmTO2a0Nv4xtSALm3lRupXBFF1sVelLA1no/FGjvjFyU/8AuhFEprmlPy1CD6tj96Lq2yKYW7Gq2XW9"
+        @"LhXL38P+VuL9qq7nxfp0WRAks59hwj9f7UNaQviojIudyAO5O1YW58W38uVgjjgU8jjiP6/2qmnvru6fiuZ5JvZmOPyon6arxDc6ZDeR3Frexy3D+maKHLDA"
+        @"GzFuWem2aoZL2doJQirHG4w5IyxB6ewoVbiIcACcAJw1FX5jS1jSPfjOSe4H/mialsreKV2bj4h95pDuQBzNQQ3aGRU4ViDE5kH3jnln4oW3uGhWSPOFlUqf"
+        @"aoMnO9BqLy4W2uFjgjiUTwRsz+bhmOPUcnmc5rjeLwGO5sWCjGOFg4Pxis/GZ5USEgtGpOM8lzz3ouHS5pblI0njII4sxniK/tUtdeeP1PIvbjV11B4nupwZ"
+        @"VUIZJsq7qBhQSdiQNs88YzypmFdcowI7qc1Cum2oBEupuki9JAF+uMmoBBFFdKsgRoypfzYmKkgdcj4qa3f4OoK4Dzp4X2pYGJhTzDkkZOd/pRJVQnFsc7Vp"
+        @"57MQCKhbq7gtdnbLfhHOrNVUjnvQ0+n20uTJCCT160CW9ys6B1BXPQirW1kYnFVEEP2NsCTNu3MN/KatTItrZS3AjMnlqW4RzNCtDa3EqjDYwBnfpVdr/ijT"
+        @"YbSWwgD3V02AwTZVGRnLe47d6wt5quoaiQskvDCdxEhwv170DJ53ERniJ3OKmtzm56J1G6N/qdxdtBDC85L+XCCFU/Xvz+arWYEYwakZSFzxgY6CoKrHUylr"
+        @"q7ftXUQoJHWlDnrTQMnAqSSCSJuGQcDfhPOg7i77UoOaaFPeuIIGc5+aB3FgOp5MKjC59qdgmMnGw61yepd+lFk2m8B6bipE8n+cEUq7OARkH61NhGHDj6VN"
+        @"bnGuSO33IwR85pRbG4kUr6IsbNjGfiomhC74PCfzFFQ3FxAr8PBKrDHrHL4pqfihLyFYJVVQccPPvQ451Yalcm8lEnlGLhUKFxtig1hJGSyj61WMum04GR1E"
+        @"a5YA5A7VI0aRp+Jj35CnpN5QwpA77c6mtzj30iWrE/xm8tf3+KMS0gjX1DJ7k0I1xIynf0/FMBkK7nI7E1PXbm8c/Jo43iRq0YhSQj7uc7f3oSeaSZs4Cj8K"
+        @"jAqNsEe/epLeIzOOJgq53JI/SmYXrrr/ABJDBLIrSoh4E+83atJPEl5ptj9nXHH/AA2A5Io3b9v1qqMhsJg8brsuMYDBh7irKx8SQw8aT6THLFIRxcDlCoHU"
+        @"Y2z81HaScc3nfaJKYHbpilQSniBHpAzmlaRZnN1aW8j2QOzBg7gY6gAUXbTW1zGRbyK/cA7j5Fal15OuOuPoWIkArw596nY/ygbUbHarj1ClMESlQWGWOw71"
+        @"WFfFEHBVlDKdiDVraWrCMBgCo2+lSx6U8cnlsw4hzFHrbyW5DS4SIDJYnAAoPPNb0uXSrv8AhDNpMSYzj7p/DVNHKqk5yD3NbjxF4l0a70i4sbSF7lnxwuUK"
+        @"qpH8wPPb+tYTgyoLgqOu3Oo3Lf6PCeexckjGwqNl4ZOADiI7VxfgBCEinLMgThK/lRdl+/SMhK786jK4GOdSF2fc7du9X2h6NY3Gr20esz3CWbBnlWyVXm4Q"
+        @"pOF4iFBO3Plud8UZ6z+hPhjwpd6tDJqCGZIYEaR5Vh9Eagcy7YXJwcAZPtRjeHNNkUM32ppGOXeSUHJ+AoqhvNevZFNja3d9DpkeUgtWumZY0zyOMAnqdhvV"
+        @"et5dI3FHczIfaQ1WGsk8I2TjihuZ4yehwwqrvfDN3aDMU8dwMZx9xvyO360ND4h1eAAC68xR0kUH/vRTeI3uUMd1CELbF03/AEovihAaOUo6EdGVhUan1fNa"
+        @"Gc2E9oXkIZBsGXmDVLc24t5VAkEkbDiRh1HuOhoEDkDYDnnNPDAnL7nuKgJIGxpwZyO3uajpOhQkQDPEBUYdy/pQsvsKiVDz5n3p/nuu2R8YqY3+v9+JZCxX"
+        @"hK8PzvTRDHIQXkBPsMUguHJ3UVzuJBgls9MCi7L6mS2hzjA/zGlZAB6EHzjYUF5jIdiQfmpBKx34siizvn5ggIiDib1e5qF5Mn+FHxZ7jao2ZgNuXauR8jON"
+        @"qJep8juFiRx+knkMVLHZySHKqPkmm5DengJHfpSjMWOLDjuOlNSSb6IezjUAE8LdSTgU+Gysxhp7hiTk4QbUPJJlQvET1G9RGaQjhOBjr3qeulvEvxcW0ltb"
+        @"uwSeWFW5DmAfrSzLawv9oiuRcyyHDNxEMh7hhVAQWOMkk8qtYIcRnTzlbuSVUUc+Y5/TNMan8v65ss8bC0uvMsllnPAu4Uu2SQNsk9c70DeTrcQwG3YmeMks"
+        @"VHIVO2kuLdI+IsI1Cj4Aqvhc27lsDh5EdxW3jt260k/i3SLWLgt1k1C5H/x7KPlj/TNZfVvE2q6rbyQSSJBbPsYYVzkdix3NZYzSYKhiF7CmmVzzap61LzPp"
+        @"7sQ+CrAD3p6uZWAyAB3qDjOKbkiifvBhjiQgcPET+tRyRY3xj2FQiRg3ENjUvnFxhsCjf65sxJZW7T3sUfQnJ+Bua1WlSKDq2qsFWO1tmCZIA4m2UD+1V+lJ"
+        @"pdvoV7ezm5lv5D5NvHHhI49wSzsck5GfSo7EnpSXV9e2GgRWKny49QUyyx+UvrAbCniOWI2yOQ/Wq5M+AeVSNDLGqu8bKrDKllIBFMUkEE4OOnernVPEmp6v"
+        @"ZwWt9dPcR26GOJXUDy1LcRAwB1oinrq6uopVbhyDyPPHI/I611zIZJQ5UAYAGOVNI7c6VWC7MOJTzFENGMY6d+1KOLO3qpCmAXjOUzjfmK4PjcbGjUqQOcDO"
+        @"PjtTmQttj4qPzDzOD8iu81umQtR02fKeAFOH5+3WkyBnpTT6uZpODb1Hl0obf6OIDDnTAGXepAFA32HenYBOEBb3Owon50xWDDlSMpHqXHxUwiIJPXvUbkKd"
+        @"zk9hUWzz1wkPQmmlnfrt7Uz05yTv2FSBZSpbhwO5rTMtpoPAwDbj9q5mB3HTlUqQKw4jJk/FJ5cQIGWc+1RcuJrVHRhcFThCGx1PvR1pq5s9QjuTbpN5ZyPM"
+        @"UNg99/60CYQy4GRjua4wxphuEt87isu8/XMyPRJfF+k6hpxuotK+z3CHhmW2J4CpB9fAc8JBxkA436VTwWyXkBlgdZFPVTmsmJxGoBij/wCnH7b0Za3mnRuA"
+        @"9r5J6vFK4NX4zeee79kf/9k="
+        ] componentsJoinedByString:@""];
+        NSData *data = [[NSData alloc] initWithBase64EncodedString:b64 options:NSDataBase64DecodingIgnoreUnknownCharacters];
+        if (data.length > 0) {
+            cached = [UIImage imageWithData:data];
+        }
+    });
+    return cached;
 }
 
 #endif
@@ -318,11 +502,11 @@ NS_ASSUME_NONNULL_END
 
 - (void)buildDictionaries {
     self.en = @{
-        @"welcome.title": @"Welcome to TikTok MAJOR v0.1",
+        @"welcome.title": @"Welcome to TikTok MAJOR v0.2",
         @"welcome.subtitle": @"Your TikTok. Your Control.",
         @"welcome.enter": @"Enter",
         @"welcome.help": @"Help",
-        @"welcome.badge": @"MAJOR v0.1 • iOS TWEAK",
+        @"welcome.badge": @"MAJOR v0.2 • iOS TWEAK",
 
         @"settings.title": @"Hack MAJOR",
         @"settings.close": @"Done",
@@ -368,7 +552,7 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"Export Settings Backup",
         @"tool.restore": @"Restore Settings Backup",
         @"tool.clear_cache": @"Clear MAJOR Local Cache",
-        @"tool.about": @"About TikTok MAJOR v0.1",
+        @"tool.about": @"About TikTok MAJOR v0.2",
         @"tool.auth_reason": @"Authenticate to open Hack MAJOR settings",
         @"tool.auth_failed": @"Authentication failed.",
         @"tool.saved_photos": @"Saved to Photos Library.",
@@ -380,11 +564,11 @@ NS_ASSUME_NONNULL_END
     };
 
     self.ar = @{
-        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.1",
+        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.2",
         @"welcome.subtitle": @"تيك توك بطريقتك. تحكمك الكامل.",
         @"welcome.enter": @"دخول",
         @"welcome.help": @"مساعدة",
-        @"welcome.badge": @"MAJOR v0.1 • أداة iOS",
+        @"welcome.badge": @"MAJOR v0.2 • أداة iOS",
 
         @"settings.title": @"Hack MAJOR",
         @"settings.close": @"إغلاق",
@@ -430,7 +614,7 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"نسخ احتياطي للإعدادات",
         @"tool.restore": @"استعادة الإعدادات",
         @"tool.clear_cache": @"مسح الكاش المحلي",
-        @"tool.about": @"حول TikTok MAJOR v0.1",
+        @"tool.about": @"حول TikTok MAJOR v0.2",
         @"tool.auth_reason": @"تحقق من هويتك لفتح إعدادات Hack MAJOR",
         @"tool.auth_failed": @"فشل التحقق من الهوية.",
         @"tool.saved_photos": @"تم الحفظ في مكتبة الصور.",
@@ -1075,14 +1259,17 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 @interface MAJORWelcomeController ()
 @property (nonatomic, strong) UIView *cardView;
-@property (nonatomic, strong) CAGradientLayer *glowLayer;
+@property (nonatomic, strong) CAGradientLayer *bgLayer;
+@property (nonatomic, strong) UIView *avatarRing;
+@property (nonatomic, strong) CAGradientLayer *enterGrad;
+@property (nonatomic, strong) UIButton *enterBtn;
 @end
 
 @implementation MAJORWelcomeController
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.view.backgroundColor = [UIColor colorWithRed:0.03 green:0.03 blue:0.05 alpha:1.0];
+    self.view.backgroundColor = [UIColor colorWithRed:0.02 green:0.02 blue:0.03 alpha:1.0];
     if (@available(iOS 13.0, *)) {
         self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     }
@@ -1090,37 +1277,53 @@ didFinishDownloadingToURL:(NSURL *)location {
     MAJORLocalization *loc = [MAJORLocalization shared];
     [loc applyDirectionToView:self.view];
 
-    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
+    MAJORAccentTheme theme = [MAJORFeatureManager shared].accentTheme;
+    UIColor *accent = MAJORColorForTheme(theme);
+    UIColor *accent2 = MAJORSecondaryColorForTheme(theme);
 
-    // Subtle radial-style gradient backdrop
+    // Rich animated atmospheric backdrop
     CAGradientLayer *bg = [CAGradientLayer layer];
     bg.frame = self.view.bounds;
     bg.colors = @[
-        (id)[accent colorWithAlphaComponent:0.22].CGColor,
-        (id)[UIColor colorWithRed:0.04 green:0.04 blue:0.06 alpha:1.0].CGColor,
-        (id)[UIColor colorWithRed:0.85 green:0.12 blue:0.28 alpha:0.16].CGColor
+        (id)[accent2 colorWithAlphaComponent:0.32].CGColor,
+        (id)[UIColor colorWithRed:0.03 green:0.03 blue:0.05 alpha:1.0].CGColor,
+        (id)[accent colorWithAlphaComponent:0.26].CGColor
     ];
     bg.startPoint = CGPointMake(0.0, 0.0);
     bg.endPoint = CGPointMake(1.0, 1.0);
     [self.view.layer insertSublayer:bg atIndex:0];
-    self.glowLayer = bg;
+    self.bgLayer = bg;
 
-    // Centered sleek card
+    // Glassmorphic card container
     UIView *card = [[UIView alloc] init];
     card.translatesAutoresizingMaskIntoConstraints = NO;
-    card.backgroundColor = [UIColor colorWithWhite:0.08 alpha:0.94];
-    card.layer.cornerRadius = 28.0;
-    card.layer.borderWidth = 1.0;
+    card.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.07 alpha:0.82];
+    card.layer.cornerRadius = 32.0;
+    card.layer.borderWidth = 1.25;
     card.layer.borderColor = [accent colorWithAlphaComponent:0.55].CGColor;
+    card.layer.shadowColor = accent.CGColor;
+    card.layer.shadowOpacity = 0.28;
+    card.layer.shadowRadius = 28.0;
+    card.layer.shadowOffset = CGSizeMake(0, 10);
     card.alpha = 0.0;
-    card.transform = CGAffineTransformMakeScale(0.92, 0.92);
+    card.transform = CGAffineTransformMakeScale(0.90, 0.90);
     [self.view addSubview:card];
     self.cardView = card;
 
+    UIBlurEffect *blur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialDark];
+    UIVisualEffectView *blurView = [[UIVisualEffectView alloc] initWithEffect:blur];
+    blurView.translatesAutoresizingMaskIntoConstraints = NO;
+    blurView.layer.cornerRadius = 32.0;
+    blurView.layer.masksToBounds = YES;
+    [card addSubview:blurView];
     [NSLayoutConstraint activateConstraints:@[
+        [blurView.topAnchor constraintEqualToAnchor:card.topAnchor],
+        [blurView.bottomAnchor constraintEqualToAnchor:card.bottomAnchor],
+        [blurView.leadingAnchor constraintEqualToAnchor:card.leadingAnchor],
+        [blurView.trailingAnchor constraintEqualToAnchor:card.trailingAnchor],
         [card.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
-        [card.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:26.0],
-        [card.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-26.0],
+        [card.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:24.0],
+        [card.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-24.0],
     ]];
 
     UIStackView *stack = [[UIStackView alloc] init];
@@ -1131,42 +1334,71 @@ didFinishDownloadingToURL:(NSURL *)location {
     [card addSubview:stack];
 
     [NSLayoutConstraint activateConstraints:@[
-        [stack.topAnchor constraintEqualToAnchor:card.topAnchor constant:28.0],
-        [stack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-26.0],
+        [stack.topAnchor constraintEqualToAnchor:card.topAnchor constant:30.0],
+        [stack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-28.0],
         [stack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:22.0],
         [stack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-22.0],
     ]];
 
-    // Emblem "M"
-    UIView *emblemWrap = [[UIView alloc] init];
-    emblemWrap.translatesAutoresizingMaskIntoConstraints = NO;
-    [emblemWrap.heightAnchor constraintEqualToConstant:66.0].active = YES;
+    // Avatar Emblem with glowing pulsing ring
+    UIView *avatarWrap = [[UIView alloc] init];
+    avatarWrap.translatesAutoresizingMaskIntoConstraints = NO;
+    [avatarWrap.heightAnchor constraintEqualToConstant:112.0].active = YES;
 
-    UILabel *emblem = [[UILabel alloc] init];
-    emblem.translatesAutoresizingMaskIntoConstraints = NO;
-    emblem.text = @"M";
-    emblem.textAlignment = NSTextAlignmentCenter;
-    emblem.textColor = UIColor.whiteColor;
-    emblem.font = [UIFont systemFontOfSize:34.0 weight:UIFontWeightBlack];
-    emblem.backgroundColor = accent;
-    emblem.layer.cornerRadius = 18.0;
-    emblem.layer.masksToBounds = YES;
-    [emblemWrap addSubview:emblem];
+    UIView *ring = [[UIView alloc] init];
+    ring.translatesAutoresizingMaskIntoConstraints = NO;
+    ring.layer.cornerRadius = 52.0;
+    ring.layer.borderWidth = 2.5;
+    ring.layer.borderColor = accent.CGColor;
+    ring.layer.shadowColor = accent.CGColor;
+    ring.layer.shadowOpacity = 0.85;
+    ring.layer.shadowRadius = 18.0;
+    ring.layer.shadowOffset = CGSizeZero;
+    ring.backgroundColor = [UIColor colorWithWhite:0.06 alpha:1.0];
+    [avatarWrap addSubview:ring];
+    self.avatarRing = ring;
+
+    UIImageView *avatar = [[UIImageView alloc] initWithImage:MAJOREmbeddedAvatarImage()];
+    avatar.translatesAutoresizingMaskIntoConstraints = NO;
+    avatar.contentMode = UIViewContentModeScaleAspectFill;
+    avatar.layer.cornerRadius = 47.0;
+    avatar.layer.masksToBounds = YES;
+    [ring addSubview:avatar];
+
     [NSLayoutConstraint activateConstraints:@[
-        [emblem.centerXAnchor constraintEqualToAnchor:emblemWrap.centerXAnchor],
-        [emblem.centerYAnchor constraintEqualToAnchor:emblemWrap.centerYAnchor],
-        [emblem.widthAnchor constraintEqualToConstant:64.0],
-        [emblem.heightAnchor constraintEqualToConstant:64.0],
+        [ring.centerXAnchor constraintEqualToAnchor:avatarWrap.centerXAnchor],
+        [ring.centerYAnchor constraintEqualToAnchor:avatarWrap.centerYAnchor],
+        [ring.widthAnchor constraintEqualToConstant:104.0],
+        [ring.heightAnchor constraintEqualToConstant:104.0],
+        [avatar.centerXAnchor constraintEqualToAnchor:ring.centerXAnchor],
+        [avatar.centerYAnchor constraintEqualToAnchor:ring.centerYAnchor],
+        [avatar.widthAnchor constraintEqualToConstant:94.0],
+        [avatar.heightAnchor constraintEqualToConstant:94.0],
     ]];
-    [stack addArrangedSubview:emblemWrap];
+    [stack addArrangedSubview:avatarWrap];
 
-    // Badge
+    // Badge pill
+    UIView *badgeWrap = [[UIView alloc] init];
+    badgeWrap.translatesAutoresizingMaskIntoConstraints = NO;
+    [badgeWrap.heightAnchor constraintEqualToConstant:26.0].active = YES;
     UILabel *badge = [[UILabel alloc] init];
-    badge.text = [loc t:@"welcome.badge"];
+    badge.translatesAutoresizingMaskIntoConstraints = NO;
+    badge.text = [NSString stringWithFormat:@"  %@  ", [loc t:@"welcome.badge"]];
     badge.textAlignment = NSTextAlignmentCenter;
-    badge.textColor = accent;
-    badge.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightBold];
-    [stack addArrangedSubview:badge];
+    badge.textColor = UIColor.whiteColor;
+    badge.backgroundColor = [accent colorWithAlphaComponent:0.22];
+    badge.layer.cornerRadius = 12.0;
+    badge.layer.borderWidth = 1.0;
+    badge.layer.borderColor = [accent colorWithAlphaComponent:0.55].CGColor;
+    badge.layer.masksToBounds = YES;
+    badge.font = [UIFont systemFontOfSize:11.0 weight:UIFontWeightHeavy];
+    [badgeWrap addSubview:badge];
+    [NSLayoutConstraint activateConstraints:@[
+        [badge.centerXAnchor constraintEqualToAnchor:badgeWrap.centerXAnchor],
+        [badge.centerYAnchor constraintEqualToAnchor:badgeWrap.centerYAnchor],
+        [badge.heightAnchor constraintEqualToConstant:24.0],
+    ]];
+    [stack addArrangedSubview:badgeWrap];
 
     // Title
     UILabel *title = [[UILabel alloc] init];
@@ -1174,70 +1406,114 @@ didFinishDownloadingToURL:(NSURL *)location {
     title.textAlignment = NSTextAlignmentCenter;
     title.textColor = UIColor.whiteColor;
     title.numberOfLines = 0;
-    title.font = [UIFont systemFontOfSize:24.0 weight:UIFontWeightBold];
+    title.font = [UIFont systemFontOfSize:26.0 weight:UIFontWeightBlack];
     [stack addArrangedSubview:title];
 
     // Subtitle
     UILabel *subtitle = [[UILabel alloc] init];
     subtitle.text = [loc t:@"welcome.subtitle"];
     subtitle.textAlignment = NSTextAlignmentCenter;
-    subtitle.textColor = [UIColor colorWithWhite:0.72 alpha:1.0];
-    subtitle.font = [UIFont systemFontOfSize:14.0 weight:UIFontWeightMedium];
+    subtitle.textColor = [UIColor colorWithWhite:0.78 alpha:1.0];
+    subtitle.font = [UIFont systemFontOfSize:14.5 weight:UIFontWeightMedium];
     [stack addArrangedSubview:subtitle];
 
-    // Spacer
     UIView *spacer = [[UIView alloc] init];
     [spacer.heightAnchor constraintEqualToConstant:8.0].active = YES;
     [stack addArrangedSubview:spacer];
 
-    // Enter Button
-    UIButton *enterBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    enterBtn.backgroundColor = accent;
+    // Gradient Enter Button
+    UIButton *enterBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+    enterBtn.layer.cornerRadius = 16.0;
+    enterBtn.layer.masksToBounds = YES;
     [enterBtn setTitle:[loc t:@"welcome.enter"] forState:UIControlStateNormal];
     [enterBtn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
-    enterBtn.titleLabel.font = [UIFont systemFontOfSize:17.0 weight:UIFontWeightBold];
-    enterBtn.layer.cornerRadius = 15.0;
-    [enterBtn.heightAnchor constraintEqualToConstant:52.0].active = YES;
+    enterBtn.titleLabel.font = [UIFont systemFontOfSize:17.5 weight:UIFontWeightHeavy];
+    [enterBtn.heightAnchor constraintEqualToConstant:54.0].active = YES;
+
+    CAGradientLayer *grad = [CAGradientLayer layer];
+    grad.colors = @[(id)accent.CGColor, (id)accent2.CGColor];
+    grad.startPoint = CGPointMake(0.0, 0.5);
+    grad.endPoint = CGPointMake(1.0, 0.5);
+    grad.cornerRadius = 16.0;
+    [enterBtn.layer insertSublayer:grad atIndex:0];
+    self.enterGrad = grad;
+    self.enterBtn = enterBtn;
+
+    [enterBtn addTarget:self action:@selector(btnDown:) forControlEvents:UIControlEventTouchDown];
+    [enterBtn addTarget:self action:@selector(btnUp:) forControlEvents:UIControlEventTouchUpOutside | UIControlEventTouchCancel];
     [enterBtn addTarget:self action:@selector(handleEnter) forControlEvents:UIControlEventTouchUpInside];
     [stack addArrangedSubview:enterBtn];
 
-    // Help Button
+    // Outlined Help Button
     UIButton *helpBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    helpBtn.backgroundColor = [UIColor colorWithWhite:0.15 alpha:1.0];
-    [helpBtn setTitle:[loc t:@"welcome.help"] forState:UIControlStateNormal];
-    [helpBtn setTitleColor:[UIColor colorWithWhite:0.92 alpha:1.0] forState:UIControlStateNormal];
-    helpBtn.titleLabel.font = [UIFont systemFontOfSize:16.0 weight:UIFontWeightSemibold];
-    helpBtn.layer.cornerRadius = 15.0;
+    helpBtn.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.06];
+    [helpBtn setTitle:[NSString stringWithFormat:@"✈  %@", [loc t:@"welcome.help"]] forState:UIControlStateNormal];
+    [helpBtn setTitleColor:[UIColor colorWithWhite:0.94 alpha:1.0] forState:UIControlStateNormal];
+    helpBtn.titleLabel.font = [UIFont systemFontOfSize:16.0 weight:UIFontWeightBold];
+    helpBtn.layer.cornerRadius = 16.0;
     helpBtn.layer.borderWidth = 1.0;
-    helpBtn.layer.borderColor = [UIColor colorWithWhite:0.28 alpha:1.0].CGColor;
+    helpBtn.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.18].CGColor;
     [helpBtn.heightAnchor constraintEqualToConstant:48.0].active = YES;
     [helpBtn addTarget:self action:@selector(handleHelp) forControlEvents:UIControlEventTouchUpInside];
     [stack addArrangedSubview:helpBtn];
+
+    // Tiny credit line
+    UILabel *credit = [[UILabel alloc] init];
+    credit.text = @"DEV • MAJOR";
+    credit.textAlignment = NSTextAlignmentCenter;
+    credit.textColor = [UIColor colorWithWhite:0.45 alpha:1.0];
+    credit.font = [UIFont systemFontOfSize:10.5 weight:UIFontWeightBold];
+    [stack addArrangedSubview:credit];
 }
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    self.glowLayer.frame = self.view.bounds;
+    self.bgLayer.frame = self.view.bounds;
+    self.enterGrad.frame = self.enterBtn.bounds;
 }
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
-    [UIView animateWithDuration:0.48
+    [UIView animateWithDuration:0.52
                           delay:0.0
-         usingSpringWithDamping:0.82
-          initialSpringVelocity:0.4
+         usingSpringWithDamping:0.78
+          initialSpringVelocity:0.5
                         options:UIViewAnimationOptionCurveEaseOut
                      animations:^{
         self.cardView.alpha = 1.0;
         self.cardView.transform = CGAffineTransformIdentity;
     } completion:nil];
+
+    // Breathing neon glow pulse on avatar ring
+    CABasicAnimation *pulse = [CABasicAnimation animationWithKeyPath:@"shadowRadius"];
+    pulse.fromValue = @(12.0);
+    pulse.toValue = @(28.0);
+    pulse.duration = 1.6;
+    pulse.autoreverses = YES;
+    pulse.repeatCount = HUGE_VALF;
+    pulse.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
+    [self.avatarRing.layer addAnimation:pulse forKey:@"glowPulse"];
+}
+
+- (void)btnDown:(UIButton *)b {
+    MAJORHapticTap(UIImpactFeedbackStyleLight);
+    [UIView animateWithDuration:0.12 animations:^{
+        b.transform = CGAffineTransformMakeScale(0.95, 0.95);
+    }];
+}
+
+- (void)btnUp:(UIButton *)b {
+    [UIView animateWithDuration:0.18 animations:^{
+        b.transform = CGAffineTransformIdentity;
+    }];
 }
 
 - (void)handleEnter {
+    MAJORHapticTap(UIImpactFeedbackStyleMedium);
     [[MAJORFeatureManager shared] markWelcomeEnteredForCurrentSession];
-    [UIView animateWithDuration:0.24 animations:^{
+    [UIView animateWithDuration:0.25 animations:^{
         self.cardView.alpha = 0.0;
-        self.cardView.transform = CGAffineTransformMakeScale(0.95, 0.95);
+        self.cardView.transform = CGAffineTransformMakeScale(1.04, 1.04);
         self.view.alpha = 0.0;
     } completion:^(BOOL finished) {
         if (self.onEnter) self.onEnter();
@@ -1246,6 +1522,7 @@ didFinishDownloadingToURL:(NSURL *)location {
 }
 
 - (void)handleHelp {
+    MAJORHapticTap(UIImpactFeedbackStyleLight);
     NSString *raw = [MAJORFeatureManager shared].helpURLString;
     NSURL *url = [NSURL URLWithString:raw];
     if (url) {
@@ -1258,8 +1535,8 @@ didFinishDownloadingToURL:(NSURL *)location {
 // ===== MAJORSettingsController.m =====
 #import <LocalAuthentication/LocalAuthentication.h>
 
-@interface MAJORSettingsController () <UISearchResultsUpdating>
-@property (nonatomic, strong) UISearchController *searchController;
+@interface MAJORSettingsController () <UISearchBarDelegate>
+@property (nonatomic, strong) UISearchBar *searchBar;
 @property (nonatomic, copy) NSString *searchQuery;
 @end
 
@@ -1295,7 +1572,7 @@ didFinishDownloadingToURL:(NSURL *)location {
 + (void)showNavFrom:(UIViewController *)presenter {
     MAJORSettingsController *vc = [[MAJORSettingsController alloc] initWithStyle:UITableViewStyleInsetGrouped];
     UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
-    nav.modalPresentationStyle = UIModalPresentationPageSheet;
+    nav.modalPresentationStyle = UIModalPresentationFullScreen;
     if (@available(iOS 13.0, *)) {
         nav.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     }
@@ -1305,15 +1582,16 @@ didFinishDownloadingToURL:(NSURL *)location {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.searchQuery = @"";
-    self.tableView.backgroundColor = [UIColor colorWithRed:0.04 green:0.04 blue:0.06 alpha:1.0];
-    self.tableView.separatorColor = [UIColor colorWithWhite:0.18 alpha:1.0];
-
-    UISearchController *sc = [[UISearchController alloc] initWithSearchResultsController:nil];
-    sc.searchResultsUpdater = self;
-    sc.obscuresBackgroundDuringPresentation = NO;
-    sc.searchBar.placeholder = [[MAJORLocalization shared] t:@"settings.search"];
-    self.navigationItem.searchController = sc;
-    self.searchController = sc;
+    self.tableView.backgroundColor = [UIColor colorWithRed:0.03 green:0.03 blue:0.05 alpha:1.0];
+    self.tableView.separatorColor = [UIColor colorWithWhite:1.0 alpha:0.08];
+    self.tableView.scrollEnabled = YES;
+    self.tableView.alwaysBounceVertical = YES;
+    self.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
+    self.tableView.contentInset = UIEdgeInsetsMake(0, 0, 56, 0);
+    self.tableView.showsVerticalScrollIndicator = YES;
+    self.tableView.indicatorStyle = UIScrollViewIndicatorStyleWhite;
+    self.tableView.estimatedRowHeight = 64.0;
+    self.tableView.rowHeight = UITableViewAutomaticDimension;
 
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:[[MAJORLocalization shared] t:@"settings.close"]
                                                                               style:UIBarButtonItemStyleDone
@@ -1334,9 +1612,22 @@ didFinishDownloadingToURL:(NSURL *)location {
     MAJORLocalization *loc = [MAJORLocalization shared];
     UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
     self.title = [loc t:@"settings.title"];
+
+    if (@available(iOS 13.0, *)) {
+        UINavigationBarAppearance *app = [[UINavigationBarAppearance alloc] init];
+        [app configureWithOpaqueBackground];
+        app.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.08 alpha:1.0];
+        app.titleTextAttributes = @{
+            NSForegroundColorAttributeName: UIColor.whiteColor,
+            NSFontAttributeName: [UIFont systemFontOfSize:18.0 weight:UIFontWeightBlack]
+        };
+        app.shadowColor = [accent colorWithAlphaComponent:0.28];
+        self.navigationController.navigationBar.standardAppearance = app;
+        self.navigationController.navigationBar.scrollEdgeAppearance = app;
+        self.navigationController.navigationBar.compactAppearance = app;
+    }
     self.navigationController.navigationBar.tintColor = accent;
     self.navigationItem.rightBarButtonItem.title = [loc t:@"settings.close"];
-    self.searchController.searchBar.placeholder = [loc t:@"settings.search"];
     [loc applyDirectionToView:self.view];
     [loc applyDirectionToView:self.tableView];
     if (self.navigationController.navigationBar) {
@@ -1351,14 +1642,38 @@ didFinishDownloadingToURL:(NSURL *)location {
 }
 
 - (void)reloadSafe {
-    self.tableView.tableHeaderView = [self buildHeaderCard];
+    // Update stats without destroying active search bar focus
     [self.tableView reloadData];
+}
+
+- (UIView *)statPillTitle:(NSString *)val label:(NSString *)lbl color:(UIColor *)color frame:(CGRect)frame {
+    UIView *pill = [[UIView alloc] initWithFrame:frame];
+    pill.backgroundColor = [color colorWithAlphaComponent:0.14];
+    pill.layer.cornerRadius = 12.0;
+    pill.layer.borderWidth = 1.0;
+    pill.layer.borderColor = [color colorWithAlphaComponent:0.40].CGColor;
+
+    UILabel *v = [[UILabel alloc] initWithFrame:CGRectMake(4, 6, frame.size.width - 8, 20)];
+    v.text = val;
+    v.textAlignment = NSTextAlignmentCenter;
+    v.textColor = UIColor.whiteColor;
+    v.font = [UIFont systemFontOfSize:16.0 weight:UIFontWeightBlack];
+    [pill addSubview:v];
+
+    UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(4, 25, frame.size.width - 8, 14)];
+    l.text = lbl;
+    l.textAlignment = NSTextAlignmentCenter;
+    l.textColor = color;
+    l.font = [UIFont systemFontOfSize:10.0 weight:UIFontWeightBold];
+    [pill addSubview:l];
+    return pill;
 }
 
 - (UIView *)buildHeaderCard {
     MAJORFeatureManager *fm = [MAJORFeatureManager shared];
     MAJORLocalization *loc = [MAJORLocalization shared];
     UIColor *accent = MAJORColorForTheme(fm.accentTheme);
+    UIColor *accent2 = MAJORSecondaryColorForTheme(fm.accentTheme);
 
     NSUInteger total = fm.allFeatures.count;
     NSUInteger ready = 0, enabled = 0;
@@ -1367,58 +1682,104 @@ didFinishDownloadingToURL:(NSURL *)location {
         if ([fm isEnabled:it.featureID]) enabled++;
     }
 
-    UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, fm.isSafeModeEnabled ? 136 : 104)];
-    UIView *card = [[UIView alloc] initWithFrame:CGRectInset(wrap.bounds, 16, 8)];
-    card.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    card.backgroundColor = [UIColor colorWithWhite:0.09 alpha:1.0];
-    card.layer.cornerRadius = 18.0;
-    card.layer.borderWidth = 1.0;
-    card.layer.borderColor = [accent colorWithAlphaComponent:0.45].CGColor;
+    CGFloat w = self.view.bounds.size.width > 0 ? self.view.bounds.size.width : UIScreen.mainScreen.bounds.size.width;
+    CGFloat headerH = fm.isSafeModeEnabled ? 248.0 : 218.0;
+    UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, headerH)];
+
+    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(16, 10, w - 32, fm.isSafeModeEnabled ? 172 : 142)];
+    card.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.10 alpha:1.0];
+    card.layer.cornerRadius = 22.0;
+    card.layer.borderWidth = 1.2;
+    card.layer.borderColor = [accent colorWithAlphaComponent:0.50].CGColor;
+    card.layer.masksToBounds = YES;
     [wrap addSubview:card];
 
-    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(16, 12, card.bounds.size.width - 32, 24)];
-    title.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    CAGradientLayer *g = [CAGradientLayer layer];
+    g.frame = card.bounds;
+    g.colors = @[
+        (id)[accent colorWithAlphaComponent:0.18].CGColor,
+        (id)[UIColor clearColor].CGColor,
+        (id)[accent2 colorWithAlphaComponent:0.16].CGColor
+    ];
+    g.startPoint = CGPointMake(0, 0);
+    g.endPoint = CGPointMake(1, 1);
+    [card.layer insertSublayer:g atIndex:0];
+
+    // Circular Avatar inside hero card
+    UIImageView *av = [[UIImageView alloc] initWithFrame:CGRectMake(16, 16, 56, 56)];
+    av.image = MAJOREmbeddedAvatarImage();
+    av.contentMode = UIViewContentModeScaleAspectFill;
+    av.layer.cornerRadius = 28.0;
+    av.layer.masksToBounds = YES;
+    av.layer.borderWidth = 2.0;
+    av.layer.borderColor = accent.CGColor;
+    [card addSubview:av];
+
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(84, 18, card.bounds.size.width - 98, 24)];
     title.text = MAJOR_FULL_TITLE;
     title.textColor = UIColor.whiteColor;
-    title.font = [UIFont systemFontOfSize:19.0 weight:UIFontWeightBold];
-    title.textAlignment = loc.naturalAlignment;
+    title.font = [UIFont systemFontOfSize:20.0 weight:UIFontWeightBlack];
     [card addSubview:title];
 
-    UILabel *stats = [[UILabel alloc] initWithFrame:CGRectMake(16, 38, card.bounds.size.width - 32, 20)];
-    stats.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    stats.text = [NSString stringWithFormat:[loc t:@"settings.stats"], (unsigned long)total, (unsigned long)ready, (unsigned long)enabled];
-    stats.textColor = accent;
-    stats.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold];
-    stats.textAlignment = loc.naturalAlignment;
-    [card addSubview:stats];
-
-    UILabel *meta = [[UILabel alloc] initWithFrame:CGRectMake(16, 60, card.bounds.size.width - 32, 18)];
-    meta.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    meta.text = [NSString stringWithFormat:@"%@ • %@", [NSString stringWithFormat:[loc t:@"settings.tiktok_ver"], fm.hostAppVersion], MAJOR_TAGLINE];
-    meta.textColor = [UIColor colorWithWhite:0.65 alpha:1.0];
-    meta.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular];
-    meta.textAlignment = loc.naturalAlignment;
+    UILabel *meta = [[UILabel alloc] initWithFrame:CGRectMake(84, 44, card.bounds.size.width - 98, 18)];
+    meta.text = [NSString stringWithFormat:@"%@ • %@", [NSString stringWithFormat:[loc t:@"settings.tiktok_ver"], fm.hostAppVersion], MAJOR_AUTHOR];
+    meta.textColor = [UIColor colorWithWhite:0.70 alpha:1.0];
+    meta.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightSemibold];
     [card addSubview:meta];
 
+    // 3 Stat Pills
+    CGFloat pillW = (card.bounds.size.width - 48.0) / 3.0;
+    CGFloat pillY = 84.0;
+    [card addSubview:[self statPillTitle:[NSString stringWithFormat:@"%lu", (unsigned long)total]
+                                   label:(loc.isArabic ? @"ميزة" : @"FEATURES")
+                                   color:accent
+                                   frame:CGRectMake(16, pillY, pillW, 44)]];
+    [card addSubview:[self statPillTitle:[NSString stringWithFormat:@"%lu", (unsigned long)ready]
+                                   label:(loc.isArabic ? @"جاهزة" : @"READY")
+                                   color:[UIColor systemGreenColor]
+                                   frame:CGRectMake(24 + pillW, pillY, pillW, 44)]];
+    [card addSubview:[self statPillTitle:[NSString stringWithFormat:@"%lu", (unsigned long)enabled]
+                                   label:(loc.isArabic ? @"مفعّلة" : @"ENABLED")
+                                   color:[UIColor systemCyanColor]
+                                   frame:CGRectMake(32 + pillW * 2, pillY, pillW, 44)]];
+
     if (fm.isSafeModeEnabled) {
-        UILabel *warn = [[UILabel alloc] initWithFrame:CGRectMake(16, 86, card.bounds.size.width - 32, 24)];
-        warn.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+        UILabel *warn = [[UILabel alloc] initWithFrame:CGRectMake(16, 138, card.bounds.size.width - 32, 22)];
         warn.text = [loc t:@"settings.safe_mode_banner"];
         warn.textColor = [UIColor systemOrangeColor];
-        warn.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightSemibold];
-        warn.textAlignment = loc.naturalAlignment;
+        warn.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightBold];
         [card addSubview:warn];
     }
+
+    // Inline Search Bar (NEVER overlaps bottom rows on iOS 26!)
+    UISearchBar *sb = [[UISearchBar alloc] initWithFrame:CGRectMake(12, CGRectGetMaxY(card.frame) + 10, w - 24, 48)];
+    sb.searchBarStyle = UISearchBarStyleMinimal;
+    sb.placeholder = [loc t:@"settings.search"];
+    sb.text = self.searchQuery;
+    sb.delegate = self;
+    sb.tintColor = accent;
+    if (@available(iOS 13.0, *)) {
+        sb.searchTextField.textColor = UIColor.whiteColor;
+        sb.searchTextField.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.08];
+    }
+    [wrap addSubview:sb];
+    self.searchBar = sb;
+
     return wrap;
 }
 
 - (void)closeTapped {
+    MAJORHapticTap(UIImpactFeedbackStyleLight);
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 
-- (void)updateSearchResultsForSearchController:(UISearchController *)searchController {
-    self.searchQuery = [searchController.searchBar.text ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+- (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText {
+    self.searchQuery = [searchText ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     [self.tableView reloadData];
+}
+
+- (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar {
+    [searchBar resignFirstResponder];
 }
 
 - (NSArray<MAJORFeatureItem *> *)filteredFeaturesForCategory:(MAJORFeatureCategory)cat {
@@ -1439,20 +1800,37 @@ didFinishDownloadingToURL:(NSURL *)location {
     return res;
 }
 
+- (NSString *)iconForCategory:(NSInteger)cat {
+    switch (cat) {
+        case 0: return @"arrow.down.circle.fill";
+        case 1: return @"photo.on.rectangle.angled";
+        case 2: return @"paintbrush.pointed.fill";
+        case 3: return @"play.circle.fill";
+        case 4: return @"lock.shield.fill";
+        default: return @"sparkles";
+    }
+}
+
 #pragma mark - Table Data Source
 
-// Section 0: Core Preferences (Language, Accent, Help URL)
-// Section 1: Action Tools (Downloader, History, Diagnostics, Backup, Restore, Clear Cache, Reset, About)
-// Sections 2..7: 6 Feature Categories
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
     return 8;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
     MAJORLocalization *loc = [MAJORLocalization shared];
-    if (section == 0) return loc.isArabic ? @"الإعدادات العامة" : @"General";
-    if (section == 1) return loc.isArabic ? @"الأدوات السريعة" : @"Tools & Actions";
+    if (section == 0) return (self.searchQuery.length == 0) ? (loc.isArabic ? @"الإعدادات العامة" : @"General") : nil;
+    if (section == 1) return (self.searchQuery.length == 0) ? (loc.isArabic ? @"الأدوات السريعة" : @"Tools & Actions") : nil;
+    if ([self filteredFeaturesForCategory:(MAJORFeatureCategory)(section - 2)].count == 0) return nil;
     return [loc t:[NSString stringWithFormat:@"cat.%ld", (long)(section - 2)]];
+}
+
+- (void)tableView:(UITableView *)tableView willDisplayHeaderView:(UIView *)view forSection:(NSInteger)section {
+    if ([view isKindOfClass:[UITableViewHeaderFooterView class]]) {
+        UITableViewHeaderFooterView *hv = (UITableViewHeaderFooterView *)view;
+        hv.textLabel.textColor = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
+        hv.textLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightHeavy];
+    }
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
@@ -1467,9 +1845,11 @@ didFinishDownloadingToURL:(NSURL *)location {
     UIColor *accent = MAJORColorForTheme(fm.accentTheme);
 
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
-    cell.backgroundColor = [UIColor colorWithWhite:0.09 alpha:1.0];
+    cell.backgroundColor = [UIColor colorWithRed:0.08 green:0.08 blue:0.11 alpha:1.0];
     cell.textLabel.textColor = UIColor.whiteColor;
+    cell.textLabel.font = [UIFont systemFontOfSize:15.5 weight:UIFontWeightSemibold];
     cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.65 alpha:1.0];
+    cell.detailTextLabel.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular];
     cell.detailTextLabel.numberOfLines = 2;
     cell.textLabel.textAlignment = loc.naturalAlignment;
     cell.detailTextLabel.textAlignment = loc.naturalAlignment;
@@ -1477,6 +1857,9 @@ didFinishDownloadingToURL:(NSURL *)location {
 
     if (indexPath.section == 0) {
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        NSArray<NSString *> *icons = @[@"globe", @"paintpalette.fill", @"paperplane.fill"];
+        cell.imageView.image = [UIImage systemImageNamed:icons[indexPath.row]];
+        cell.imageView.tintColor = accent;
         if (indexPath.row == 0) {
             cell.textLabel.text = [loc t:@"settings.language"];
             cell.detailTextLabel.text = loc.isArabic ? @"العربية (RTL)" : @"English (Default)";
@@ -1502,6 +1885,18 @@ didFinishDownloadingToURL:(NSURL *)location {
             [loc t:@"settings.reset"],
             [loc t:@"tool.about"]
         ];
+        NSArray<NSString *> *icons = @[
+            @"arrow.down.to.line.circle.fill",
+            @"clock.arrow.circlepath",
+            @"waveform.path.ecg",
+            @"square.and.arrow.up",
+            @"square.and.arrow.down",
+            @"trash.fill",
+            @"arrow.counterclockwise.circle.fill",
+            @"info.circle.fill"
+        ];
+        cell.imageView.image = [UIImage systemImageNamed:icons[indexPath.row]];
+        cell.imageView.tintColor = (indexPath.row == 6) ? [UIColor systemRedColor] : accent;
         cell.textLabel.text = titles[indexPath.row];
         if (indexPath.row == 0) cell.detailTextLabel.text = [loc t:@"tool.downloader_desc"];
         if (indexPath.row == 1) cell.detailTextLabel.text = [NSString stringWithFormat:@"%lu", (unsigned long)[MAJORDownloader shared].downloadHistory.count];
@@ -1513,22 +1908,22 @@ didFinishDownloadingToURL:(NSURL *)location {
         return cell;
     }
 
-    // Feature toggle rows
     MAJORFeatureItem *item = [self filteredFeaturesForCategory:(MAJORFeatureCategory)(indexPath.section - 2)][indexPath.row];
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
+    cell.imageView.image = [UIImage systemImageNamed:[self iconForCategory:(indexPath.section - 2)]];
+    cell.imageView.tintColor = (item.supportState == MAJORFeatureSupportHookUnavailable) ? [UIColor systemOrangeColor] : accent;
     cell.textLabel.text = [loc featureTitle:item.featureID fallback:item.titleEN];
 
     NSString *statusTag = [loc t:@"settings.status.ready"];
     if (item.supportState == MAJORFeatureSupportHookDetected) statusTag = [loc t:@"settings.status.hook_ok"];
     else if (item.supportState == MAJORFeatureSupportHookUnavailable) statusTag = [loc t:@"settings.status.hook_na"];
 
-    NSString *descText = item.descEN;
-    if (item.supportState == MAJORFeatureSupportHookUnavailable && item.unavailableReason) {
-        descText = item.unavailableReason;
-    }
-    cell.detailTextLabel.text = [NSString stringWithFormat:@"[%@] %@", statusTag, descText];
+    NSString *descText = (item.supportState == MAJORFeatureSupportHookUnavailable && item.unavailableReason) ? item.unavailableReason : item.descEN;
+    cell.detailTextLabel.text = [NSString stringWithFormat:@"● %@  —  %@", statusTag, descText];
     if (item.supportState == MAJORFeatureSupportHookUnavailable) {
         cell.detailTextLabel.textColor = [UIColor systemOrangeColor];
+    } else if (item.supportState == MAJORFeatureSupportReady) {
+        cell.detailTextLabel.textColor = [UIColor colorWithRed:0.55 green:0.90 blue:0.70 alpha:0.92];
     }
 
     UISwitch *sw = [[UISwitch alloc] init];
@@ -1542,12 +1937,14 @@ didFinishDownloadingToURL:(NSURL *)location {
 }
 
 - (void)toggleChanged:(UISwitch *)sender {
+    MAJORHapticTap(UIImpactFeedbackStyleLight);
     if (!sender.accessibilityIdentifier) return;
     [[MAJORFeatureManager shared] setEnabled:sender.on forFeature:sender.accessibilityIdentifier];
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    MAJORHapticTap(UIImpactFeedbackStyleLight);
     MAJORLocalization *loc = [MAJORLocalization shared];
     MAJORFeatureManager *fm = [MAJORFeatureManager shared];
 
@@ -1722,7 +2119,7 @@ didFinishDownloadingToURL:(NSURL *)location {
             return [self.interactiveTarget hitTest:p withEvent:event];
         }
     }
-    return nil; // Pass all other touches directly through to the app
+    return nil;
 }
 @end
 
@@ -1734,13 +2131,12 @@ didFinishDownloadingToURL:(NSURL *)location {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.clearColor;
 }
-- (BOOL)canBecomeFirstResponder {
-    return YES;
-}
+- (BOOL)canBecomeFirstResponder { return YES; }
 @end
 
 @interface MAJORQuickButton ()
 @property (nonatomic, strong) MAJORPassThroughWindow *overlayWindow;
+@property (nonatomic, strong) UIImageView *avatarView;
 @end
 
 @implementation MAJORQuickButton
@@ -1750,13 +2146,24 @@ didFinishDownloadingToURL:(NSURL *)location {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         btn = [MAJORQuickButton buttonWithType:UIButtonTypeCustom];
-        btn.frame = CGRectMake(16.0, 140.0, 48.0, 48.0);
-        btn.layer.cornerRadius = 24.0;
-        btn.layer.masksToBounds = YES;
-        btn.layer.borderWidth = 2.0;
-        btn.titleLabel.font = [UIFont systemFontOfSize:21.0 weight:UIFontWeightBlack];
-        [btn setTitle:@"M" forState:UIControlStateNormal];
-        [btn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+        btn.frame = CGRectMake(UIScreen.mainScreen.bounds.size.width - 68.0, 140.0, 54.0, 54.0);
+        btn.layer.cornerRadius = 27.0;
+        btn.layer.borderWidth = 2.4;
+        btn.layer.shadowOpacity = 0.72;
+        btn.layer.shadowRadius = 10.0;
+        btn.layer.shadowOffset = CGSizeMake(0, 3);
+        btn.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.07 alpha:1.0];
+
+        UIImageView *iv = [[UIImageView alloc] initWithFrame:CGRectInset(btn.bounds, 2.5, 2.5)];
+        iv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        iv.contentMode = UIViewContentModeScaleAspectFill;
+        iv.image = MAJOREmbeddedAvatarImage();
+        iv.layer.cornerRadius = 24.5;
+        iv.layer.masksToBounds = YES;
+        iv.userInteractionEnabled = NO;
+        [btn addSubview:iv];
+        btn.avatarView = iv;
+
         [btn addTarget:btn action:@selector(openSettings) forControlEvents:UIControlEventTouchUpInside];
 
         UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:btn action:@selector(handlePan:)];
@@ -1771,9 +2178,8 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 - (void)refreshAppearance {
     UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-    self.backgroundColor = [UIColor colorWithRed:0.06 green:0.06 blue:0.09 alpha:0.92];
     self.layer.borderColor = accent.CGColor;
-    [self setTitleColor:accent forState:UIControlStateNormal];
+    self.layer.shadowColor = accent.CGColor;
     BOOL enabled = [[MAJORFeatureManager shared] isEnabled:@"ui_floating_button"];
     self.hidden = !enabled;
     if (self.overlayWindow) {
@@ -1803,9 +2209,7 @@ didFinishDownloadingToURL:(NSURL *)location {
         if (!self.overlayWindow) {
             if (@available(iOS 13.0, *)) {
                 UIWindowScene *ws = [self activeWindowScene];
-                if (ws) {
-                    self.overlayWindow = [[MAJORPassThroughWindow alloc] initWithWindowScene:ws];
-                }
+                if (ws) self.overlayWindow = [[MAJORPassThroughWindow alloc] initWithWindowScene:ws];
             }
             if (!self.overlayWindow) {
                 self.overlayWindow = [[MAJORPassThroughWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
@@ -1819,9 +2223,7 @@ didFinishDownloadingToURL:(NSURL *)location {
         } else {
             if (@available(iOS 13.0, *)) {
                 UIWindowScene *ws = [self activeWindowScene];
-                if (ws && self.overlayWindow.windowScene != ws) {
-                    self.overlayWindow.windowScene = ws;
-                }
+                if (ws && self.overlayWindow.windowScene != ws) self.overlayWindow.windowScene = ws;
             }
             if (self.superview != self.overlayWindow.rootViewController.view) {
                 [self.overlayWindow.rootViewController.view addSubview:self];
@@ -1837,20 +2239,33 @@ didFinishDownloadingToURL:(NSURL *)location {
     CGPoint t = [pan translationInView:superview];
     CGPoint next = CGPointMake(self.center.x + t.x, self.center.y + t.y);
     UIEdgeInsets safe = superview.safeAreaInsets;
-    next.x = MAX(safe.left + 28.0, MIN(superview.bounds.size.width - safe.right - 28.0, next.x));
-    next.y = MAX(safe.top + 28.0, MIN(superview.bounds.size.height - safe.bottom - 28.0, next.y));
+    next.x = MAX(safe.left + 32.0, MIN(superview.bounds.size.width - safe.right - 32.0, next.x));
+    next.y = MAX(safe.top + 32.0, MIN(superview.bounds.size.height - safe.bottom - 32.0, next.y));
     self.center = next;
     [pan setTranslation:CGPointZero inView:superview];
+
+    // Smooth magnetic edge-snap when released
+    if (pan.state == UIGestureRecognizerStateEnded || pan.state == UIGestureRecognizerStateCancelled) {
+        CGFloat midX = superview.bounds.size.width * 0.5;
+        CGFloat targetX = (self.center.x < midX) ? (safe.left + 34.0) : (superview.bounds.size.width - safe.right - 34.0);
+        [UIView animateWithDuration:0.35 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
+            self.center = CGPointMake(targetX, self.center.y);
+        } completion:nil];
+    }
 }
 
 - (void)openSettings {
+    MAJORHapticTap(UIImpactFeedbackStyleMedium);
+    [UIView animateWithDuration:0.1 animations:^{
+        self.transform = CGAffineTransformMakeScale(0.88, 0.88);
+    } completion:^(BOOL f) {
+        [UIView animateWithDuration:0.25 delay:0 usingSpringWithDamping:0.6 initialSpringVelocity:0.6 options:0 animations:^{
+            self.transform = CGAffineTransformIdentity;
+        } completion:nil];
+    }];
     UIViewController *top = MAJORTopViewController();
-    if (!top && self.overlayWindow.rootViewController) {
-        top = self.overlayWindow.rootViewController;
-    }
-    if (top) {
-        [MAJORSettingsController presentFrom:top];
-    }
+    if (!top && self.overlayWindow.rootViewController) top = self.overlayWindow.rootViewController;
+    if (top) [MAJORSettingsController presentFrom:top];
 }
 
 @end

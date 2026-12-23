@@ -1,0 +1,44 @@
+name: Build iOS ARM64 dylib (Unsigned)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_file:
+        description: "Source file path relative to repo root"
+        required: false
+        default: "examples/WelcomeBanner.m"
+      output_name:
+        description: "Output dylib base name"
+        required: false
+        default: "WelcomeBanner"
+
+jobs:
+  build-ios-dylib:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile unsigned ARM64 iOS dylib
+        shell: bash
+        run: |
+          SRC="${{ github.event.inputs.source_file || 'examples/WelcomeBanner.m' }}"
+          OUT="$(echo "${{ github.event.inputs.output_name || 'WelcomeBanner' }}" | tr -cd 'A-Za-z0-9._-')"
+          case "$SRC" in *".."*|/*) echo "Invalid source path"; exit 1 ;; esac
+          test -f "$SRC"
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          mkdir -p dist
+          xcrun --sdk iphoneos clang -dynamiclib -arch arm64 -fobjc-arc \
+            -isysroot "$SDK_PATH" -mios-version-min=15.0 \
+            -framework UIKit -framework Foundation \
+            -O2 -o "dist/${OUT}.dylib" "$SRC"
+          file "dist/${OUT}.dylib"
+          otool -L "dist/${OUT}.dylib"
+          echo "NOTE: Unsigned iOS binary requires legitimate Apple code signing to install on standard devices." > dist/NOTICE.txt
+          echo "OUT=${OUT}" >> "$GITHUB_ENV"
+
+      - name: Upload dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: "${{ env.OUT }}-ios-arm64-dylib-unsigned"
+          path: "dist/*"

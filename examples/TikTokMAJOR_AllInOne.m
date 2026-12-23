@@ -1,4 +1,4 @@
-// TikTok MAJOR v0.1 — Amalgamated Single-File Build
+// TikTok MAJOR v0.1.1 — Amalgamated Single-File Build
 // Developer: MAJOR | Your TikTok. Your Control.
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -15,8 +15,8 @@
 #import <UIKit/UIKit.h>
 
 #define MAJOR_TWEAK_NAME        @"TikTok MAJOR"
-#define MAJOR_TWEAK_VERSION     @"0.1"
-#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.1"
+#define MAJOR_TWEAK_VERSION     @"0.1.1"
+#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.1.1"
 #define MAJOR_AUTHOR            @"MAJOR"
 #define MAJOR_TAGLINE           @"Your TikTok. Your Control."
 #define MAJOR_BUNDLE_SUITE      @"com.major.tiktokmajor"
@@ -226,6 +226,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (instancetype)shared;
 - (void)attachToWindowIfNeeded;
 - (void)refreshAppearance;
+- (void)openSettings;
 @end
 
 NS_ASSUME_NONNULL_END
@@ -1709,6 +1710,39 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 // ===== MAJORQuickButton.m =====
 
+@interface MAJORPassThroughWindow : UIWindow
+@property (nonatomic, weak) UIView *interactiveTarget;
+@end
+
+@implementation MAJORPassThroughWindow
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
+    if (self.interactiveTarget && !self.interactiveTarget.hidden && self.interactiveTarget.alpha > 0.01) {
+        CGPoint p = [self.interactiveTarget convertPoint:point fromView:self];
+        if ([self.interactiveTarget pointInside:p withEvent:event]) {
+            return [self.interactiveTarget hitTest:p withEvent:event];
+        }
+    }
+    return nil; // Pass all other touches directly through to the app
+}
+@end
+
+@interface MAJOROverlayRootController : UIViewController
+@end
+
+@implementation MAJOROverlayRootController
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.clearColor;
+}
+- (BOOL)canBecomeFirstResponder {
+    return YES;
+}
+@end
+
+@interface MAJORQuickButton ()
+@property (nonatomic, strong) MAJORPassThroughWindow *overlayWindow;
+@end
+
 @implementation MAJORQuickButton
 
 + (instancetype)shared {
@@ -1716,11 +1750,11 @@ didFinishDownloadingToURL:(NSURL *)location {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         btn = [MAJORQuickButton buttonWithType:UIButtonTypeCustom];
-        btn.frame = CGRectMake(16.0, 140.0, 44.0, 44.0);
-        btn.layer.cornerRadius = 22.0;
+        btn.frame = CGRectMake(16.0, 140.0, 48.0, 48.0);
+        btn.layer.cornerRadius = 24.0;
         btn.layer.masksToBounds = YES;
-        btn.layer.borderWidth = 1.5;
-        btn.titleLabel.font = [UIFont systemFontOfSize:19.0 weight:UIFontWeightBlack];
+        btn.layer.borderWidth = 2.0;
+        btn.titleLabel.font = [UIFont systemFontOfSize:21.0 weight:UIFontWeightBlack];
         [btn setTitle:@"M" forState:UIControlStateNormal];
         [btn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
         [btn addTarget:btn action:@selector(openSettings) forControlEvents:UIControlEventTouchUpInside];
@@ -1737,20 +1771,64 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 - (void)refreshAppearance {
     UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-    self.backgroundColor = [UIColor colorWithRed:0.06 green:0.06 blue:0.09 alpha:0.86];
+    self.backgroundColor = [UIColor colorWithRed:0.06 green:0.06 blue:0.09 alpha:0.92];
     self.layer.borderColor = accent.CGColor;
     [self setTitleColor:accent forState:UIControlStateNormal];
-    self.hidden = ![[MAJORFeatureManager shared] isEnabled:@"ui_floating_button"];
+    BOOL enabled = [[MAJORFeatureManager shared] isEnabled:@"ui_floating_button"];
+    self.hidden = !enabled;
+    if (self.overlayWindow) {
+        self.overlayWindow.hidden = !enabled;
+    }
+}
+
+- (UIWindowScene *)activeWindowScene {
+    if (@available(iOS 13.0, *)) {
+        UIWindowScene *fallback = nil;
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+            UIWindowScene *ws = (UIWindowScene *)scene;
+            if (!fallback) fallback = ws;
+            if (ws.activationState == UISceneActivationStateForegroundActive ||
+                ws.activationState == UISceneActivationStateForegroundInactive) {
+                return ws;
+            }
+        }
+        return fallback;
+    }
+    return nil;
 }
 
 - (void)attachToWindowIfNeeded {
-    UIWindow *win = MAJORKeyWindow();
-    if (!win) return;
-    if (self.superview != win) {
-        [win addSubview:self];
-    }
-    [win bringSubviewToFront:self];
-    [self refreshAppearance];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!self.overlayWindow) {
+            if (@available(iOS 13.0, *)) {
+                UIWindowScene *ws = [self activeWindowScene];
+                if (ws) {
+                    self.overlayWindow = [[MAJORPassThroughWindow alloc] initWithWindowScene:ws];
+                }
+            }
+            if (!self.overlayWindow) {
+                self.overlayWindow = [[MAJORPassThroughWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+            }
+            self.overlayWindow.backgroundColor = UIColor.clearColor;
+            self.overlayWindow.windowLevel = UIWindowLevelAlert + 100.0;
+            self.overlayWindow.rootViewController = [[MAJOROverlayRootController alloc] init];
+            self.overlayWindow.interactiveTarget = self;
+            [self.overlayWindow.rootViewController.view addSubview:self];
+            self.overlayWindow.hidden = ![[MAJORFeatureManager shared] isEnabled:@"ui_floating_button"];
+        } else {
+            if (@available(iOS 13.0, *)) {
+                UIWindowScene *ws = [self activeWindowScene];
+                if (ws && self.overlayWindow.windowScene != ws) {
+                    self.overlayWindow.windowScene = ws;
+                }
+            }
+            if (self.superview != self.overlayWindow.rootViewController.view) {
+                [self.overlayWindow.rootViewController.view addSubview:self];
+            }
+        }
+        [self refreshAppearance];
+    });
 }
 
 - (void)handlePan:(UIPanGestureRecognizer *)pan {
@@ -1759,14 +1837,17 @@ didFinishDownloadingToURL:(NSURL *)location {
     CGPoint t = [pan translationInView:superview];
     CGPoint next = CGPointMake(self.center.x + t.x, self.center.y + t.y);
     UIEdgeInsets safe = superview.safeAreaInsets;
-    next.x = MAX(safe.left + 26.0, MIN(superview.bounds.size.width - safe.right - 26.0, next.x));
-    next.y = MAX(safe.top + 26.0, MIN(superview.bounds.size.height - safe.bottom - 26.0, next.y));
+    next.x = MAX(safe.left + 28.0, MIN(superview.bounds.size.width - safe.right - 28.0, next.x));
+    next.y = MAX(safe.top + 28.0, MIN(superview.bounds.size.height - safe.bottom - 28.0, next.y));
     self.center = next;
     [pan setTranslation:CGPointZero inView:superview];
 }
 
 - (void)openSettings {
     UIViewController *top = MAJORTopViewController();
+    if (!top && self.overlayWindow.rootViewController) {
+        top = self.overlayWindow.rootViewController;
+    }
     if (top) {
         [MAJORSettingsController presentFrom:top];
     }
@@ -1777,38 +1858,108 @@ didFinishDownloadingToURL:(NSURL *)location {
 // ===== MAJORRuntimeHooks.m =====
 
 static BOOL sWelcomePresentedThisLaunch = NO;
+static BOOL sStartupToastShown = NO;
+static NSInteger sRetryCount = 0;
+
+@implementation UIWindow (MAJORShakeShortcut)
+- (void)motionEnded:(UIEventSubtype)motion withEvent:(UIEvent *)event {
+    if (motion == UIEventSubtypeMotionShake) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [[MAJORQuickButton shared] attachToWindowIfNeeded];
+            [[MAJORQuickButton shared] openSettings];
+        });
+    }
+    [super motionEnded:motion withEvent:event];
+}
+@end
 
 @implementation MAJORRuntimeHooks
 
 + (void)bootstrap {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        // Initialize FeatureManager (resets in-memory session state on cold start)
         [MAJORFeatureManager shared];
 
         NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
         [nc addObserver:self selector:@selector(onAppDidFinishLaunching) name:UIApplicationDidFinishLaunchingNotification object:nil];
         [nc addObserver:self selector:@selector(onAppDidBecomeActive) name:UIApplicationDidBecomeActiveNotification object:nil];
-        // Note: We deliberately do NOT clear hasEnteredThisSession on DidEnterBackground!
-        // Thus Home -> Return keeps the user inside TikTok without re-showing Welcome.
-        // Force-closing from App Switcher starts a new process, resetting hasEnteredThisSession to NO.
+
+        // Start retry loop directly from constructor so late-loaded dylibs never miss launch!
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self pollUntilReady];
+        });
     });
 }
 
 + (void)onAppDidFinishLaunching {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self handleLaunchPresentation];
+    sRetryCount = 0;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self pollUntilReady];
     });
 }
 
 + (void)onAppDidBecomeActive {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [[MAJORFeatureManager shared] applySystemLevelFeatures];
         [[MAJORQuickButton shared] attachToWindowIfNeeded];
         if (!sWelcomePresentedThisLaunch && [[MAJORFeatureManager shared] shouldShowWelcomeScreen]) {
             [self handleLaunchPresentation];
         }
     });
+}
+
++ (void)pollUntilReady {
+    UIWindow *win = MAJORKeyWindow();
+    if (win && win.rootViewController) {
+        [[MAJORQuickButton shared] attachToWindowIfNeeded];
+        [self showStartupToastOnWindow:win];
+        [self handleLaunchPresentation];
+        return;
+    }
+    sRetryCount++;
+    if (sRetryCount < 30) { // retry up to 15 seconds (30 * 0.5s)
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self pollUntilReady];
+        });
+    }
+}
+
++ (void)showStartupToastOnWindow:(UIWindow *)win {
+    if (sStartupToastShown || !win) return;
+    sStartupToastShown = YES;
+    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
+    UILabel *banner = [[UILabel alloc] init];
+    banner.text = @"  TikTok MAJOR v0.1.1 Active  ";
+    banner.textColor = UIColor.whiteColor;
+    banner.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.08 alpha:0.92];
+    banner.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightBold];
+    banner.textAlignment = NSTextAlignmentCenter;
+    banner.layer.cornerRadius = 16.0;
+    banner.layer.borderWidth = 1.2;
+    banner.layer.borderColor = accent.CGColor;
+    banner.layer.masksToBounds = YES;
+    banner.alpha = 0.0;
+    banner.translatesAutoresizingMaskIntoConstraints = NO;
+    [win addSubview:banner];
+    [win bringSubviewToFront:banner];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [banner.centerXAnchor constraintEqualToAnchor:win.centerXAnchor],
+        [banner.topAnchor constraintEqualToAnchor:win.safeAreaLayoutGuide.topAnchor constant:8.0],
+        [banner.heightAnchor constraintEqualToConstant:34.0],
+    ]];
+
+    [UIView animateWithDuration:0.3 animations:^{
+        banner.alpha = 1.0;
+    } completion:^(BOOL finished) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [UIView animateWithDuration:0.4 animations:^{
+                banner.alpha = 0.0;
+            } completion:^(BOOL done) {
+                [banner removeFromSuperview];
+            }];
+        });
+    }];
 }
 
 + (void)handleLaunchPresentation {

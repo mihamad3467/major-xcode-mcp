@@ -10,7 +10,7 @@ workflows:
           mkdir -p dist
           xcrun --sdk iphoneos clang -dynamiclib -arch arm64 -fobjc-arc -mios-version-min=15.0 \
             -isysroot "$SDK_PATH" \
-            -framework UIKit -framework Foundation -framework Photos -framework LocalAuthentication -framework QuartzCore \
+            -framework UIKit -framework Foundation -framework CoreGraphics -framework Photos -framework LocalAuthentication -framework QuartzCore
             -o "dist/TikTokMAJOR.dylib" "examples/TikTokMAJOR_AllInOne.m"
           echo "NOTE: Unsigned iOS binary requires legitimate Apple code signing to install on standard devices." > dist/NOTICE.txt
           file dist/TikTokMAJOR.dylib

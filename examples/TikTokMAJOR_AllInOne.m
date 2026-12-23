@@ -1,4 +1,4 @@
-// TikTokMAJOR_AllInOne.m — v0.4 (Clean Sections, Locked Telegram, Feed Filter, Floating DL Button, Soon Badges, Login-Safe)
+// TikTokMAJOR_AllInOne.m — v0.5 (ZERO Swizzles, ZERO Extra UIWindow, Constructor-Safe, StandardUserDefaults)
 
 
 // ===== TikTokMAJOR.h =====
@@ -10,7 +10,7 @@
 
 #define MAJOR_TWEAK_NAME        @"TikTok MAJOR"
 #define MAJOR_TWEAK_VERSION     @"0.2"
-#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.4"
+#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.5"
 #define MAJOR_AUTHOR            @"MAJOR"
 #define MAJOR_TAGLINE           @"Your TikTok. Your Control."
 #define MAJOR_BUNDLE_SUITE      @"com.major.tiktokmajor"
@@ -448,7 +448,7 @@ NS_ASSUME_NONNULL_END
 - (instancetype)init {
     self = [super init];
     if (self) {
-        NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:MAJOR_BUNDLE_SUITE];
+        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
         NSString *saved = [defaults stringForKey:@"major_language"];
         _languageCode = ([saved isEqualToString:@"ar"]) ? @"ar" : @"en";
         [self buildDictionaries];
@@ -464,7 +464,7 @@ NS_ASSUME_NONNULL_END
     NSString *normalized = [languageCode isEqualToString:@"ar"] ? @"ar" : @"en";
     if ([_languageCode isEqualToString:normalized]) return;
     _languageCode = [normalized copy];
-    NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:MAJOR_BUNDLE_SUITE];
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults setObject:_languageCode forKey:@"major_language"];
     [defaults synchronize];
     [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_LANG_CHANGED object:nil];
@@ -503,11 +503,11 @@ NS_ASSUME_NONNULL_END
 
 - (void)buildDictionaries {
     self.en = @{
-        @"welcome.title": @"Welcome to TikTok MAJOR v0.4",
+        @"welcome.title": @"Welcome to TikTok MAJOR v0.5",
         @"welcome.subtitle": @"Your TikTok. Your Control.",
         @"welcome.enter": @"Enter",
         @"welcome.help": @"Help",
-        @"welcome.badge": @"MAJOR v0.4 • iOS TWEAK",
+        @"welcome.badge": @"MAJOR v0.5 • iOS TWEAK",
 
         @"settings.title": @"Hack MAJOR",
         @"settings.close": @"Done",
@@ -554,7 +554,7 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"Export Settings Backup",
         @"tool.restore": @"Restore Settings Backup",
         @"tool.clear_cache": @"Clear MAJOR Local Cache",
-        @"tool.about": @"About TikTok MAJOR v0.4",
+        @"tool.about": @"About TikTok MAJOR v0.5",
         @"tool.auth_reason": @"Authenticate to open Hack MAJOR settings",
         @"tool.auth_failed": @"Authentication failed.",
         @"tool.saved_photos": @"Saved to Photos Library.",
@@ -566,11 +566,11 @@ NS_ASSUME_NONNULL_END
     };
 
     self.ar = @{
-        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.4",
+        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.5",
         @"welcome.subtitle": @"تيك توك بطريقتك. تحكمك الكامل.",
         @"welcome.enter": @"دخول",
         @"welcome.help": @"مساعدة",
-        @"welcome.badge": @"MAJOR v0.4 • أداة iOS",
+        @"welcome.badge": @"MAJOR v0.5 • أداة iOS",
 
         @"settings.title": @"Hack MAJOR",
         @"settings.close": @"إغلاق",
@@ -617,7 +617,7 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"نسخ احتياطي للإعدادات",
         @"tool.restore": @"استعادة الإعدادات",
         @"tool.clear_cache": @"مسح الكاش المحلي",
-        @"tool.about": @"حول TikTok MAJOR v0.4",
+        @"tool.about": @"حول TikTok MAJOR v0.5",
         @"tool.auth_reason": @"تحقق من هويتك لفتح إعدادات Hack MAJOR",
         @"tool.auth_failed": @"فشل التحقق من الهوية.",
         @"tool.saved_photos": @"تم الحفظ في مكتبة الصور.",
@@ -809,11 +809,10 @@ NS_ASSUME_NONNULL_END
 - (instancetype)init {
     self = [super init];
     if (self) {
-        _defaults = [[NSUserDefaults alloc] initWithSuiteName:MAJOR_BUNDLE_SUITE];
+        _defaults = [NSUserDefaults standardUserDefaults];
         _hasEnteredThisSession = NO; // Always NO on true cold launch
         _features = [NSMutableArray array];
         [self registerAllFeatures];
-        [self applySystemLevelFeatures];
     }
     return self;
 }
@@ -1055,7 +1054,7 @@ NS_ASSUME_NONNULL_END
 - (void)applySystemLevelFeatures {
     dispatch_async(dispatch_get_main_queue(), ^{
         // Real iOS API: Keep Screen Awake
-        UIApplication.sharedApplication.idleTimerDisabled = [self isEnabled:@"pb_keep_awake"];
+        if ([self isEnabled:@"pb_keep_awake"]) { UIApplication.sharedApplication.idleTimerDisabled = YES; } else { UIApplication.sharedApplication.idleTimerDisabled = NO; }
         // Real iOS API: Force dark interface style override when enhanced dark mode is ON
         if (@available(iOS 13.0, *)) {
             UIWindow *win = MAJORKeyWindow();
@@ -1306,7 +1305,7 @@ didFinishDownloadingToURL:(NSURL *)location {
 }
 
 - (void)recordHistoryWithName:(NSString *)name path:(NSString *)path source:(NSString *)source {
-    NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:MAJOR_BUNDLE_SUITE];
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     NSMutableArray *list = [[defaults arrayForKey:@"major_download_history"] mutableCopy] ?: [NSMutableArray array];
     [list insertObject:@{
         @"name": name,
@@ -1320,7 +1319,7 @@ didFinishDownloadingToURL:(NSURL *)location {
 }
 
 - (NSArray<NSDictionary *> *)downloadHistory {
-    NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:MAJOR_BUNDLE_SUITE];
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     return [defaults arrayForKey:@"major_download_history"] ?: @[];
 }
 
@@ -1338,7 +1337,7 @@ didFinishDownloadingToURL:(NSURL *)location {
 - (void)clearCache {
     NSString *dir = [self downloadsDirectory];
     [[NSFileManager defaultManager] removeItemAtPath:dir error:nil];
-    NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:MAJOR_BUNDLE_SUITE];
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults removeObjectForKey:@"major_download_history"];
     [defaults synchronize];
 }
@@ -2215,47 +2214,7 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 
 // ===== MAJORQuickButton.m =====
-@interface MAJORPassThroughWindow : UIWindow
-@property (nonatomic, weak) UIView *interactiveTarget;
-@property (nonatomic, weak) UIView *secondaryTarget;
-@end
-
-@implementation MAJORPassThroughWindow
-- (BOOL)canBecomeKeyWindow { return NO; }
-- (BOOL)canBecomeFirstResponder { return NO; }
-
-- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
-    NSArray<UIView *> *targets = @[];
-    NSMutableArray<UIView *> *arr = [NSMutableArray array];
-    if (self.interactiveTarget) [arr addObject:self.interactiveTarget];
-    if (self.secondaryTarget) [arr addObject:self.secondaryTarget];
-    targets = arr;
-
-    for (UIView *target in targets) {
-        if (!target.hidden && target.alpha > 0.01) {
-            CGPoint p = [target convertPoint:point fromView:self];
-            if ([target pointInside:p withEvent:event]) {
-                return [target hitTest:p withEvent:event];
-            }
-        }
-    }
-    return nil;
-}
-@end
-
-@interface MAJOROverlayRootController : UIViewController
-@end
-
-@implementation MAJOROverlayRootController
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.view.backgroundColor = UIColor.clearColor;
-}
-- (BOOL)canBecomeFirstResponder { return NO; }
-@end
-
 @interface MAJORQuickButton ()
-@property (nonatomic, strong) MAJORPassThroughWindow *overlayWindow;
 @property (nonatomic, strong) UIImageView *avatarView;
 @property (nonatomic, strong) UIButton *feedDownloadBtn;
 @end
@@ -2274,6 +2233,7 @@ didFinishDownloadingToURL:(NSURL *)location {
         btn.layer.shadowOpacity = 0.72;
         btn.layer.shadowRadius = 10.0;
         btn.layer.shadowOffset = CGSizeMake(0, 3);
+        btn.layer.zPosition = 9999.0;
         btn.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.07 alpha:1.0];
 
         UIImageView *iv = [[UIImageView alloc] initWithFrame:CGRectInset(btn.bounds, 2.5, 2.5)];
@@ -2291,7 +2251,7 @@ didFinishDownloadingToURL:(NSURL *)location {
         UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:btn action:@selector(handlePan:)];
         [btn addGestureRecognizer:pan];
 
-        // Floating Feed Download Button positioned neatly above the account avatar slot on the right edge
+        // Floating Feed Download Button neatly positioned above the account avatar slot on the right edge
         UIButton *dl = [UIButton buttonWithType:UIButtonTypeCustom];
         dl.frame = CGRectMake(scr.size.width - 58.0, scr.size.height * 0.44, 44.0, 44.0);
         dl.layer.cornerRadius = 22.0;
@@ -2299,6 +2259,7 @@ didFinishDownloadingToURL:(NSURL *)location {
         dl.layer.shadowOpacity = 0.65;
         dl.layer.shadowRadius = 8.0;
         dl.layer.shadowOffset = CGSizeMake(0, 2);
+        dl.layer.zPosition = 9998.0;
         dl.backgroundColor = [UIColor colorWithRed:0.06 green:0.06 blue:0.09 alpha:0.90];
         if (@available(iOS 13.0, *)) {
             UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:18.0 weight:UIImageSymbolWeightBold];
@@ -2332,58 +2293,24 @@ didFinishDownloadingToURL:(NSURL *)location {
     BOOL showDL = [[MAJORFeatureManager shared] isEnabled:@"dl_floating_feed_btn"];
     self.hidden = !showCircle;
     self.feedDownloadBtn.hidden = !showDL;
-    if (self.overlayWindow) {
-        self.overlayWindow.hidden = (!showCircle && !showDL);
-    }
-}
-
-- (UIWindowScene *)activeWindowScene {
-    if (@available(iOS 13.0, *)) {
-        UIWindowScene *fallback = nil;
-        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-            if (![scene isKindOfClass:[UIWindowScene class]]) continue;
-            UIWindowScene *ws = (UIWindowScene *)scene;
-            if (!fallback) fallback = ws;
-            if (ws.activationState == UISceneActivationStateForegroundActive ||
-                ws.activationState == UISceneActivationStateForegroundInactive) {
-                return ws;
-            }
-        }
-        return fallback;
-    }
-    return nil;
 }
 
 - (void)attachToWindowIfNeeded {
     dispatch_async(dispatch_get_main_queue(), ^{
-        if (!self.overlayWindow) {
-            if (@available(iOS 13.0, *)) {
-                UIWindowScene *ws = [self activeWindowScene];
-                if (ws) self.overlayWindow = [[MAJORPassThroughWindow alloc] initWithWindowScene:ws];
-            }
-            if (!self.overlayWindow) {
-                self.overlayWindow = [[MAJORPassThroughWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
-            }
-            self.overlayWindow.backgroundColor = UIColor.clearColor;
-            // Stay below keyboard & system alerts so login / OTP input is never touched
-            self.overlayWindow.windowLevel = UIWindowLevelStatusBar + 50.0;
-            self.overlayWindow.rootViewController = [[MAJOROverlayRootController alloc] init];
-            self.overlayWindow.interactiveTarget = self;
-            self.overlayWindow.secondaryTarget = self.feedDownloadBtn;
-            [self.overlayWindow.rootViewController.view addSubview:self];
-            [self.overlayWindow.rootViewController.view addSubview:self.feedDownloadBtn];
-        } else {
-            if (@available(iOS 13.0, *)) {
-                UIWindowScene *ws = [self activeWindowScene];
-                if (ws && self.overlayWindow.windowScene != ws) self.overlayWindow.windowScene = ws;
-            }
-            if (self.superview != self.overlayWindow.rootViewController.view) {
-                [self.overlayWindow.rootViewController.view addSubview:self];
-            }
-            if (self.feedDownloadBtn.superview != self.overlayWindow.rootViewController.view) {
-                [self.overlayWindow.rootViewController.view addSubview:self.feedDownloadBtn];
-            }
+        // Attach directly as subviews on TikTok's normal key window — ZERO extra UIWindow!
+        UIWindow *win = MAJORKeyWindow();
+        if (!win) return;
+
+        if (self.superview != win) {
+            [self removeFromSuperview];
+            [win addSubview:self];
         }
+        if (self.feedDownloadBtn.superview != win) {
+            [self.feedDownloadBtn removeFromSuperview];
+            [win addSubview:self.feedDownloadBtn];
+        }
+        [win bringSubviewToFront:self.feedDownloadBtn];
+        [win bringSubviewToFront:self];
         [self refreshAppearance];
     });
 }
@@ -2473,15 +2400,13 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 
 // ===== MAJORRuntimeHooks.m =====
-#import <objc/runtime.h>
-
 static BOOL sWelcomePresentedThisLaunch = NO;
-static NSInteger sRetryCount = 0;
+static NSTimer *sOverlayTimer = nil;
 
 static BOOL MAJORIsAuthOrLoginVC(UIViewController *vc) {
     if (!vc) return NO;
     NSString *cls = NSStringFromClass([vc class]).lowercaseString;
-    NSArray<NSString *> *blocked = @[@"login", @"signin", @"signup", @"auth", @"passport", @"verify", @"otp", @"register", @"phone", @"email", @"captcha", @"2fa", @"password"];
+    NSArray<NSString *> *blocked = @[@"login", @"signin", @"signup", @"auth", @"passport", @"verify", @"otp", @"register", @"phone", @"email", @"captcha", @"2fa", @"password", @"aswebauth", @"sfauth"];
     for (NSString *kw in blocked) {
         if ([cls containsString:kw]) return YES;
     }
@@ -2499,7 +2424,7 @@ static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
     if (MAJORIsAuthOrLoginVC(vc)) return NO;
 
     NSString *cls = NSStringFromClass([vc class]).lowercaseString;
-    if ([cls containsString:@"major"] || [cls containsString:@"uialert"] || [cls containsString:@"wkweb"] || [cls containsString:@"sf"] || [cls containsString:@"keyboard"]) {
+    if ([cls containsString:@"major"] || [cls containsString:@"uialert"] || [cls containsString:@"wkweb"] || [cls containsString:@"keyboard"]) {
         return NO;
     }
     NSString *title = (vc.title ?: vc.navigationItem.title ?: @"").lowercaseString;
@@ -2512,28 +2437,79 @@ static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
     return (matchTitle || matchClass);
 }
 
-@implementation UIViewController (MAJORSettingsBarButton)
+@implementation MAJORRuntimeHooks
 
-+ (void)major_installSettingsHook {
++ (void)bootstrap {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        SEL origSel = @selector(viewDidAppear:);
-        SEL swizSel = @selector(major_viewDidAppear:);
-        Method origMethod = class_getInstanceMethod([UIViewController class], origSel);
-        Method swizMethod = class_getInstanceMethod([UIViewController class], swizSel);
-        if (origMethod && swizMethod) {
-            method_exchangeImplementations(origMethod, swizMethod);
-        }
+        // ZERO UIKit, ZERO swizzles, ZERO NSUserDefaults inside constructor!
+        // Only register passive lifecycle notifications.
+        NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
+        [nc addObserver:self selector:@selector(onAppDidBecomeActive) name:UIApplicationDidBecomeActiveNotification object:nil];
+        [nc addObserver:self selector:@selector(onAppWillResignActive) name:UIApplicationWillResignActiveNotification object:nil];
+
+        // Fallback start for late-loaded dylibs after main() is already running
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self startMonitoring];
+        });
     });
 }
 
-- (void)major_viewDidAppear:(BOOL)animated {
-    [self major_viewDidAppear:animated];
++ (void)onAppDidBecomeActive {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self startMonitoring];
+    });
+}
 
-    if (![[MAJORFeatureManager shared] isEnabled:@"ui_settings_bar_btn"] || !MAJORIsTikTokSettingsVC(self)) return;
++ (void)onAppWillResignActive {
+    if (sOverlayTimer) {
+        [sOverlayTimer invalidate];
+        sOverlayTimer = nil;
+    }
+}
 
-    UIBarButtonItem *existing = self.navigationItem.rightBarButtonItem;
++ (void)startMonitoring {
+    if (sOverlayTimer) return;
+    [self tick];
+    sOverlayTimer = [NSTimer scheduledTimerWithTimeInterval:1.2 target:self selector:@selector(tick) userInfo:nil repeats:YES];
+}
+
++ (void)tick {
+    UIWindow *win = MAJORKeyWindow();
+    if (!win || !win.rootViewController) return;
+
+    UIViewController *top = MAJORTopViewController();
+    BOOL inAuth = MAJORIsAuthOrLoginVC(top);
+
+    // Keep floating buttons attached cleanly on the main window
+    [[MAJORQuickButton shared] attachToWindowIfNeeded];
+
+    // Add circular MAJOR button inside TikTok's Settings bar (ZERO swizzling!)
+    if (!inAuth && [[MAJORFeatureManager shared] isEnabled:@"ui_settings_bar_btn"] && MAJORIsTikTokSettingsVC(top)) {
+        [self injectSettingsBarButtonInto:top];
+    }
+
+    // Only present Welcome modal when settled and NOT on a login/auth/OTP screen
+    if (!inAuth && !sWelcomePresentedThisLaunch && [[MAJORFeatureManager shared] shouldShowWelcomeScreen]) {
+        // Avoid colliding with another presented alert/sheet
+        if (!top.presentedViewController && ![top isKindOfClass:[UIAlertController class]]) {
+            sWelcomePresentedThisLaunch = YES;
+            MAJORWelcomeController *welcome = [[MAJORWelcomeController alloc] init];
+            welcome.modalPresentationStyle = UIModalPresentationFullScreen;
+            welcome.onEnter = ^{
+                [[MAJORQuickButton shared] attachToWindowIfNeeded];
+            };
+            [top presentViewController:welcome animated:NO completion:nil];
+        }
+    }
+}
+
++ (void)injectSettingsBarButtonInto:(UIViewController *)vc {
+    UIBarButtonItem *existing = vc.navigationItem.rightBarButtonItem;
     if ([existing.accessibilityIdentifier isEqualToString:@"MAJOR_SETTINGS_BTN"]) return;
+    for (UIBarButtonItem *it in vc.navigationItem.rightBarButtonItems) {
+        if ([it.accessibilityIdentifier isEqualToString:@"MAJOR_SETTINGS_BTN"]) return;
+    }
 
     UIButton *btn = [UIButton buttonWithType:UIButtonTypeCustom];
     btn.frame = CGRectMake(0, 0, 32, 32);
@@ -2544,88 +2520,24 @@ static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
     [btn setImage:MAJOREmbeddedAvatarImage() forState:UIControlStateNormal];
     btn.imageView.contentMode = UIViewContentModeScaleAspectFill;
     btn.accessibilityLabel = @"Hack MAJOR";
-    [btn addTarget:self action:@selector(major_openSettingsFromNav) forControlEvents:UIControlEventTouchUpInside];
+    [btn addTarget:self action:@selector(openSettingsFromBarButton) forControlEvents:UIControlEventTouchUpInside];
 
     UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithCustomView:btn];
     item.accessibilityIdentifier = @"MAJOR_SETTINGS_BTN";
 
     NSMutableArray<UIBarButtonItem *> *items = [NSMutableArray arrayWithObject:item];
-    if (existing) [items addObject:existing];
-    self.navigationItem.rightBarButtonItems = items;
+    if (vc.navigationItem.rightBarButtonItems.count > 0) {
+        [items addObjectsFromArray:vc.navigationItem.rightBarButtonItems];
+    } else if (existing) {
+        [items addObject:existing];
+    }
+    vc.navigationItem.rightBarButtonItems = items;
 }
 
-- (void)major_openSettingsFromNav {
++ (void)openSettingsFromBarButton {
     MAJORHapticTap(UIImpactFeedbackStyleMedium);
-    [MAJORSettingsController presentFrom:self];
-}
-
-@end
-
-@implementation MAJORRuntimeHooks
-
-+ (void)bootstrap {
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        [MAJORFeatureManager shared];
-        [UIViewController major_installSettingsHook];
-
-        NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
-        [nc addObserver:self selector:@selector(onAppDidFinishLaunching) name:UIApplicationDidFinishLaunchingNotification object:nil];
-        [nc addObserver:self selector:@selector(onAppDidBecomeActive) name:UIApplicationDidBecomeActiveNotification object:nil];
-
-        // Gentle delay so login/launch flow initializes cleanly first
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [self pollUntilReady];
-        });
-    });
-}
-
-+ (void)onAppDidFinishLaunching {
-    sRetryCount = 0;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self pollUntilReady];
-    });
-}
-
-+ (void)onAppDidBecomeActive {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        if ([[MAJORFeatureManager shared] isEnabled:@"pb_keep_awake"]) {
-            UIApplication.sharedApplication.idleTimerDisabled = YES;
-        }
-        [[MAJORQuickButton shared] attachToWindowIfNeeded];
-    });
-}
-
-+ (void)pollUntilReady {
-    UIWindow *win = MAJORKeyWindow();
-    if (win && win.rootViewController) {
-        [[MAJORQuickButton shared] attachToWindowIfNeeded];
-        [self handleLaunchPresentation];
-        return;
-    }
-    sRetryCount++;
-    if (sRetryCount < 30) {
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [self pollUntilReady];
-        });
-    }
-}
-
-+ (void)handleLaunchPresentation {
-    [[MAJORQuickButton shared] attachToWindowIfNeeded];
-    MAJORFeatureManager *fm = [MAJORFeatureManager shared];
-    if (![fm shouldShowWelcomeScreen] || sWelcomePresentedThisLaunch) return;
-
     UIViewController *top = MAJORTopViewController();
-    if (!top || MAJORIsAuthOrLoginVC(top)) return;
-
-    sWelcomePresentedThisLaunch = YES;
-    MAJORWelcomeController *welcome = [[MAJORWelcomeController alloc] init];
-    welcome.modalPresentationStyle = UIModalPresentationFullScreen;
-    welcome.onEnter = ^{
-        [[MAJORQuickButton shared] attachToWindowIfNeeded];
-    };
-    [top presentViewController:welcome animated:NO completion:nil];
+    if (top) [MAJORSettingsController presentFrom:top];
 }
 
 @end

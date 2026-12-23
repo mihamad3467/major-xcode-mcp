@@ -1,4 +1,4 @@
-// TikTokMAJOR_AllInOne.m — v0.5 (ZERO Swizzles, ZERO Extra UIWindow, Constructor-Safe, StandardUserDefaults)
+// TikTokMAJOR_AllInOne.m — v0.5.1 (Compile-Verified, ZERO Swizzles, ZERO Extra UIWindow, Constructor-Safe)
 
 
 // ===== TikTokMAJOR.h =====
@@ -34,7 +34,8 @@ typedef NS_ENUM(NSInteger, MAJORFeatureCategory) {
     MAJORFeatureCategoryInterface     = 2,
     MAJORFeatureCategoryPlayback      = 3,
     MAJORFeatureCategoryPrivacy       = 4,
-    MAJORFeatureCategoryAdvanced      = 5
+    MAJORFeatureCategoryAdvanced      = 5,
+    MAJORFeatureCategoryFeedFilter    = 6
 };
 
 typedef NS_ENUM(NSInteger, MAJORFeatureSupportState) {
@@ -122,7 +123,9 @@ static inline UIImage * _Nullable MAJOREmbeddedAvatarImage(void) {
     static UIImage *cached = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        NSString *b64 = [@[
+        #pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wobjc-string-concatenation"
+    NSString *b64 = [@[
         @"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEAwUEBAQGBQUGCA0ICAcHCBALDAkNExAUExIQEhIUFx0ZFBYcFhISGiMaHB4fISEhFBkkJyQgJh0gISD/"
         @"2wBDAQUGBggHCA8ICA8gFRIVICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCAEAAQADASIAAhEBAxEB/8QA"
         @"HAAAAQUBAQEAAAAAAAAAAAAABAECAwUGAAcI/8QAQBAAAgEDAgQFAQYEAwcEAwAAAQIDAAQRBSESMUFRBhMiYXGBFDJSkaGxI0LB0WKC8AcVJEOS4fEWM1Ny"
@@ -263,6 +266,7 @@ static inline UIImage * _Nullable MAJOREmbeddedAvatarImage(void) {
         @"UNg99/60CYQy4GRjua4wxphuEt87isu8/XMyPRJfF+k6hpxuotK+z3CHhmW2J4CpB9fAc8JBxkA436VTwWyXkBlgdZFPVTmsmJxGoBij/wCnH7b0Za3mnRuA"
         @"9r5J6vFK4NX4zeee79kf/9k="
         ] componentsJoinedByString:@""];
+#pragma clang diagnostic pop
         NSData *data = [[NSData alloc] initWithBase64EncodedString:b64 options:NSDataBase64DecodingIgnoreUnknownCharacters];
         if (data.length > 0) {
             cached = [UIImage imageWithData:data];
@@ -952,7 +956,7 @@ NS_ASSUME_NONNULL_END
     [self addHook:@"ui_hide_ai_videos" cat:MAJORFeatureCategoryFeedFilter def:NO title:@"Hide AI Videos" desc:@"Filter AI-generated content labeled in feed." cls:@"AWEAwemeModel"];
     [self addHook:@"ui_hide_short_dramas" cat:MAJORFeatureCategoryFeedFilter def:NO title:@"Hide Short Dramas" desc:@"Filter mini-series and short drama clips." cls:@"AWEAwemeModel"];
     [self addReady:@"dl_floating_feed_btn" cat:MAJORFeatureCategoryDownloader def:YES title:@"Feed Download Button" desc:@"Floating download circle positioned above the profile avatar."];
-    [self addReady:@"ui_settings_bar_btn" cat:MAJORFeatureCategoryUI def:YES title:@"Settings Bar Button" desc:@"Show circular MAJOR button inside TikTok Settings bar."];
+    [self addReady:@"ui_settings_bar_btn" cat:MAJORFeatureCategoryInterface def:YES title:@"Settings Bar Button" desc:@"Show circular MAJOR button inside TikTok Settings bar."];
     [self addReady:@"adv_reset_system" cat:MAJORFeatureCategoryAdvanced def:YES title:@"Reset System" desc:@"Restore all tweak settings to defaults."];
 }
 
@@ -1887,9 +1891,9 @@ didFinishDownloadingToURL:(NSURL *)location {
 - (MAJORFeatureCategory)categoryForSection:(NSInteger)section {
     switch (section) {
         case 2: return MAJORFeatureCategoryDownloader;
-        case 3: return MAJORFeatureCategoryMedia;
+        case 3: return MAJORFeatureCategoryImageStory;
         case 4: return MAJORFeatureCategoryFeedFilter;
-        case 5: return MAJORFeatureCategoryUI;
+        case 5: return MAJORFeatureCategoryInterface;
         case 6: return MAJORFeatureCategoryPlayback;
         case 7: return MAJORFeatureCategoryPrivacy;
         default: return MAJORFeatureCategoryAdvanced;
@@ -1899,9 +1903,9 @@ didFinishDownloadingToURL:(NSURL *)location {
 - (NSString *)iconForCategory:(MAJORFeatureCategory)cat {
     switch (cat) {
         case MAJORFeatureCategoryDownloader: return @"arrow.down.circle.fill";
-        case MAJORFeatureCategoryMedia:      return @"photo.on.rectangle.angled";
+        case MAJORFeatureCategoryImageStory:      return @"photo.on.rectangle.angled";
         case MAJORFeatureCategoryFeedFilter: return @"sparkles.rectangle.stack.fill";
-        case MAJORFeatureCategoryUI:         return @"paintbrush.pointed.fill";
+        case MAJORFeatureCategoryInterface:         return @"paintbrush.pointed.fill";
         case MAJORFeatureCategoryPlayback:   return @"play.circle.fill";
         case MAJORFeatureCategoryPrivacy:    return @"lock.shield.fill";
         default:                             return @"slider.horizontal.3";
@@ -2384,9 +2388,9 @@ didFinishDownloadingToURL:(NSURL *)location {
         NSString *raw = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         NSURL *url = [NSURL URLWithString:raw];
         if (!url || (![url.scheme.lowercaseString isEqualToString:@"https"] && ![url.scheme.lowercaseString isEqualToString:@"http"])) return;
-        [[MAJORDownloader shared] downloadMediaFromURL:url progress:nil completion:^(NSURL *localURL, NSError *error) {
+        [[MAJORDownloader shared] downloadMediaFromURL:url preferredName:nil progress:nil completion:^(NSURL *localURL, NSError *error) {
             if (error || !localURL) return;
-            [[MAJORDownloader shared] saveFileToPhotosIfSupported:localURL fromViewController:top completion:^(BOOL saved, NSString *msg) {
+            [[MAJORDownloader shared] saveFileToPhotosIfSupported:localURL fromPresenter:top completion:^(BOOL saved, NSString *msg) {
                 UIAlertController *done = [UIAlertController alertControllerWithTitle:MAJOR_TWEAK_NAME message:msg preferredStyle:UIAlertControllerStyleAlert];
                 [done addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
                 [top presentViewController:done animated:YES completion:nil];

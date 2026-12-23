@@ -1,0 +1,16 @@
+{
+  "name": "major-xcode-mcp",
+  "version": "1.0.0",
+  "description": "Independent MCP server on Cloudflare Workers backed by GitHub Actions native build pipelines (.deb, macOS ARM64 .dylib, iOS ARM64 .dylib).",
+  "type": "module",
+  "main": "worker.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/mcp.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,23 @@
+name = "major-xcode-mcp"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[vars]
+SERVER_NAME = "major-xcode-mcp"
+SERVER_VERSION = "1.0.0"
+GITHUB_REPO_NAME = "major-xcode-mcp"
+DEFAULT_BRANCH = "main"
+MAX_REQUESTS_PER_MINUTE = "60"
+
+# Configure your dedicated KV namespace ID after creation (wrangler kv namespace create MAJOR_XCODE_MCP_KV)
+[[kv_namespaces]]
+binding = "MAJOR_XCODE_MCP_KV"
+id = "c84952dd3daf4882bb8d88a12bc9f9b9"
+
+# REQUIRED CLOUDFLARE SECRETS (never commit values to git):
+# - GITHUB_TOKEN        : Fine-grained GitHub PAT with repo (Contents: R/W, Actions: R/W, Administration: optional for repo creation)
+# - GITHUB_OWNER        : Your GitHub username or org (can also be set as a plain var)
+# - MCP_AUTH_TOKEN      : Bearer token protecting sensitive mutating/build MCP tools
+# Optional:
+# - ALLOWED_ORIGINS     : Comma-separated CORS origins (defaults to restrictive same-origin if omitted)

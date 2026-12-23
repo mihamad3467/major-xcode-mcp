@@ -1037,7 +1037,7 @@ didFinishDownloadingToURL:(NSURL *)location {
         @"name": name,
         @"path": path,
         @"source": source,
-        @"date": NSDateFormatterLocalizedStringFromDate(NSDate.date, NSDateFormatterShortStyle, NSDateFormatterShortStyle)
+        @"date": [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]
     } atIndex:0];
     if (list.count > 100) [list removeLastObject];
     [defaults setObject:list forKey:@"major_download_history"];

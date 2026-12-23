@@ -1,11 +1,5 @@
-// TikTok MAJOR v0.2 — Premium Edition (Embedded Avatar + iOS 26 Scroll Fix)
-// Developer: MAJOR | Your TikTok. Your Control.
-#import <Foundation/Foundation.h>
-#import <UIKit/UIKit.h>
-#import <Photos/Photos.h>
-#import <LocalAuthentication/LocalAuthentication.h>
-#import <QuartzCore/QuartzCore.h>
-#import <objc/runtime.h>
+// TikTokMAJOR_AllInOne.m — v0.3 (Login-Safe, Settings Bar Button, Full Arabic RTL Fix)
+
 
 // ===== TikTokMAJOR.h =====
 #ifndef TIKTOK_MAJOR_H
@@ -16,7 +10,7 @@
 
 #define MAJOR_TWEAK_NAME        @"TikTok MAJOR"
 #define MAJOR_TWEAK_VERSION     @"0.2"
-#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.2"
+#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.3"
 #define MAJOR_AUTHOR            @"MAJOR"
 #define MAJOR_TAGLINE           @"Your TikTok. Your Control."
 #define MAJOR_BUNDLE_SUITE      @"com.major.tiktokmajor"
@@ -116,6 +110,7 @@ static inline UIColor *MAJORSecondaryColorForTheme(MAJORAccentTheme theme) {
 }
 
 #endif
+
 
 // ===== MAJORAvatar.h =====
 #ifndef MAJOR_AVATAR_H
@@ -278,6 +273,7 @@ static inline UIImage * _Nullable MAJOREmbeddedAvatarImage(void) {
 
 #endif
 
+
 // ===== MAJORLocalization.h =====
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -301,9 +297,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 NS_ASSUME_NONNULL_END
 
+
 // ===== MAJORFeatureManager.h =====
 #import <Foundation/Foundation.h>
-
 NS_ASSUME_NONNULL_BEGIN
 
 @interface MAJORFeatureItem : NSObject
@@ -349,6 +345,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 NS_ASSUME_NONNULL_END
 
+
 // ===== MAJORDownloader.h =====
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -379,6 +376,7 @@ typedef void (^MAJORDownloadCompletionBlock)(NSURL * _Nullable localURL, NSError
 
 NS_ASSUME_NONNULL_END
 
+
 // ===== MAJORWelcomeController.h =====
 #import <UIKit/UIKit.h>
 
@@ -390,6 +388,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 NS_ASSUME_NONNULL_END
 
+
 // ===== MAJORSettingsController.h =====
 #import <UIKit/UIKit.h>
 
@@ -400,6 +399,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 NS_ASSUME_NONNULL_END
+
 
 // ===== MAJORQuickButton.h =====
 #import <UIKit/UIKit.h>
@@ -415,6 +415,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 NS_ASSUME_NONNULL_END
 
+
 // ===== MAJORRuntimeHooks.h =====
 #import <Foundation/Foundation.h>
 
@@ -426,8 +427,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 NS_ASSUME_NONNULL_END
 
-// ===== MAJORLocalization.m =====
 
+// ===== MAJORLocalization.m =====
 @interface MAJORLocalization ()
 @property (nonatomic, strong) NSDictionary<NSString *, NSString *> *en;
 @property (nonatomic, strong) NSDictionary<NSString *, NSString *> *ar;
@@ -502,11 +503,11 @@ NS_ASSUME_NONNULL_END
 
 - (void)buildDictionaries {
     self.en = @{
-        @"welcome.title": @"Welcome to TikTok MAJOR v0.2",
+        @"welcome.title": @"Welcome to TikTok MAJOR v0.3",
         @"welcome.subtitle": @"Your TikTok. Your Control.",
         @"welcome.enter": @"Enter",
         @"welcome.help": @"Help",
-        @"welcome.badge": @"MAJOR v0.2 • iOS TWEAK",
+        @"welcome.badge": @"MAJOR v0.3 • iOS TWEAK",
 
         @"settings.title": @"Hack MAJOR",
         @"settings.close": @"Done",
@@ -552,7 +553,7 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"Export Settings Backup",
         @"tool.restore": @"Restore Settings Backup",
         @"tool.clear_cache": @"Clear MAJOR Local Cache",
-        @"tool.about": @"About TikTok MAJOR v0.2",
+        @"tool.about": @"About TikTok MAJOR v0.3",
         @"tool.auth_reason": @"Authenticate to open Hack MAJOR settings",
         @"tool.auth_failed": @"Authentication failed.",
         @"tool.saved_photos": @"Saved to Photos Library.",
@@ -564,11 +565,11 @@ NS_ASSUME_NONNULL_END
     };
 
     self.ar = @{
-        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.2",
+        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.3",
         @"welcome.subtitle": @"تيك توك بطريقتك. تحكمك الكامل.",
         @"welcome.enter": @"دخول",
         @"welcome.help": @"مساعدة",
-        @"welcome.badge": @"MAJOR v0.2 • أداة iOS",
+        @"welcome.badge": @"MAJOR v0.3 • أداة iOS",
 
         @"settings.title": @"Hack MAJOR",
         @"settings.close": @"إغلاق",
@@ -594,12 +595,12 @@ NS_ASSUME_NONNULL_END
         @"settings.status.hook_na": @"غير مدعومة",
         @"settings.safe_mode_banner": @"الوضع الآمن مفعّل — تم إيقاف ربط TikTok مؤقتاً.",
 
-        @"cat.0": @"A. تحميل الفيديو",
-        @"cat.1": @"B. أدوات الصور والقصص",
-        @"cat.2": @"C. تخصيص الواجهة",
-        @"cat.3": @"D. ميزات التشغيل",
-        @"cat.4": @"E. الخصوصية والتحكم",
-        @"cat.5": @"F. أدوات MAJOR المتقدمة",
+        @"cat.0": @"أ. تحميل الفيديو",
+        @"cat.1": @"ب. أدوات الصور والقصص",
+        @"cat.2": @"ج. تخصيص الواجهة",
+        @"cat.3": @"د. ميزات التشغيل",
+        @"cat.4": @"هـ. الخصوصية والتحكم",
+        @"cat.5": @"و. أدوات متقدمة",
 
         @"tool.downloader": @"التحميل السريع للوسائط",
         @"tool.downloader_desc": @"حمّل ملف MP4 أو صورة متاحة عبر رابط مباشر.",
@@ -614,7 +615,7 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"نسخ احتياطي للإعدادات",
         @"tool.restore": @"استعادة الإعدادات",
         @"tool.clear_cache": @"مسح الكاش المحلي",
-        @"tool.about": @"حول TikTok MAJOR v0.2",
+        @"tool.about": @"حول TikTok MAJOR v0.3",
         @"tool.auth_reason": @"تحقق من هويتك لفتح إعدادات Hack MAJOR",
         @"tool.auth_failed": @"فشل التحقق من الهوية.",
         @"tool.saved_photos": @"تم الحفظ في مكتبة الصور.",
@@ -693,10 +694,81 @@ NS_ASSUME_NONNULL_END
         @"f.adv_update_checker.title": @"فحص التحديثات",
         @"f.adv_diagnostics.title": @"التشخيص وفحص الكلاسات",
         @"f.adv_reset_system.title": @"نظام إعادة الضبط",
+
+        // Full Arabic descriptions (zero BiDi reversal)
+        @"f.dl_enable.desc": @"تفعيل أدوات تحميل الفيديو المتاحة محلياً.",
+        @"f.dl_save_photos.desc": @"حفظ الفيديو المحمّل مباشرة في ألبوم الصور.",
+        @"f.dl_original_quality.desc": @"اختيار أعلى جودة أصلية متاحة للملف.",
+        @"f.dl_hd_quality.desc": @"تفضيل دقة عالية عند توفرها.",
+        @"f.dl_mp4_format.desc": @"توحيد حفظ الفيديوهات بصيغة قياسية.",
+        @"f.dl_current_video.desc": @"يتطلب ربط مشغل تيك توك في هذه النسخة.",
+        @"f.dl_own_content.desc": @"حفظ المقاطع التي تملكها أو تسمح بتحميلها.",
+        @"f.dl_cover.desc": @"استخراج صورة الغلاف من رابط مباشر.",
+        @"f.dl_thumbnail.desc": @"حفظ الصورة المصغرة بجودة مناسبة.",
+        @"f.dl_metadata.desc": @"تخزين بيانات الملف في سجل محلي.",
+        @"f.dl_batch_queue.desc": @"تحميل عدة روابط بالتتابع في قائمة واحدة.",
+        @"f.dl_history.desc": @"الاحتفاظ بسجل جميع التحميلات داخل الإعدادات.",
+        @"f.dl_progress.desc": @"عرض نسبة التقدم أثناء التنزيل.",
+        @"f.dl_choose_location.desc": @"اختيار الحفظ في الصور أو قائمة المشاركة.",
+        @"f.img_save_posts.desc": @"حفظ صور المنشورات المتاحة للتحميل.",
+        @"f.img_slideshows.desc": @"يتطلب ربط عرض الشرائح داخل تيك توك.",
+        @"f.img_carousel.desc": @"يتطلب ربط ألبوم الصور داخل تيك توك.",
+        @"f.img_stories.desc": @"حفظ القصص المسموح بها من الروابط المباشرة.",
+        @"f.img_profile_pic.desc": @"حفظ صورة الملف الشخصي من رابط مباشر.",
+        @"f.img_covers.desc": @"تخزين أغلفة الفيديوهات والوسائط.",
+        @"f.img_full_res.desc": @"فتح الصورة بالدقة الكاملة دون تصغير.",
+        @"f.img_copy_link.desc": @"نسخ رابط الصورة مباشرة إلى الحافظة.",
+        @"f.img_copy_media_link.desc": @"نسخ رابط الوسائط الحالي إلى الحافظة.",
+        @"f.img_share_media.desc": @"فتح قائمة المشاركة لإرسال الملف لأي تطبيق.",
+        @"f.img_preview.desc": @"معاينة سريعة للوسائط قبل الحفظ.",
+        @"f.img_save_confirm.desc": @"طلب تأكيد قبل حفظ الملف في الصور.",
+        @"f.ui_hide_sponsored.desc": @"يتطلب ربط خلاصة تيك توك لإخفاء الإعلانات.",
+        @"f.ui_hide_promo.desc": @"يتطلب ربط خلاصة تيك توك لإخفاء الترويج.",
+        @"f.ui_hide_rec_cats.desc": @"يتطلب ربط واجهة الاستكشاف في تيك توك.",
+        @"f.ui_hide_live.desc": @"يتطلب ربط أزرار الواجهة الرئيسية في تيك توك.",
+        @"f.ui_hide_shop.desc": @"يتطلب ربط شريط التبويب في تيك توك.",
+        @"f.ui_hide_desc.desc": @"يتطلب ربط شاشة عرض الفيديو في تيك توك.",
+        @"f.ui_hide_hashtags.desc": @"يتطلب ربط نص الوصف في شاشة الفيديو.",
+        @"f.ui_hide_music.desc": @"يتطلب ربط شريط الصوت في شاشة الفيديو.",
+        @"f.ui_custom_navbar.desc": @"يتطلب ربط شريط التنقل الرئيسي في تيك توك.",
+        @"f.ui_custom_settings.desc": @"تطبيق التصميم الداكن المخصص على لوحة الأداة.",
+        @"f.ui_accent_color.desc": @"استخدام اللون المميز المختار في جميع الأزرار.",
+        @"f.ui_dark_mode.desc": @"تفعيل الوضع الداكن على واجهة التطبيق.",
+        @"f.ui_minimal_mode.desc": @"عرض لوحة الإعدادات بشكل مختصر وأنظف.",
+        @"f.ui_floating_button.desc": @"إظهار أو إخفاء زر الصورة العائم الدائري.",
+        @"f.pb_auto_scroll.desc": @"يتطلب ربط مشغل الخلاصة للتمرير التلقائي.",
+        @"f.pb_auto_play.desc": @"يتطلب ربط مشغل الفيديو للتشغيل التلقائي.",
+        @"f.pb_disable_auto_play.desc": @"يتطلب ربط مشغل الفيديو لإيقاف التشغيل التلقائي.",
+        @"f.pb_loop.desc": @"يتطلب ربط مشغل الفيديو لتكرار المقطع.",
+        @"f.pb_speed_control.desc": @"يتطلب ربط مشغل الفيديو لتغيير السرعة.",
+        @"f.pb_double_tap_like.desc": @"يتطلب ربط إيماءات مشغل الفيديو.",
+        @"f.pb_remember_pref.desc": @"حفظ آخر خيار تشغيل اخترته داخل الأداة.",
+        @"f.pb_keep_awake.desc": @"منع إطفاء الشاشة أثناء استخدام التطبيق.",
+        @"f.pb_pip_support.desc": @"يتطلب ربط مشغل الفيديو لدعم صورة داخل صورة.",
+        @"f.pb_fullscreen_enhance.desc": @"تحسين هوامش العرض على كامل الشاشة.",
+        @"f.priv_hide_online.desc": @"يتطلب ربط خدمات الحساب داخل تيك توك.",
+        @"f.priv_hide_activity.desc": @"يتطلب ربط خدمات النشاط داخل تيك توك.",
+        @"f.priv_disable_ui_notif.desc": @"إخفاء التنبيهات غير الضرورية داخل الأداة.",
+        @"f.priv_hide_profile_activity.desc": @"يتطلب ربط شاشة الملف الشخصي في تيك توك.",
+        @"f.priv_privacy_shortcuts.desc": @"تجميع اختصارات الخصوصية في مكان واحد.",
+        @"f.priv_account_shortcuts.desc": @"تسهيل الوصول السريع لخيارات الحساب.",
+        @"f.priv_local_protection.desc": @"قفل لوحة الإعدادات ببصمة الوجه أو الرمز.",
+        @"f.priv_clear_cache.desc": @"حذف الملفات المؤقتة الخاصة بالأداة فقط.",
+        @"f.adv_disable_welcome.desc": @"إيقاف ظهور شاشة الترحيب عند فتح التطبيق.",
+        @"f.adv_safe_mode.desc": @"إيقاف أي ربط اختياري مع تيك توك لحل المشاكل.",
+        @"f.adv_quick_panel.desc": @"عرض مؤشرات الحالة السريعة أعلى الإعدادات.",
+        @"f.adv_media_manager.desc": @"تصفح وحذف الوسائط المحفوظة عبر الأداة.",
+        @"f.adv_backup.desc": @"تصدير إعداداتك كنسخة احتياطية نصية.",
+        @"f.adv_restore.desc": @"استعادة الإعدادات من نسخة احتياطية محفوظة.",
+        @"f.adv_feature_search.desc": @"البحث السريع داخل جميع الميزات.",
+        @"f.adv_update_checker.desc": @"عرض رقم الإصدار الحالي ورابط الدعم.",
+        @"f.adv_diagnostics.desc": @"عرض حالة التوافق وبيئة التشغيل.",
+        @"f.adv_reset_system.desc": @"إعادة جميع إعدادات الأداة للوضع الافتراضي.",
     };
 }
 
 @end
+
 
 // ===== MAJORFeatureManager.m =====
 #import <objc/runtime.h>
@@ -971,7 +1043,7 @@ NS_ASSUME_NONNULL_END
         if (@available(iOS 13.0, *)) {
             UIWindow *win = MAJORKeyWindow();
             if (win) {
-                win.overrideUserInterfaceStyle = [self isEnabled:@"ui_dark_mode"] ? UIUserInterfaceStyleDark : UIUserInterfaceStyleUnspecified;
+                if ([self isEnabled:@"ui_dark_mode"]) { win.overrideUserInterfaceStyle = UIUserInterfaceStyleDark; }
             }
         }
     });
@@ -1050,6 +1122,7 @@ NS_ASSUME_NONNULL_END
 }
 
 @end
+
 
 // ===== MAJORDownloader.m =====
 #import <Photos/Photos.h>
@@ -1255,8 +1328,8 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 @end
 
-// ===== MAJORWelcomeController.m =====
 
+// ===== MAJORWelcomeController.m =====
 @interface MAJORWelcomeController ()
 @property (nonatomic, strong) UIView *cardView;
 @property (nonatomic, strong) CAGradientLayer *bgLayer;
@@ -1532,6 +1605,7 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 @end
 
+
 // ===== MAJORSettingsController.m =====
 #import <LocalAuthentication/LocalAuthentication.h>
 
@@ -1705,8 +1779,13 @@ didFinishDownloadingToURL:(NSURL *)location {
     g.endPoint = CGPointMake(1, 1);
     [card.layer insertSublayer:g atIndex:0];
 
-    // Circular Avatar inside hero card
-    UIImageView *av = [[UIImageView alloc] initWithFrame:CGRectMake(16, 16, 56, 56)];
+    // Circular Avatar inside hero card (mirrored cleanly for Arabic RTL)
+    CGFloat cw = card.bounds.size.width;
+    CGRect avFrame = loc.isArabic ? CGRectMake(cw - 72, 16, 56, 56) : CGRectMake(16, 16, 56, 56);
+    CGRect txtFrameTitle = loc.isArabic ? CGRectMake(14, 18, cw - 98, 24) : CGRectMake(84, 18, cw - 98, 24);
+    CGRect txtFrameMeta = loc.isArabic ? CGRectMake(14, 44, cw - 98, 18) : CGRectMake(84, 44, cw - 98, 18);
+
+    UIImageView *av = [[UIImageView alloc] initWithFrame:avFrame];
     av.image = MAJOREmbeddedAvatarImage();
     av.contentMode = UIViewContentModeScaleAspectFill;
     av.layer.cornerRadius = 28.0;
@@ -1715,15 +1794,17 @@ didFinishDownloadingToURL:(NSURL *)location {
     av.layer.borderColor = accent.CGColor;
     [card addSubview:av];
 
-    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(84, 18, card.bounds.size.width - 98, 24)];
+    UILabel *title = [[UILabel alloc] initWithFrame:txtFrameTitle];
     title.text = MAJOR_FULL_TITLE;
     title.textColor = UIColor.whiteColor;
+    title.textAlignment = loc.naturalAlignment;
     title.font = [UIFont systemFontOfSize:20.0 weight:UIFontWeightBlack];
     [card addSubview:title];
 
-    UILabel *meta = [[UILabel alloc] initWithFrame:CGRectMake(84, 44, card.bounds.size.width - 98, 18)];
+    UILabel *meta = [[UILabel alloc] initWithFrame:txtFrameMeta];
     meta.text = [NSString stringWithFormat:@"%@ • %@", [NSString stringWithFormat:[loc t:@"settings.tiktok_ver"], fm.hostAppVersion], MAJOR_AUTHOR];
     meta.textColor = [UIColor colorWithWhite:0.70 alpha:1.0];
+    meta.textAlignment = loc.naturalAlignment;
     meta.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightSemibold];
     [card addSubview:meta];
 
@@ -1758,9 +1839,12 @@ didFinishDownloadingToURL:(NSURL *)location {
     sb.text = self.searchQuery;
     sb.delegate = self;
     sb.tintColor = accent;
+    [loc applyDirectionToView:sb];
     if (@available(iOS 13.0, *)) {
         sb.searchTextField.textColor = UIColor.whiteColor;
         sb.searchTextField.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.08];
+        sb.searchTextField.textAlignment = loc.naturalAlignment;
+        sb.searchTextField.semanticContentAttribute = loc.semanticAttribute;
     }
     [wrap addSubview:sb];
     self.searchBar = sb;
@@ -1827,9 +1911,14 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 - (void)tableView:(UITableView *)tableView willDisplayHeaderView:(UIView *)view forSection:(NSInteger)section {
     if ([view isKindOfClass:[UITableViewHeaderFooterView class]]) {
+        MAJORLocalization *loc = [MAJORLocalization shared];
         UITableViewHeaderFooterView *hv = (UITableViewHeaderFooterView *)view;
+        hv.semanticContentAttribute = loc.semanticAttribute;
+        hv.contentView.semanticContentAttribute = loc.semanticAttribute;
+        hv.textLabel.semanticContentAttribute = loc.semanticAttribute;
+        hv.textLabel.textAlignment = loc.naturalAlignment;
         hv.textLabel.textColor = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-        hv.textLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightHeavy];
+        hv.textLabel.font = [UIFont systemFontOfSize:13.5 weight:UIFontWeightHeavy];
     }
 }
 
@@ -1851,9 +1940,12 @@ didFinishDownloadingToURL:(NSURL *)location {
     cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.65 alpha:1.0];
     cell.detailTextLabel.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular];
     cell.detailTextLabel.numberOfLines = 2;
+    cell.semanticContentAttribute = loc.semanticAttribute;
+    cell.contentView.semanticContentAttribute = loc.semanticAttribute;
+    cell.textLabel.semanticContentAttribute = loc.semanticAttribute;
+    cell.detailTextLabel.semanticContentAttribute = loc.semanticAttribute;
     cell.textLabel.textAlignment = loc.naturalAlignment;
     cell.detailTextLabel.textAlignment = loc.naturalAlignment;
-    [loc applyDirectionToView:cell.contentView];
 
     if (indexPath.section == 0) {
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
@@ -1918,8 +2010,12 @@ didFinishDownloadingToURL:(NSURL *)location {
     if (item.supportState == MAJORFeatureSupportHookDetected) statusTag = [loc t:@"settings.status.hook_ok"];
     else if (item.supportState == MAJORFeatureSupportHookUnavailable) statusTag = [loc t:@"settings.status.hook_na"];
 
-    NSString *descText = (item.supportState == MAJORFeatureSupportHookUnavailable && item.unavailableReason) ? item.unavailableReason : item.descEN;
-    cell.detailTextLabel.text = [NSString stringWithFormat:@"● %@  —  %@", statusTag, descText];
+    NSString *descText = [loc featureDesc:item.featureID fallback:item.descEN];
+    if (!loc.isArabic && item.supportState == MAJORFeatureSupportHookUnavailable && item.unavailableReason) {
+        descText = item.unavailableReason;
+    }
+    NSString *mark = loc.isArabic ? @"\u200F" : @"\u200E";
+    cell.detailTextLabel.text = [NSString stringWithFormat:@"%@● %@  —  %@", mark, statusTag, descText];
     if (item.supportState == MAJORFeatureSupportHookUnavailable) {
         cell.detailTextLabel.textColor = [UIColor systemOrangeColor];
     } else if (item.supportState == MAJORFeatureSupportReady) {
@@ -2105,13 +2201,16 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 @end
 
-// ===== MAJORQuickButton.m =====
 
+// ===== MAJORQuickButton.m =====
 @interface MAJORPassThroughWindow : UIWindow
 @property (nonatomic, weak) UIView *interactiveTarget;
 @end
 
 @implementation MAJORPassThroughWindow
+- (BOOL)canBecomeKeyWindow { return NO; }
+- (BOOL)canBecomeFirstResponder { return NO; }
+
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
     if (self.interactiveTarget && !self.interactiveTarget.hidden && self.interactiveTarget.alpha > 0.01) {
         CGPoint p = [self.interactiveTarget convertPoint:point fromView:self];
@@ -2131,7 +2230,7 @@ didFinishDownloadingToURL:(NSURL *)location {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.clearColor;
 }
-- (BOOL)canBecomeFirstResponder { return YES; }
+- (BOOL)canBecomeFirstResponder { return NO; }
 @end
 
 @interface MAJORQuickButton ()
@@ -2215,7 +2314,8 @@ didFinishDownloadingToURL:(NSURL *)location {
                 self.overlayWindow = [[MAJORPassThroughWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
             }
             self.overlayWindow.backgroundColor = UIColor.clearColor;
-            self.overlayWindow.windowLevel = UIWindowLevelAlert + 100.0;
+            // Stay below system keyboard/alerts so login & OTP inputs are never affected
+            self.overlayWindow.windowLevel = UIWindowLevelStatusBar + 50.0;
             self.overlayWindow.rootViewController = [[MAJOROverlayRootController alloc] init];
             self.overlayWindow.interactiveTarget = self;
             [self.overlayWindow.rootViewController.view addSubview:self];
@@ -2244,7 +2344,6 @@ didFinishDownloadingToURL:(NSURL *)location {
     self.center = next;
     [pan setTranslation:CGPointZero inView:superview];
 
-    // Smooth magnetic edge-snap when released
     if (pan.state == UIGestureRecognizerStateEnded || pan.state == UIGestureRecognizerStateCancelled) {
         CGFloat midX = superview.bounds.size.width * 0.5;
         CGFloat targetX = (self.center.x < midX) ? (safe.left + 34.0) : (superview.bounds.size.width - safe.right - 34.0);
@@ -2264,28 +2363,104 @@ didFinishDownloadingToURL:(NSURL *)location {
         } completion:nil];
     }];
     UIViewController *top = MAJORTopViewController();
-    if (!top && self.overlayWindow.rootViewController) top = self.overlayWindow.rootViewController;
-    if (top) [MAJORSettingsController presentFrom:top];
+    if (!top) return;
+    if ([top isKindOfClass:[MAJORSettingsController class]] ||
+        ([top isKindOfClass:[UINavigationController class]] && [((UINavigationController *)top).topViewController isKindOfClass:[MAJORSettingsController class]])) {
+        return;
+    }
+    [MAJORSettingsController presentFrom:top];
 }
 
 @end
 
+
 // ===== MAJORRuntimeHooks.m =====
+#import <objc/runtime.h>
 
 static BOOL sWelcomePresentedThisLaunch = NO;
-static BOOL sStartupToastShown = NO;
 static NSInteger sRetryCount = 0;
 
-@implementation UIWindow (MAJORShakeShortcut)
-- (void)motionEnded:(UIEventSubtype)motion withEvent:(UIEvent *)event {
-    if (motion == UIEventSubtypeMotionShake) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [[MAJORQuickButton shared] attachToWindowIfNeeded];
-            [[MAJORQuickButton shared] openSettings];
-        });
+static BOOL MAJORIsAuthOrLoginVC(UIViewController *vc) {
+    if (!vc) return NO;
+    NSString *cls = NSStringFromClass([vc class]).lowercaseString;
+    NSArray<NSString *> *blocked = @[@"login", @"signin", @"signup", @"auth", @"passport", @"verify", @"otp", @"register", @"phone", @"email", @"captcha", @"2fa", @"password"];
+    for (NSString *kw in blocked) {
+        if ([cls containsString:kw]) return YES;
     }
-    [super motionEnded:motion withEvent:event];
+    NSString *title = (vc.title ?: vc.navigationItem.title ?: @"").lowercaseString;
+    if ([title containsString:@"log in"] || [title containsString:@"sign in"] ||
+        [title containsString:@"تسجيل الدخول"] || [title containsString:@"التحقق"]) {
+        return YES;
+    }
+    return NO;
 }
+
+static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
+    if (!vc || !vc.navigationController || vc.navigationController.navigationBarHidden) return NO;
+    if ([vc isKindOfClass:[MAJORSettingsController class]] || [vc isKindOfClass:[MAJORWelcomeController class]]) return NO;
+    if (MAJORIsAuthOrLoginVC(vc)) return NO;
+
+    NSString *cls = NSStringFromClass([vc class]).lowercaseString;
+    if ([cls containsString:@"major"] || [cls containsString:@"uialert"] || [cls containsString:@"wkweb"] || [cls containsString:@"sf"] || [cls containsString:@"keyboard"]) {
+        return NO;
+    }
+    NSString *title = (vc.title ?: vc.navigationItem.title ?: @"").lowercaseString;
+    BOOL matchTitle = [title containsString:@"settings and privacy"] ||
+                      [title isEqualToString:@"settings"] ||
+                      [title containsString:@"الإعدادات والخصوصية"] ||
+                      [title isEqualToString:@"الإعدادات"];
+    BOOL matchClass = ([cls containsString:@"awesetting"] || [cls containsString:@"tiktoksetting"] || [cls containsString:@"settingsviewcontroller"]) &&
+                      ![cls containsString:@"sub"] && ![cls containsString:@"item"];
+    return (matchTitle || matchClass);
+}
+
+@implementation UIViewController (MAJORSettingsBarButton)
+
++ (void)major_installSettingsHook {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        SEL origSel = @selector(viewDidAppear:);
+        SEL swizSel = @selector(major_viewDidAppear:);
+        Method origMethod = class_getInstanceMethod([UIViewController class], origSel);
+        Method swizMethod = class_getInstanceMethod([UIViewController class], swizSel);
+        if (origMethod && swizMethod) {
+            method_exchangeImplementations(origMethod, swizMethod);
+        }
+    });
+}
+
+- (void)major_viewDidAppear:(BOOL)animated {
+    [self major_viewDidAppear:animated];
+
+    if (!MAJORIsTikTokSettingsVC(self)) return;
+
+    UIBarButtonItem *existing = self.navigationItem.rightBarButtonItem;
+    if ([existing.accessibilityIdentifier isEqualToString:@"MAJOR_SETTINGS_BTN"]) return;
+
+    UIButton *btn = [UIButton buttonWithType:UIButtonTypeCustom];
+    btn.frame = CGRectMake(0, 0, 32, 32);
+    btn.layer.cornerRadius = 16.0;
+    btn.layer.masksToBounds = YES;
+    btn.layer.borderWidth = 1.6;
+    btn.layer.borderColor = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme).CGColor;
+    [btn setImage:MAJOREmbeddedAvatarImage() forState:UIControlStateNormal];
+    btn.imageView.contentMode = UIViewContentModeScaleAspectFill;
+    btn.accessibilityLabel = @"Hack MAJOR";
+    [btn addTarget:self action:@selector(major_openSettingsFromNav) forControlEvents:UIControlEventTouchUpInside];
+
+    UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithCustomView:btn];
+    item.accessibilityIdentifier = @"MAJOR_SETTINGS_BTN";
+
+    NSMutableArray<UIBarButtonItem *> *items = [NSMutableArray arrayWithObject:item];
+    if (existing) [items addObject:existing];
+    self.navigationItem.rightBarButtonItems = items;
+}
+
+- (void)major_openSettingsFromNav {
+    MAJORHapticTap(UIImpactFeedbackStyleMedium);
+    [MAJORSettingsController presentFrom:self];
+}
+
 @end
 
 @implementation MAJORRuntimeHooks
@@ -2294,13 +2469,14 @@ static NSInteger sRetryCount = 0;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         [MAJORFeatureManager shared];
+        [UIViewController major_installSettingsHook];
 
         NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
         [nc addObserver:self selector:@selector(onAppDidFinishLaunching) name:UIApplicationDidFinishLaunchingNotification object:nil];
         [nc addObserver:self selector:@selector(onAppDidBecomeActive) name:UIApplicationDidBecomeActiveNotification object:nil];
 
-        // Start retry loop directly from constructor so late-loaded dylibs never miss launch!
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        // Gentle delay so login/launch flow initializes cleanly first
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             [self pollUntilReady];
         });
     });
@@ -2308,18 +2484,17 @@ static NSInteger sRetryCount = 0;
 
 + (void)onAppDidFinishLaunching {
     sRetryCount = 0;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self pollUntilReady];
     });
 }
 
 + (void)onAppDidBecomeActive {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [[MAJORFeatureManager shared] applySystemLevelFeatures];
-        [[MAJORQuickButton shared] attachToWindowIfNeeded];
-        if (!sWelcomePresentedThisLaunch && [[MAJORFeatureManager shared] shouldShowWelcomeScreen]) {
-            [self handleLaunchPresentation];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if ([[MAJORFeatureManager shared] isEnabled:@"pb_keep_awake"]) {
+            UIApplication.sharedApplication.idleTimerDisabled = YES;
         }
+        [[MAJORQuickButton shared] attachToWindowIfNeeded];
     });
 }
 
@@ -2327,54 +2502,15 @@ static NSInteger sRetryCount = 0;
     UIWindow *win = MAJORKeyWindow();
     if (win && win.rootViewController) {
         [[MAJORQuickButton shared] attachToWindowIfNeeded];
-        [self showStartupToastOnWindow:win];
         [self handleLaunchPresentation];
         return;
     }
     sRetryCount++;
-    if (sRetryCount < 30) { // retry up to 15 seconds (30 * 0.5s)
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    if (sRetryCount < 30) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             [self pollUntilReady];
         });
     }
-}
-
-+ (void)showStartupToastOnWindow:(UIWindow *)win {
-    if (sStartupToastShown || !win) return;
-    sStartupToastShown = YES;
-    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-    UILabel *banner = [[UILabel alloc] init];
-    banner.text = @"  TikTok MAJOR v0.1.1 Active  ";
-    banner.textColor = UIColor.whiteColor;
-    banner.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.08 alpha:0.92];
-    banner.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightBold];
-    banner.textAlignment = NSTextAlignmentCenter;
-    banner.layer.cornerRadius = 16.0;
-    banner.layer.borderWidth = 1.2;
-    banner.layer.borderColor = accent.CGColor;
-    banner.layer.masksToBounds = YES;
-    banner.alpha = 0.0;
-    banner.translatesAutoresizingMaskIntoConstraints = NO;
-    [win addSubview:banner];
-    [win bringSubviewToFront:banner];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [banner.centerXAnchor constraintEqualToAnchor:win.centerXAnchor],
-        [banner.topAnchor constraintEqualToAnchor:win.safeAreaLayoutGuide.topAnchor constant:8.0],
-        [banner.heightAnchor constraintEqualToConstant:34.0],
-    ]];
-
-    [UIView animateWithDuration:0.3 animations:^{
-        banner.alpha = 1.0;
-    } completion:^(BOOL finished) {
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [UIView animateWithDuration:0.4 animations:^{
-                banner.alpha = 0.0;
-            } completion:^(BOOL done) {
-                [banner removeFromSuperview];
-            }];
-        });
-    }];
 }
 
 + (void)handleLaunchPresentation {
@@ -2383,7 +2519,7 @@ static NSInteger sRetryCount = 0;
     if (![fm shouldShowWelcomeScreen] || sWelcomePresentedThisLaunch) return;
 
     UIViewController *top = MAJORTopViewController();
-    if (!top) return;
+    if (!top || MAJORIsAuthOrLoginVC(top)) return;
 
     sWelcomePresentedThisLaunch = YES;
     MAJORWelcomeController *welcome = [[MAJORWelcomeController alloc] init];

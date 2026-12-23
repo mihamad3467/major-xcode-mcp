@@ -1,4 +1,4 @@
-// TikTokMAJOR_AllInOne.m — v0.5.1 (Compile-Verified, ZERO Swizzles, ZERO Extra UIWindow, Constructor-Safe)
+// TikTokMAJOR_AllInOne.m — v0.6 (Major Tweaks v0.6 Pill Button, Photos-Only Auto Cleanup, BiDi Fix, Zero Swizzles, Honest Hooks)
 
 
 // ===== TikTokMAJOR.h =====
@@ -10,7 +10,7 @@
 
 #define MAJOR_TWEAK_NAME        @"TikTok MAJOR"
 #define MAJOR_TWEAK_VERSION     @"0.2"
-#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.5"
+#define MAJOR_FULL_TITLE        @"TikTok MAJOR v0.6"
 #define MAJOR_AUTHOR            @"MAJOR"
 #define MAJOR_TAGLINE           @"Your TikTok. Your Control."
 #define MAJOR_BUNDLE_SUITE      @"com.major.tiktokmajor"
@@ -45,6 +45,10 @@ typedef NS_ENUM(NSInteger, MAJORFeatureSupportState) {
 };
 
 static inline void MAJORHapticTap(UIImpactFeedbackStyle style) {
+    if ([[NSUserDefaults standardUserDefaults] objectForKey:@"f_ui_haptics"] != nil &&
+        ![[NSUserDefaults standardUserDefaults] boolForKey:@"f_ui_haptics"]) {
+        return;
+    }
     UIImpactFeedbackGenerator *gen = [[UIImpactFeedbackGenerator alloc] initWithStyle:style];
     [gen prepare];
     [gen impactOccurred];
@@ -411,10 +415,12 @@ NS_ASSUME_NONNULL_END
 NS_ASSUME_NONNULL_BEGIN
 
 @interface MAJORQuickButton : UIButton
+
 + (instancetype)shared;
 - (void)attachToWindowIfNeeded;
-- (void)refreshAppearance;
+- (void)setOverlayHiddenForCurrentScreen:(BOOL)hideDownload hideCircle:(BOOL)hideCircle;
 - (void)openSettings;
+
 @end
 
 NS_ASSUME_NONNULL_END
@@ -507,13 +513,13 @@ NS_ASSUME_NONNULL_END
 
 - (void)buildDictionaries {
     self.en = @{
-        @"welcome.title": @"Welcome to TikTok MAJOR v0.5",
+        @"welcome.title": @"Welcome to TikTok MAJOR v0.6",
         @"welcome.subtitle": @"Your TikTok. Your Control.",
         @"welcome.enter": @"Enter",
         @"welcome.help": @"Help",
-        @"welcome.badge": @"MAJOR v0.5 • iOS TWEAK",
+        @"welcome.badge": @"MAJOR v0.6 • iOS TWEAK",
 
-        @"settings.title": @"Hack MAJOR",
+        @"settings.title": @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.6",
         @"settings.close": @"Done",
         @"settings.search": @"Search features...",
         @"settings.language": @"Language",
@@ -558,10 +564,10 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"Export Settings Backup",
         @"tool.restore": @"Restore Settings Backup",
         @"tool.clear_cache": @"Clear MAJOR Local Cache",
-        @"tool.about": @"About TikTok MAJOR v0.5",
+        @"tool.about": @"About TikTok MAJOR v0.6",
         @"tool.auth_reason": @"Authenticate to open Hack MAJOR settings",
         @"tool.auth_failed": @"Authentication failed.",
-        @"tool.saved_photos": @"Saved to Photos Library.",
+        @"tool.saved_photos": @"Saved directly to Photos app ✅",
         @"tool.photos_denied": @"Photos permission denied. Opening Share Sheet instead.",
         @"accent.0": @"Purple",
         @"accent.1": @"Red",
@@ -570,13 +576,13 @@ NS_ASSUME_NONNULL_END
     };
 
     self.ar = @{
-        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.5",
+        @"welcome.title": @"مرحباً بك في TikTok MAJOR v0.6",
         @"welcome.subtitle": @"تيك توك بطريقتك. تحكمك الكامل.",
         @"welcome.enter": @"دخول",
         @"welcome.help": @"مساعدة",
-        @"welcome.badge": @"MAJOR v0.5 • أداة iOS",
+        @"welcome.badge": @"MAJOR v0.6 • أداة iOS",
 
-        @"settings.title": @"Hack MAJOR",
+        @"settings.title": @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.6",
         @"settings.close": @"إغلاق",
         @"settings.search": @"ابحث عن ميزة...",
         @"settings.language": @"اللغة",
@@ -621,10 +627,10 @@ NS_ASSUME_NONNULL_END
         @"tool.backup": @"نسخ احتياطي للإعدادات",
         @"tool.restore": @"استعادة الإعدادات",
         @"tool.clear_cache": @"مسح الكاش المحلي",
-        @"tool.about": @"حول TikTok MAJOR v0.5",
+        @"tool.about": @"حول TikTok MAJOR v0.6",
         @"tool.auth_reason": @"تحقق من هويتك لفتح إعدادات Hack MAJOR",
         @"tool.auth_failed": @"فشل التحقق من الهوية.",
-        @"tool.saved_photos": @"تم الحفظ في مكتبة الصور.",
+        @"tool.saved_photos": @"تم الحفظ في تطبيق الصور مباشرة ✅",
         @"tool.photos_denied": @"تم رفض إذن الصور. سيتم فتح قائمة المشاركة.",
         @"accent.0": @"بنفسجي",
         @"accent.1": @"أحمر",
@@ -700,6 +706,11 @@ NS_ASSUME_NONNULL_END
         @"f.adv_update_checker.title": @"فحص التحديثات",
         @"f.adv_diagnostics.title": @"التشخيص وفحص الكلاسات",
         @"f.adv_reset_system.title": @"نظام إعادة الضبط",
+        @"f.ui_haptics.title": @"الاهتزاز التفاعلي (Haptics)",
+        @"f.ui_compact_cards.title": @"الوضع المدمج للقائمة",
+        @"f.dl_auto_clipboard.title": @"التقاط الرابط تلقائياً",
+        @"f.dl_auto_clean_temp.title": @"حفظ بالصور فقط وحذف الملف المؤقت",
+
         @"f.ui_remove_ads.title": @"إزالة الإعلانات",
         @"f.ui_hide_ai_videos.title": @"إزالة فيديوهات الذكاء الاصطناعي",
         @"f.ui_hide_short_dramas.title": @"إزالة الأفلام القصيرة",
@@ -776,6 +787,11 @@ NS_ASSUME_NONNULL_END
         @"f.adv_update_checker.desc": @"عرض رقم الإصدار الحالي ورابط الدعم.",
         @"f.adv_diagnostics.desc": @"عرض حالة التوافق وبيئة التشغيل.",
         @"f.adv_reset_system.desc": @"إعادة جميع إعدادات الأداة للوضع الافتراضي.",
+        @"f.ui_haptics.desc": @"تشغيل أو إيقاف الاهتزاز الخفيف عند الضغط على الأزرار والمفاتيح.",
+        @"f.ui_compact_cards.desc": @"تقليل تباعد الصفوف داخل لوحة الإعدادات لمظهر أسرع وأنظف.",
+        @"f.dl_auto_clipboard.desc": @"تعبئة رابط الوسائط المباشر تلقائياً من الحافظة عند فتح التحميل.",
+        @"f.dl_auto_clean_temp.desc": @"مسح الملف المؤقت تلقائياً بعد حفظ الفيديو أو الصورة في تطبيق الصور.",
+
         @"f.ui_remove_ads.desc": @"تصفية وإخفاء الإعلانات الممولة من الخلاصة.",
         @"f.ui_hide_ai_videos.desc": @"تصفية المقاطع المصنفة كمحتوى ذكاء اصطناعي.",
         @"f.ui_hide_short_dramas.desc": @"إخفاء الأفلام والمسلسلات القصيرة من الخلاصة.",
@@ -957,6 +973,12 @@ NS_ASSUME_NONNULL_END
     [self addHook:@"ui_hide_short_dramas" cat:MAJORFeatureCategoryFeedFilter def:NO title:@"Hide Short Dramas" desc:@"Filter mini-series and short drama clips." cls:@"AWEAwemeModel"];
     [self addReady:@"dl_floating_feed_btn" cat:MAJORFeatureCategoryDownloader def:YES title:@"Feed Download Button" desc:@"Floating download circle positioned above the profile avatar."];
     [self addReady:@"ui_settings_bar_btn" cat:MAJORFeatureCategoryInterface def:YES title:@"Settings Bar Button" desc:@"Show circular MAJOR button inside TikTok Settings bar."];
+    
+    // v0.6 Real Working Native Features
+    [self addReady:@"ui_haptics" cat:MAJORFeatureCategoryInterface def:YES title:@"Haptic Feedback" desc:@"Vibration feedback on taps and switches."];
+    [self addReady:@"ui_compact_cards" cat:MAJORFeatureCategoryInterface def:NO title:@"Compact Layout" desc:@"Tighter, sleeker spacing inside tweak settings."];
+    [self addReady:@"dl_auto_clipboard" cat:MAJORFeatureCategoryDownloader def:YES title:@"Auto-Detect Clipboard URL" desc:@"Pre-fill direct media link automatically from clipboard."];
+    [self addReady:@"dl_auto_clean_temp" cat:MAJORFeatureCategoryDownloader def:YES title:@"Photos-Only Auto Cleanup" desc:@"Remove temporary file after saving straight to Photos app."];
     [self addReady:@"adv_reset_system" cat:MAJORFeatureCategoryAdvanced def:YES title:@"Reset System" desc:@"Restore all tweak settings to defaults."];
 }
 
@@ -1275,6 +1297,12 @@ didFinishDownloadingToURL:(NSURL *)location {
         } completionHandler:^(BOOL success, NSError * _Nullable error) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (success) {
+                    BOOL autoClean = YES;
+                    id cleanPref = [[NSUserDefaults standardUserDefaults] objectForKey:@"f_dl_auto_clean_temp"];
+                    if (cleanPref != nil) autoClean = [cleanPref boolValue];
+                    if (autoClean) {
+                        [[NSFileManager defaultManager] removeItemAtURL:fileURL error:nil];
+                    }
                     if (completion) completion(YES, [[MAJORLocalization shared] t:@"tool.saved_photos"]);
                 } else {
                     UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[fileURL] applicationActivities:nil];
@@ -1684,7 +1712,7 @@ didFinishDownloadingToURL:(NSURL *)location {
     self.tableView.contentInset = UIEdgeInsetsMake(0, 0, 56, 0);
     self.tableView.showsVerticalScrollIndicator = YES;
     self.tableView.indicatorStyle = UIScrollViewIndicatorStyleWhite;
-    self.tableView.estimatedRowHeight = 64.0;
+    self.tableView.estimatedRowHeight = [[MAJORFeatureManager shared] isEnabled:@"ui_compact_cards"] ? 50.0 : 66.0;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
 
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:[[MAJORLocalization shared] t:@"settings.close"]
@@ -1696,6 +1724,11 @@ didFinishDownloadingToURL:(NSURL *)location {
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(applyChromeAndReload) name:MAJOR_NOTIF_LANG_CHANGED object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(applyChromeAndReload) name:MAJOR_NOTIF_ACCENT_CHANGED object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(reloadSafe) name:MAJOR_NOTIF_SETTINGS_CHANGED object:nil];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [self applyChrome];
 }
 
 - (void)dealloc {
@@ -1724,9 +1757,14 @@ didFinishDownloadingToURL:(NSURL *)location {
     self.navigationItem.rightBarButtonItem.title = [loc t:@"settings.close"];
     [loc applyDirectionToView:self.view];
     [loc applyDirectionToView:self.tableView];
-    if (self.navigationController.navigationBar) {
-        [loc applyDirectionToView:self.navigationController.navigationBar];
+    if (self.navigationController) {
+        [loc applyDirectionToView:self.navigationController.view];
+        if (self.navigationController.navigationBar) {
+            [loc applyDirectionToView:self.navigationController.navigationBar];
+        }
     }
+    [self.view setNeedsLayout];
+    [self.view layoutIfNeeded];
     self.tableView.tableHeaderView = [self buildHeaderCard];
 }
 
@@ -1814,7 +1852,7 @@ didFinishDownloadingToURL:(NSURL *)location {
     [card addSubview:av];
 
     UILabel *title = [[UILabel alloc] initWithFrame:txtFrameTitle];
-    title.text = MAJOR_FULL_TITLE;
+    title.text = @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.6";
     title.textColor = UIColor.whiteColor;
     title.textAlignment = loc.naturalAlignment;
     title.font = [UIFont systemFontOfSize:19.0 weight:UIFontWeightBlack];
@@ -1954,9 +1992,10 @@ didFinishDownloadingToURL:(NSURL *)location {
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
     cell.backgroundColor = [UIColor colorWithRed:0.08 green:0.08 blue:0.11 alpha:1.0];
     cell.textLabel.textColor = UIColor.whiteColor;
-    cell.textLabel.font = [UIFont systemFontOfSize:15.5 weight:UIFontWeightSemibold];
+    BOOL compact = [fm isEnabled:@"ui_compact_cards"];
+    cell.textLabel.font = [UIFont systemFontOfSize:(compact ? 14.0 : 15.5) weight:UIFontWeightSemibold];
     cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.65 alpha:1.0];
-    cell.detailTextLabel.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular];
+    cell.detailTextLabel.font = [UIFont systemFontOfSize:(compact ? 11.0 : 12.0) weight:UIFontWeightRegular];
     cell.detailTextLabel.numberOfLines = 2;
     cell.semanticContentAttribute = loc.semanticAttribute;
     cell.contentView.semanticContentAttribute = loc.semanticAttribute;
@@ -1978,7 +2017,7 @@ didFinishDownloadingToURL:(NSURL *)location {
             cell.detailTextLabel.text = [loc t:[NSString stringWithFormat:@"accent.%ld", (long)fm.accentTheme]];
         } else {
             cell.textLabel.text = [loc t:@"settings.help_url"];
-            cell.detailTextLabel.text = [NSString stringWithFormat:@"%@  🔒", fm.helpURLString];
+            cell.detailTextLabel.text = [NSString stringWithFormat:@"\u2066%@\u2069  🔒", fm.helpURLString];
         }
         return cell;
     }
@@ -2043,6 +2082,7 @@ didFinishDownloadingToURL:(NSURL *)location {
         soonBadge.layer.borderWidth = 1.0;
         soonBadge.layer.borderColor = [[UIColor systemOrangeColor] colorWithAlphaComponent:0.35].CGColor;
         soonBadge.layer.masksToBounds = YES;
+        soonBadge.semanticContentAttribute = loc.semanticAttribute;
         cell.accessoryView = soonBadge;
     } else {
         UISwitch *sw = [[UISwitch alloc] init];
@@ -2221,6 +2261,8 @@ didFinishDownloadingToURL:(NSURL *)location {
 @interface MAJORQuickButton ()
 @property (nonatomic, strong) UIImageView *avatarView;
 @property (nonatomic, strong) UIButton *feedDownloadBtn;
+@property (nonatomic, assign) BOOL tempHideDL;
+@property (nonatomic, assign) BOOL tempHideCircle;
 @end
 
 @implementation MAJORQuickButton
@@ -2293,10 +2335,16 @@ didFinishDownloadingToURL:(NSURL *)location {
     self.feedDownloadBtn.layer.shadowColor = accent.CGColor;
     self.feedDownloadBtn.tintColor = accent;
 
-    BOOL showCircle = [[MAJORFeatureManager shared] isEnabled:@"ui_floating_button"];
-    BOOL showDL = [[MAJORFeatureManager shared] isEnabled:@"dl_floating_feed_btn"];
+    BOOL showCircle = [[MAJORFeatureManager shared] isEnabled:@"ui_floating_button"] && !self.tempHideCircle;
+    BOOL showDL = [[MAJORFeatureManager shared] isEnabled:@"dl_floating_feed_btn"] && !self.tempHideDL;
     self.hidden = !showCircle;
     self.feedDownloadBtn.hidden = !showDL;
+}
+
+- (void)setOverlayHiddenForCurrentScreen:(BOOL)hideDownload hideCircle:(BOOL)hideCircle {
+    self.tempHideDL = hideDownload;
+    self.tempHideCircle = hideCircle;
+    [self refreshAppearance];
 }
 
 - (void)attachToWindowIfNeeded {
@@ -2373,7 +2421,8 @@ didFinishDownloadingToURL:(NSURL *)location {
     if (!top) return;
     MAJORLocalization *loc = [MAJORLocalization shared];
     NSString *clip = UIPasteboard.generalPasteboard.string ?: @"";
-    BOOL hasURL = [clip hasPrefix:@"http://"] || [clip hasPrefix:@"https://"];
+    BOOL autoClip = [[MAJORFeatureManager shared] isEnabled:@"dl_auto_clipboard"];
+    BOOL hasURL = autoClip && ([clip hasPrefix:@"http://"] || [clip hasPrefix:@"https://"]);
 
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:[loc t:@"tool.downloader"]
                                                                    message:[loc t:@"tool.downloader_prompt"]
@@ -2484,9 +2533,16 @@ static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
 
     UIViewController *top = MAJORTopViewController();
     BOOL inAuth = MAJORIsAuthOrLoginVC(top);
+    BOOL inMajorSettings = [top isKindOfClass:[MAJORSettingsController class]] ||
+                           ([top isKindOfClass:[UINavigationController class]] && [((UINavigationController *)top).topViewController isKindOfClass:[MAJORSettingsController class]]);
+    BOOL inWelcome = [top isKindOfClass:[MAJORWelcomeController class]];
+    BOOL inTikTokSettings = MAJORIsTikTokSettingsVC(top);
 
     // Keep floating buttons attached cleanly on the main window
     [[MAJORQuickButton shared] attachToWindowIfNeeded];
+    // Hide Download button inside Settings / Welcome / Login (only show on normal video/story/image browsing!)
+    [[MAJORQuickButton shared] setOverlayHiddenForCurrentScreen:(inAuth || inMajorSettings || inWelcome || inTikTokSettings)
+                                                   hideCircle:(inMajorSettings || inWelcome)];
 
     // Add circular MAJOR button inside TikTok's Settings bar (ZERO swizzling!)
     if (!inAuth && [[MAJORFeatureManager shared] isEnabled:@"ui_settings_bar_btn"] && MAJORIsTikTokSettingsVC(top)) {
@@ -2515,15 +2571,21 @@ static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
         if ([it.accessibilityIdentifier isEqualToString:@"MAJOR_SETTINGS_BTN"]) return;
     }
 
+    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
     UIButton *btn = [UIButton buttonWithType:UIButtonTypeCustom];
-    btn.frame = CGRectMake(0, 0, 32, 32);
+    btn.frame = CGRectMake(0, 0, 148, 32);
+    btn.backgroundColor = [UIColor colorWithRed:0.06 green:0.06 blue:0.09 alpha:0.95];
     btn.layer.cornerRadius = 16.0;
     btn.layer.masksToBounds = YES;
-    btn.layer.borderWidth = 1.6;
-    btn.layer.borderColor = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme).CGColor;
-    [btn setImage:MAJOREmbeddedAvatarImage() forState:UIControlStateNormal];
-    btn.imageView.contentMode = UIViewContentModeScaleAspectFill;
-    btn.accessibilityLabel = @"Hack MAJOR";
+    btn.layer.borderWidth = 1.4;
+    btn.layer.borderColor = accent.CGColor;
+    [btn setTitle:@"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v0.6" forState:UIControlStateNormal];
+    [btn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    btn.titleLabel.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightBold];
+    btn.titleLabel.adjustsFontSizeToFitWidth = YES;
+    btn.titleLabel.minimumScaleFactor = 0.75;
+    btn.contentEdgeInsets = UIEdgeInsetsMake(0, 10, 0, 10);
+    btn.accessibilityLabel = @"Major Tweaks v0.6";
     [btn addTarget:self action:@selector(openSettingsFromBarButton) forControlEvents:UIControlEventTouchUpInside];
 
     UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithCustomView:btn];

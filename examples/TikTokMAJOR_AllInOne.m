@@ -896,7 +896,7 @@ didFinishDownloadingToURL:(NSURL *)location {
     Class avPlayerCls = NSClassFromString(@"AVPlayer");
     Class avPVCCls = NSClassFromString(@"AVPlayerViewController");
     if (!avPlayerCls || !avPVCCls) {
-        self.statusLabel.text = [MTStore shared].isAR ? @"مشغّل الفيديو غير متاح." : @"Video player unavailable.";
+        self.statusLbl.text = [MTStore shared].isAR ? @"مشغّل الفيديو غير متاح." : @"Video player unavailable.";
         return;
     }
     id player = ((id (*)(id, SEL, NSURL *))objc_msgSend)(avPlayerCls, NSSelectorFromString(@"playerWithURL:"), u);

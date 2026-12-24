@@ -1,4 +1,4 @@
-// MAJOR_TIKTOK_v1.0_AllInOne.m — v1.0 (Black/Crimson Neon, Truthful Status, Post Manager, Self-Test, Zero Swizzles)
+// MAJOR_TIKTOK_v1.0_AllInOne.m — v1.0.2 (Complete Clean Build, Schema v2, Black/Crimson Neon, Zero Errors)
 
 
 // ===== TikTokMAJOR.h =====
@@ -7,6 +7,10 @@
 
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+
+#ifndef MAJOR_SCHEMA_VERSION
+#define MAJOR_SCHEMA_VERSION 2
+#endif
 
 #define MAJOR_TWEAK_NAME        @"TikTok MAJOR"
 #define MAJOR_TWEAK_VERSION     @"0.2"
@@ -832,205 +836,11 @@ NS_ASSUME_NONNULL_END
 #import <objc/runtime.h>
 
 @implementation MAJORFeatureItem
-
-- (void)resetSingleFeature:(NSString *)featureID {
-    if (featureID.length == 0) return;
-    [self.defaults removeObjectForKey:[@"f_" stringByAppendingString:featureID]];
-    [self.defaults synchronize];
-    [self syncPreferencesPlist];
-    [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_SETTINGS_CHANGED object:featureID];
-}
-
-- (NSString *)runSelfTestReport {
-    NSMutableArray<NSString *> *lines = [NSMutableArray array];
-    NSString *ts = [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterMediumStyle];
-    [lines addObject:[NSString stringWithFormat:@"MAJOR TIK TOK v%@ Self-Test", MAJOR_TWEAK_VERSION]];
-    [lines addObject:[NSString stringWithFormat:@"Timestamp: %@", ts]];
-    [lines addObject:[NSString stringWithFormat:@"Schema: v%d | Safe Mode: %@", MAJOR_SCHEMA_VERSION, self.isSafeModeEnabled ? @"ON" : @"OFF"]];
-    [lines addObject:[NSString stringWithFormat:@"Host App Version: %@", self.hostAppVersion]];
-    [lines addObject:[NSString stringWithFormat:@"iOS: %@", UIDevice.currentDevice.systemVersion]];
-
-    // 1. Persistence roundtrip test (non-destructive)
-    NSString *probeKey = @"__major_selftest_probe__";
-    [self.defaults setObject:@"OK" forKey:probeKey];
-    [self.defaults synchronize];
-    BOOL persistOK = [[self.defaults stringForKey:probeKey] isEqualToString:@"OK"];
-    [self.defaults removeObjectForKey:probeKey];
-    [self.defaults synchronize];
-    [lines addObject:[NSString stringWithFormat:@"[%@] UserDefaults persistence", persistOK ? @"PASS" : @"FAIL"]];
-
-    // 2. Malformed JSON rejection test
-    BOOL rejectBadJSON = ![self importSettingsJSON:@"{not-valid-json"];
-    [lines addObject:[NSString stringWithFormat:@"[%@] Malformed JSON rejection", rejectBadJSON ? @"PASS" : @"FAIL"]];
-
-    // 3. Registry audit
-    NSUInteger ready = 0, unavail = 0;
-    for (MAJORFeatureItem *it in self.features) {
-        if (it.supportState == MAJORFeatureSupportHookUnavailable) unavail++;
-        else ready++;
-    }
-    [lines addObject:[NSString stringWithFormat:@"[PASS] Feature registry: %lu total (%lu active, %lu coming soon)", (unsigned long)self.features.count, (unsigned long)ready, (unsigned long)unavail]];
-
-    // 4. Photos permission status (read-only check)
-    NSString *permStr = @"NotDetermined";
-    if (@available(iOS 14.0, *)) {
-        PHAuthorizationStatus st = [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelAddOnly];
-        if (st == PHAuthorizationStatusAuthorized) permStr = @"Authorized";
-        else if (st == PHAuthorizationStatusLimited) permStr = @"Limited";
-        else if (st == PHAuthorizationStatusDenied || st == PHAuthorizationStatusRestricted) permStr = @"Denied";
-    }
-    [lines addObject:[NSString stringWithFormat:@"[INFO] Photos Add-Only permission: %@", permStr]];
-
-    // 5. Framework presence
-    BOOL hasPhotos = (NSClassFromString(@"PHPhotoLibrary") != nil);
-    BOOL hasLA = (NSClassFromString(@"LAContext") != nil);
-    [lines addObject:[NSString stringWithFormat:@"[%@] Frameworks: Photos=%d, LocalAuth=%d", (hasPhotos && hasLA) ? @"PASS" : @"WARN", hasPhotos, hasLA]];
-
-    // 6. Accessibility state
-    [lines addObject:[NSString stringWithFormat:@"[INFO] Reduce Motion: %@", UIAccessibilityIsReduceMotionEnabled() ? @"ON" : @"OFF"]];
-    [lines addObject:@"[PASS] Swizzles: 0 | Extra UIWindow: 0 | Credentials logged: NONE"];
-
-    return [lines componentsJoinedByString:@"\n"];
-}
-
-- (NSArray<NSDictionary *> *)savedPostNotes {
-    NSArray *raw = [self.defaults arrayForKey:@"major_post_notes"];
-    return [raw isKindOfClass:[NSArray class]] ? raw : @[];
-}
-
-- (void)addPostNote:(NSString *)text {
-    NSString *clean = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (clean.length == 0) return;
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    [list insertObject:@{
-        @"text": clean,
-        @"reviewed": @NO,
-        @"date": [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]
-    } atIndex:0];
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
-}
-
-- (void)togglePostNoteReviewedAtIndex:(NSUInteger)idx {
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    if (idx >= list.count) return;
-    NSMutableDictionary *d = [list[idx] mutableCopy];
-    d[@"reviewed"] = @(![d[@"reviewed"] boolValue]);
-    list[idx] = d;
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
-}
-
-- (void)deletePostNoteAtIndex:(NSUInteger)idx {
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    if (idx >= list.count) return;
-    [list removeObjectAtIndex:idx];
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
-}
-
 @end
 
 @interface MAJORFeatureManager ()
 @property (nonatomic, strong) NSUserDefaults *defaults;
 @property (nonatomic, strong) NSMutableArray<MAJORFeatureItem *> *features;
-
-- (void)resetSingleFeature:(NSString *)featureID {
-    if (featureID.length == 0) return;
-    [self.defaults removeObjectForKey:[@"f_" stringByAppendingString:featureID]];
-    [self.defaults synchronize];
-    [self syncPreferencesPlist];
-    [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_SETTINGS_CHANGED object:featureID];
-}
-
-- (NSString *)runSelfTestReport {
-    NSMutableArray<NSString *> *lines = [NSMutableArray array];
-    NSString *ts = [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterMediumStyle];
-    [lines addObject:[NSString stringWithFormat:@"MAJOR TIK TOK v%@ Self-Test", MAJOR_TWEAK_VERSION]];
-    [lines addObject:[NSString stringWithFormat:@"Timestamp: %@", ts]];
-    [lines addObject:[NSString stringWithFormat:@"Schema: v%d | Safe Mode: %@", MAJOR_SCHEMA_VERSION, self.isSafeModeEnabled ? @"ON" : @"OFF"]];
-    [lines addObject:[NSString stringWithFormat:@"Host App Version: %@", self.hostAppVersion]];
-    [lines addObject:[NSString stringWithFormat:@"iOS: %@", UIDevice.currentDevice.systemVersion]];
-
-    // 1. Persistence roundtrip test (non-destructive)
-    NSString *probeKey = @"__major_selftest_probe__";
-    [self.defaults setObject:@"OK" forKey:probeKey];
-    [self.defaults synchronize];
-    BOOL persistOK = [[self.defaults stringForKey:probeKey] isEqualToString:@"OK"];
-    [self.defaults removeObjectForKey:probeKey];
-    [self.defaults synchronize];
-    [lines addObject:[NSString stringWithFormat:@"[%@] UserDefaults persistence", persistOK ? @"PASS" : @"FAIL"]];
-
-    // 2. Malformed JSON rejection test
-    BOOL rejectBadJSON = ![self importSettingsJSON:@"{not-valid-json"];
-    [lines addObject:[NSString stringWithFormat:@"[%@] Malformed JSON rejection", rejectBadJSON ? @"PASS" : @"FAIL"]];
-
-    // 3. Registry audit
-    NSUInteger ready = 0, unavail = 0;
-    for (MAJORFeatureItem *it in self.features) {
-        if (it.supportState == MAJORFeatureSupportHookUnavailable) unavail++;
-        else ready++;
-    }
-    [lines addObject:[NSString stringWithFormat:@"[PASS] Feature registry: %lu total (%lu active, %lu coming soon)", (unsigned long)self.features.count, (unsigned long)ready, (unsigned long)unavail]];
-
-    // 4. Photos permission status (read-only check)
-    NSString *permStr = @"NotDetermined";
-    if (@available(iOS 14.0, *)) {
-        PHAuthorizationStatus st = [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelAddOnly];
-        if (st == PHAuthorizationStatusAuthorized) permStr = @"Authorized";
-        else if (st == PHAuthorizationStatusLimited) permStr = @"Limited";
-        else if (st == PHAuthorizationStatusDenied || st == PHAuthorizationStatusRestricted) permStr = @"Denied";
-    }
-    [lines addObject:[NSString stringWithFormat:@"[INFO] Photos Add-Only permission: %@", permStr]];
-
-    // 5. Framework presence
-    BOOL hasPhotos = (NSClassFromString(@"PHPhotoLibrary") != nil);
-    BOOL hasLA = (NSClassFromString(@"LAContext") != nil);
-    [lines addObject:[NSString stringWithFormat:@"[%@] Frameworks: Photos=%d, LocalAuth=%d", (hasPhotos && hasLA) ? @"PASS" : @"WARN", hasPhotos, hasLA]];
-
-    // 6. Accessibility state
-    [lines addObject:[NSString stringWithFormat:@"[INFO] Reduce Motion: %@", UIAccessibilityIsReduceMotionEnabled() ? @"ON" : @"OFF"]];
-    [lines addObject:@"[PASS] Swizzles: 0 | Extra UIWindow: 0 | Credentials logged: NONE"];
-
-    return [lines componentsJoinedByString:@"\n"];
-}
-
-- (NSArray<NSDictionary *> *)savedPostNotes {
-    NSArray *raw = [self.defaults arrayForKey:@"major_post_notes"];
-    return [raw isKindOfClass:[NSArray class]] ? raw : @[];
-}
-
-- (void)addPostNote:(NSString *)text {
-    NSString *clean = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (clean.length == 0) return;
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    [list insertObject:@{
-        @"text": clean,
-        @"reviewed": @NO,
-        @"date": [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]
-    } atIndex:0];
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
-}
-
-- (void)togglePostNoteReviewedAtIndex:(NSUInteger)idx {
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    if (idx >= list.count) return;
-    NSMutableDictionary *d = [list[idx] mutableCopy];
-    d[@"reviewed"] = @(![d[@"reviewed"] boolValue]);
-    list[idx] = d;
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
-}
-
-- (void)deletePostNoteAtIndex:(NSUInteger)idx {
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    if (idx >= list.count) return;
-    [list removeObjectAtIndex:idx];
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
-}
-
 @end
 
 @implementation MAJORFeatureManager
@@ -1379,6 +1189,8 @@ NS_ASSUME_NONNULL_END
     [self syncPreferencesPlist];
     return YES;
 }
+
+
 
 
 - (void)resetSingleFeature:(NSString *)featureID {
@@ -2337,10 +2149,136 @@ didFinishDownloadingToURL:(NSURL *)location {
     }
 
     if (indexPath.section == 1) {
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        NSArray<NSString *> *titles = @[
+            [loc t:@"tool.downloader"],
+            [loc t:@"tool.history"],
+            [loc t:@"tool.post_manager"],
+            [loc t:@"tool.chat_guide"],
+            [loc t:@"tool.selftest"],
+            [loc t:@"tool.diagnostics"],
+            [loc t:@"tool.backup"],
+            [loc t:@"tool.restore"],
+            [loc t:@"tool.clear_cache"],
+            [loc t:@"settings.reset"],
+            [loc t:@"tool.about"]
+        ];
+        NSArray<NSString *> *icons = @[
+            @"arrow.down.to.line.circle.fill",
+            @"clock.arrow.circlepath",
+            @"note.text",
+            @"bubble.left.and.bubble.right.fill",
+            @"checkmark.shield.fill",
+            @"waveform.path.ecg",
+            @"square.and.arrow.up",
+            @"square.and.arrow.down",
+            @"trash.fill",
+            @"arrow.counterclockwise.circle.fill",
+            @"info.circle.fill"
+        ];
+        cell.imageView.image = [UIImage systemImageNamed:icons[indexPath.row]];
+        cell.imageView.tintColor = (indexPath.row == 9) ? [UIColor systemRedColor] : accent;
+        cell.textLabel.text = titles[indexPath.row];
+        if (indexPath.row == 0) cell.detailTextLabel.text = [loc t:@"tool.downloader_desc"];
+        if (indexPath.row == 1) cell.detailTextLabel.text = [NSString stringWithFormat:@"%lu", (unsigned long)[MAJORDownloader shared].downloadHistory.count];
+        if (indexPath.row == 2) cell.detailTextLabel.text = [loc t:@"tool.post_manager_desc"];
+        if (indexPath.row == 3) cell.detailTextLabel.text = [loc t:@"tool.chat_guide_desc"];
+        if (indexPath.row == 4) cell.detailTextLabel.text = [loc t:@"tool.selftest_desc"];
+        if (indexPath.row == 8) {
+            unsigned long long bytes = [MAJORDownloader shared].cacheSizeBytes;
+            cell.detailTextLabel.text = [NSString stringWithFormat:@"%.2f MB", bytes / 1048576.0];
+        }
+        if (indexPath.row == 9) cell.textLabel.textColor = [UIColor systemRedColor];
+        return cell;
+    }
+
+    MAJORFeatureCategory cat = [self categoryForSection:indexPath.section];
+    MAJORFeatureItem *item = [self filteredFeaturesForCategory:cat][indexPath.row];
+    BOOL isUnavailable = (item.supportState == MAJORFeatureSupportHookUnavailable);
+
+    cell.selectionStyle = UITableViewCellSelectionStyleNone;
+    cell.imageView.image = [UIImage systemImageNamed:[self iconForCategory:cat]];
+    cell.imageView.tintColor = isUnavailable ? [UIColor systemOrangeColor] : accent;
+    cell.textLabel.text = [loc featureTitle:item.featureID fallback:item.titleEN];
+    cell.textLabel.textColor = isUnavailable ? [UIColor colorWithWhite:0.78 alpha:1.0] : UIColor.whiteColor;
+    cell.detailTextLabel.text = [loc featureDesc:item.featureID fallback:item.descEN];
+    cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.60 alpha:1.0];
+
+    if (isUnavailable) {
+        UILabel *soonBadge = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 82, 24)];
+        soonBadge.text = [loc t:@"settings.status.hook_na"];
+        soonBadge.textAlignment = NSTextAlignmentCenter;
+        soonBadge.textColor = [UIColor systemOrangeColor];
+        soonBadge.backgroundColor = [[UIColor systemOrangeColor] colorWithAlphaComponent:0.14];
+        soonBadge.font = [UIFont systemFontOfSize:11.0 weight:UIFontWeightBold];
+        soonBadge.layer.cornerRadius = 12.0;
+        soonBadge.layer.borderWidth = 1.0;
+        soonBadge.layer.borderColor = [[UIColor systemOrangeColor] colorWithAlphaComponent:0.35].CGColor;
+        soonBadge.layer.masksToBounds = YES;
+        soonBadge.semanticContentAttribute = loc.semanticAttribute;
+        cell.accessoryView = soonBadge;
+    } else {
+        UISwitch *sw = [[UISwitch alloc] init];
+        sw.onTintColor = accent;
+        sw.on = [fm isEnabled:item.featureID];
+        sw.accessibilityIdentifier = item.featureID;
+        sw.accessibilityLabel = [loc featureTitle:item.featureID fallback:item.titleEN];
+        [sw addTarget:self action:@selector(toggleChanged:) forControlEvents:UIControlEventValueChanged];
+        cell.accessoryView = sw;
+    }
+    return cell;
+}
+
+- (void)toggleChanged:(UISwitch *)sender {
+    MAJORHapticTap(UIImpactFeedbackStyleLight);
+    if (!sender.accessibilityIdentifier) return;
+    [[MAJORFeatureManager shared] setEnabled:sender.on forFeature:sender.accessibilityIdentifier];
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    MAJORHapticTap(UIImpactFeedbackStyleLight);
+    MAJORLocalization *loc = [MAJORLocalization shared];
+    MAJORFeatureManager *fm = [MAJORFeatureManager shared];
+
+    if (indexPath.section == 0) {
         if (indexPath.row == 0) {
-            [self openQuickDownloader];
+            UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[loc t:@"settings.language"] message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+            [sheet addAction:[UIAlertAction actionWithTitle:@"English" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+                [MAJORLocalization shared].languageCode = @"en";
+                [fm syncPreferencesPlist];
+            }]];
+            [sheet addAction:[UIAlertAction actionWithTitle:@"العربية" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+                [MAJORLocalization shared].languageCode = @"ar";
+                [fm syncPreferencesPlist];
+            }]];
+            [sheet addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
+            [self presentViewController:sheet animated:YES completion:nil];
         } else if (indexPath.row == 1) {
-            [self openHistory];
+            UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[loc t:@"settings.accent"] message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+            for (NSInteger i = 0; i < 4; i++) {
+                NSString *name = [loc t:[NSString stringWithFormat:@"accent.%ld", (long)i]];
+                [sheet addAction:[UIAlertAction actionWithTitle:name style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+                    fm.accentTheme = (MAJORAccentTheme)i;
+                }]];
+            }
+            [sheet addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
+            [self presentViewController:sheet animated:YES completion:nil];
+        } else {
+            // Official developer Telegram URL is locked — tapping opens it directly
+            NSURL *url = [NSURL URLWithString:fm.helpURLString];
+            if (url) {
+                [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+            }
+        }
+        return;
+    }
+
+    if (indexPath.section == 1) {
+        if (indexPath.row == 0) {
+            [self showDownloaderPrompt];
+        } else if (indexPath.row == 1) {
+            [self showHistory];
         } else if (indexPath.row == 2) {
             [self openPostManager];
         } else if (indexPath.row == 3) {
@@ -2348,15 +2286,15 @@ didFinishDownloadingToURL:(NSURL *)location {
         } else if (indexPath.row == 4) {
             [self openSelfTest];
         } else if (indexPath.row == 5) {
-            [self showInfoAlert:[loc t:@"tool.diagnostics"] message:[fm diagnosticsReport]];
+            [self showAlert:[loc t:@"tool.diagnostics"] message:[fm diagnosticsReport]];
         } else if (indexPath.row == 6) {
             UIPasteboard.generalPasteboard.string = [fm exportSettingsJSON];
-            [self showInfoAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.backup_copied"]];
+            [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.backup_copied"]];
         } else if (indexPath.row == 7) {
-            [self openRestorePrompt];
+            [self showRestorePrompt];
         } else if (indexPath.row == 8) {
             [[MAJORDownloader shared] clearCache];
-            [self showInfoAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.cache_cleared"]];
+            [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.cache_cleared"]];
             [self.tableView reloadData];
         } else if (indexPath.row == 9) {
             UIAlertController *c = [UIAlertController alertControllerWithTitle:[loc t:@"settings.reset"]
@@ -2365,7 +2303,7 @@ didFinishDownloadingToURL:(NSURL *)location {
             [c addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
             [c addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.reset"] style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a) {
                 [fm resetAllToDefaults];
-                [self showInfoAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.reset_done"]];
+                [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.reset_done"]];
                 [self applyChromeAndReload];
             }]];
             [self presentViewController:c animated:YES completion:nil];
@@ -2373,46 +2311,9 @@ didFinishDownloadingToURL:(NSURL *)location {
             NSString *about = loc.isArabic
                 ? [NSString stringWithFormat:@"MAJOR TIK TOK v%@\nتصميم: أسود / أحمر نيون\nالخصوصية: جميع الإعدادات والملاحظات محلية على جهازك.\nالمطور: @Maj_ors0", MAJOR_TWEAK_VERSION]
                 : [NSString stringWithFormat:@"MAJOR TIK TOK v%@\nTheme: Black / Crimson Neon\nPrivacy: All settings & notes stay local on-device.\nDeveloper: @Maj_ors0", MAJOR_TWEAK_VERSION];
-            [self showInfoAlert:[loc t:@"tool.about"] message:about];
+            [self showAlert:[loc t:@"tool.about"] message:about];
         }
         return;
-    }
-
-    if (indexPath.section == 1) {
-        switch (indexPath.row) {
-            case 0: [self showDownloaderPrompt]; break;
-            case 1: [self showHistory]; break;
-            case 2: [self showAlert:[loc t:@"tool.diagnostics"] message:[fm diagnosticsReport]]; break;
-            case 3: {
-                UIPasteboard.generalPasteboard.string = [fm exportSettingsJSON];
-                [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.backup_copied"]];
-                break;
-            }
-            case 4: [self showRestorePrompt]; break;
-            case 5: {
-                [[MAJORDownloader shared] clearCache];
-                [self.tableView reloadData];
-                [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.cache_cleared"]];
-                break;
-            }
-            case 6: {
-                UIAlertController *c = [UIAlertController alertControllerWithTitle:[loc t:@"settings.reset"]
-                                                                           message:[loc t:@"settings.reset_confirm"]
-                                                                    preferredStyle:UIAlertControllerStyleAlert];
-                [c addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
-                [c addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.reset"] style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a) {
-                    [fm resetAllToDefaults];
-                    [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.reset_done"]];
-                }]];
-                [self presentViewController:c animated:YES completion:nil];
-                break;
-            }
-            case 7: {
-                NSString *about = [NSString stringWithFormat:@"%@\nDeveloper: %@\n%@\n\nHelp: %@", MAJOR_FULL_TITLE, MAJOR_AUTHOR, MAJOR_TAGLINE, fm.helpURLString];
-                [self showAlert:[loc t:@"tool.about"] message:about];
-                break;
-            }
-        }
     }
 }
 
@@ -2489,6 +2390,72 @@ didFinishDownloadingToURL:(NSURL *)location {
 - (void)showAlert:(NSString *)title message:(NSString *)msg {
     UIAlertController *a = [UIAlertController alertControllerWithTitle:title message:msg preferredStyle:UIAlertControllerStyleAlert];
     [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    [self presentViewController:a animated:YES completion:nil];
+}
+
+
+- (void)openPostManager {
+    MAJORLocalization *loc = [MAJORLocalization shared];
+    MAJORFeatureManager *fm = [MAJORFeatureManager shared];
+    NSArray<NSDictionary *> *notes = fm.savedPostNotes;
+    NSMutableString *msg = [NSMutableString string];
+    if (notes.count == 0) {
+        [msg appendString:loc.isArabic
+            ? @"لا توجد ملاحظات منشورات بعد. جميع الملاحظات محلية على جهازك ولا تتطلب تسجيل دخول أو صلاحيات خارجية."
+            : @"No saved post notes yet. All notes are stored locally on your device without credentials."];
+    } else {
+        for (NSUInteger i = 0; i < MIN(notes.count, 8); i++) {
+            NSDictionary *n = notes[i];
+            NSString *mark = [n[@"reviewed"] boolValue] ? @"✅" : @"⬜️";
+            [msg appendFormat:@"%@ %@ (%@)\n", mark, n[@"text"], n[@"date"]];
+        }
+    }
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:[loc t:@"tool.post_manager"]
+                                                               message:msg
+                                                        preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:(loc.isArabic ? @"إضافة ملاحظة" : @"Add Note") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) {
+        UIAlertController *p = [UIAlertController alertControllerWithTitle:(loc.isArabic ? @"ملاحظة منشور جديدة" : @"New Post Note")
+                                                                   message:nil
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+        [p addTextFieldWithConfigurationHandler:^(UITextField *tf) {
+            tf.placeholder = loc.isArabic ? @"اكتب فكرة أو قائمة تحقق..." : @"Write an idea or checklist item...";
+        }];
+        [p addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
+        [p addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.save"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *s) {
+            [fm addPostNote:p.textFields.firstObject.text];
+        }]];
+        [self presentViewController:p animated:YES completion:nil];
+    }]];
+    if (notes.count > 0) {
+        [a addAction:[UIAlertAction actionWithTitle:(loc.isArabic ? @"تحديد الأولى كمراجعة" : @"Toggle First Reviewed") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) {
+            [fm togglePostNoteReviewedAtIndex:0];
+        }]];
+        [a addAction:[UIAlertAction actionWithTitle:(loc.isArabic ? @"حذف الأحدث" : @"Delete Latest") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *act) {
+            [fm deletePostNoteAtIndex:0];
+        }]];
+    }
+    [a addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.close"] style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:a animated:YES completion:nil];
+}
+
+- (void)openChatGuidance {
+    MAJORLocalization *loc = [MAJORLocalization shared];
+    NSString *msg = loc.isArabic
+        ? @"قسم إرشادات المحادثات والقراءة:\n• سلوك الإرسال والاستقبال الرسمي محفوظ بدون أي تعديل.\n• لا يتم قراءة أو حفظ محتوى أي رسالة خاصة.\n• يمكنك التحكم بحجم النص والمظهر من إعدادات النظام أو تطبيق تيك توك الرسمية."
+        : @"Chat & Reading Guidance:\n• Official send/receive behavior remains untouched.\n• No private messages are scraped or logged.\n• Use iOS Dynamic Type and official TikTok settings for reading & notification preferences.";
+    [self showAlert:[loc t:@"tool.chat_guide"] message:msg];
+}
+
+- (void)openSelfTest {
+    MAJORLocalization *loc = [MAJORLocalization shared];
+    NSString *report = [[MAJORFeatureManager shared] runSelfTestReport];
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:[loc t:@"tool.selftest"]
+                                                               message:report
+                                                        preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:(loc.isArabic ? @"نسخ التقرير" : @"Copy Report") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) {
+        UIPasteboard.generalPasteboard.string = report;
+    }]];
+    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:a animated:YES completion:nil];
 }
 

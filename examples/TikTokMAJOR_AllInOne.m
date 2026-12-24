@@ -9,7 +9,8 @@
 #import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>
 #import <Photos/Photos.h>
-#import <AVKit/AVKit.h>
+#import <dlfcn.h>
+#import <objc/message.h>
 #import <LocalAuthentication/LocalAuthentication.h>
 
 // ----------------------------------------------------------------------------
@@ -889,10 +890,24 @@ didFinishDownloadingToURL:(NSURL *)location {
         u = [NSURL URLWithString:raw];
     }
     if (!u) return;
-    AVPlayerViewController *pvc = [[AVPlayerViewController alloc] init];
-    pvc.player = [AVPlayer playerWithURL:u];
+    // Load AVFoundation & AVKit dynamically so no extra linker flags are required in Codemagic
+    dlopen("/System/Library/Frameworks/AVFoundation.framework/AVFoundation", RTLD_LAZY);
+    dlopen("/System/Library/Frameworks/AVKit.framework/AVKit", RTLD_LAZY);
+    Class avPlayerCls = NSClassFromString(@"AVPlayer");
+    Class avPVCCls = NSClassFromString(@"AVPlayerViewController");
+    if (!avPlayerCls || !avPVCCls) {
+        self.statusLabel.text = [MTStore shared].isAR ? @"مشغّل الفيديو غير متاح." : @"Video player unavailable.";
+        return;
+    }
+    id player = ((id (*)(id, SEL, NSURL *))objc_msgSend)(avPlayerCls, NSSelectorFromString(@"playerWithURL:"), u);
+    UIViewController *pvc = [[avPVCCls alloc] init];
+    if ([pvc respondsToSelector:NSSelectorFromString(@"setPlayer:")]) {
+        ((void (*)(id, SEL, id))objc_msgSend)(pvc, NSSelectorFromString(@"setPlayer:"), player);
+    }
     [self presentViewController:pvc animated:YES completion:^{
-        [pvc.player play];
+        if ([player respondsToSelector:NSSelectorFromString(@"play")]) {
+            ((void (*)(id, SEL))objc_msgSend)(player, NSSelectorFromString(@"play"));
+        }
     }];
 }
 

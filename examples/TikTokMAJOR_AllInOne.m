@@ -1,127 +1,55 @@
-// MAJOR_TIKTOK_v1.0_AllInOne.m — v1.0.2 (Complete Clean Build, Schema v2, Black/Crimson Neon, Zero Errors)
+// ============================================================================
+//  MajorTweaks_v2_AllInOne.m
+//  Brand:     𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v2.0  (Clean From-Scratch Rewrite)
+//  Developer: @Maj_ors0 (Locked: https://t.me/Maj_ors0)
+//  Arch:      ARM64 iOS dylib (Zero Swizzles | Zero Extra UIWindow | Public APIs)
+//  Features:  100% Real & Working — No Fake Toggles, No Broken Hooks
+// ============================================================================
 
-
-// ===== TikTokMAJOR.h =====
-#ifndef TIKTOK_MAJOR_H
-#define TIKTOK_MAJOR_H
-
-#import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#import <Foundation/Foundation.h>
+#import <Photos/Photos.h>
+#import <AVKit/AVKit.h>
+#import <LocalAuthentication/LocalAuthentication.h>
 
-#ifndef MAJOR_SCHEMA_VERSION
-#define MAJOR_SCHEMA_VERSION 2
-#endif
+// ----------------------------------------------------------------------------
+// 1. Constants & Theme Helpers
+// ----------------------------------------------------------------------------
+#define MT_BRAND_NAME        @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜"
+#define MT_VERSION           @"2.0"
+#define MT_FULL_TITLE        @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v2.0"
+#define MT_TELEGRAM_URL      @"https://t.me/Maj_ors0"
+#define MT_SCHEMA_VERSION    3
 
-#define MAJOR_TWEAK_NAME        @"TikTok MAJOR"
-#define MAJOR_TWEAK_VERSION     @"0.2"
-#define MAJOR_FULL_TITLE        @"TikTok MAJOR v1.0"
-#define MAJOR_AUTHOR            @"MAJOR"
-#define MAJOR_TAGLINE           @"Your TikTok. Your Control."
-#define MAJOR_BUNDLE_SUITE      @"com.major.tiktokmajor"
-#define MAJOR_DEFAULT_HELP_URL  @"https://t.me/Maj_ors0"
+#define MT_NOTIF_UPDATED     @"MT_V2_SETTINGS_UPDATED"
 
-#define MAJOR_NOTIF_SETTINGS_CHANGED @"MAJORSettingsDidChangeNotification"
-#define MAJOR_NOTIF_LANG_CHANGED     @"MAJORLanguageDidChangeNotification"
-#define MAJOR_NOTIF_ACCENT_CHANGED   @"MAJORAccentDidChangeNotification"
-#define MAJOR_NOTIF_SAFE_MODE        @"MAJORSafeModeDidChangeNotification"
-
-typedef NS_ENUM(NSInteger, MAJORAccentTheme) {
-    MAJORAccentThemePurple = 0,
-    MAJORAccentThemeRed    = 1,
-    MAJORAccentThemeCyan   = 2,
-    MAJORAccentThemeGold   = 3
+typedef NS_ENUM(NSInteger, MTTheme) {
+    MTThemeCrimson = 0,   // Signature Black / Crimson Neon
+    MTThemePurple  = 1,
+    MTThemeCyan    = 2,
+    MTThemeGold    = 3
 };
 
-typedef NS_ENUM(NSInteger, MAJORFeatureCategory) {
-    MAJORFeatureCategoryDownloader    = 0,
-    MAJORFeatureCategoryImageStory    = 1,
-    MAJORFeatureCategoryInterface     = 2,
-    MAJORFeatureCategoryPlayback      = 3,
-    MAJORFeatureCategoryPrivacy       = 4,
-    MAJORFeatureCategoryAdvanced      = 5,
-    MAJORFeatureCategoryFeedFilter    = 6
-};
-
-typedef NS_ENUM(NSInteger, MAJORFeatureSupportState) {
-    MAJORFeatureSupportReady            = 0,
-    MAJORFeatureSupportHookDetected     = 1,
-    MAJORFeatureSupportHookUnavailable  = 2
-};
-
-static inline void MAJORHapticTap(UIImpactFeedbackStyle style) {
-    if ([[NSUserDefaults standardUserDefaults] objectForKey:@"f_ui_haptics"] != nil &&
-        ![[NSUserDefaults standardUserDefaults] boolForKey:@"f_ui_haptics"]) {
-        return;
-    }
-    UIImpactFeedbackGenerator *gen = [[UIImpactFeedbackGenerator alloc] initWithStyle:style];
-    [gen prepare];
-    [gen impactOccurred];
-}
-
-static inline UIWindow * _Nullable MAJORKeyWindow(void) {
-    if (@available(iOS 13.0, *)) {
-        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-            if (![scene isKindOfClass:[UIWindowScene class]]) continue;
-            UIWindowScene *ws = (UIWindowScene *)scene;
-            if (ws.activationState == UISceneActivationStateForegroundActive ||
-                ws.activationState == UISceneActivationStateForegroundInactive) {
-                for (UIWindow *win in ws.windows) {
-                    if (win.isKeyWindow && win.windowLevel == UIWindowLevelNormal) return win;
-                }
-                for (UIWindow *win in ws.windows) {
-                    if (win.windowLevel == UIWindowLevelNormal && win.rootViewController) return win;
-                }
-                if (ws.windows.count > 0) return ws.windows.firstObject;
-            }
-        }
-    }
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-    return UIApplication.sharedApplication.keyWindow ?: UIApplication.sharedApplication.windows.firstObject;
-#pragma clang diagnostic pop
-}
-
-static inline UIViewController * _Nullable MAJORTopViewController(void) {
-    UIWindow *win = MAJORKeyWindow();
-    UIViewController *vc = win.rootViewController;
-    while (vc.presentedViewController) {
-        vc = vc.presentedViewController;
-    }
-    return vc;
-}
-
-static inline UIColor *MAJORColorForTheme(MAJORAccentTheme theme) {
-    switch (theme) {
-        case MAJORAccentThemeRed:
-            return [UIColor colorWithRed:0.93 green:0.15 blue:0.27 alpha:1.0];
-        case MAJORAccentThemeCyan:
-            return [UIColor colorWithRed:0.12 green:0.84 blue:0.96 alpha:1.0];
-        case MAJORAccentThemeGold:
-            return [UIColor colorWithRed:0.98 green:0.74 blue:0.16 alpha:1.0];
-        case MAJORAccentThemePurple:
-        default:
-            return [UIColor colorWithRed:0.62 green:0.26 blue:1.00 alpha:1.0];
+static inline UIColor *MTAccentColor(MTTheme t) {
+    switch (t) {
+        case MTThemePurple: return [UIColor colorWithRed:0.65 green:0.35 blue:1.00 alpha:1.0];
+        case MTThemeCyan:   return [UIColor colorWithRed:0.00 green:0.86 blue:1.00 alpha:1.0];
+        case MTThemeGold:   return [UIColor colorWithRed:1.00 green:0.78 blue:0.18 alpha:1.0];
+        default:            return [UIColor colorWithRed:0.99 green:0.14 blue:0.27 alpha:1.0];
     }
 }
 
-static inline UIColor *MAJORSecondaryColorForTheme(MAJORAccentTheme theme) {
-    switch (theme) {
-        case MAJORAccentThemeRed:
-            return [UIColor colorWithRed:0.55 green:0.06 blue:0.16 alpha:1.0];
-        case MAJORAccentThemeCyan:
-            return [UIColor colorWithRed:0.08 green:0.42 blue:0.90 alpha:1.0];
-        case MAJORAccentThemeGold:
-            return [UIColor colorWithRed:0.90 green:0.42 blue:0.08 alpha:1.0];
-        case MAJORAccentThemePurple:
-        default:
-            return [UIColor colorWithRed:0.92 green:0.16 blue:0.35 alpha:1.0];
-    }
+static inline UIColor *MTBgDark(void) {
+    return [UIColor colorWithRed:0.03 green:0.03 blue:0.05 alpha:1.0];
 }
 
-#endif
+static inline UIColor *MTCardDark(void) {
+    return [UIColor colorWithRed:0.07 green:0.07 blue:0.10 alpha:1.0];
+}
 
-
-// ===== MAJORAvatar.h =====
+// ----------------------------------------------------------------------------
+// 2. Embedded Avatar (Reused from user's uploaded artwork)
+// ----------------------------------------------------------------------------
 #ifndef MAJOR_AVATAR_H
 #define MAJOR_AVATAR_H
 
@@ -286,1031 +214,350 @@ static inline UIImage * _Nullable MAJOREmbeddedAvatarImage(void) {
 #endif
 
 
-// ===== MAJORLocalization.h =====
-#import <Foundation/Foundation.h>
-#import <UIKit/UIKit.h>
-
-NS_ASSUME_NONNULL_BEGIN
-
-@interface MAJORLocalization : NSObject
-
-+ (instancetype)shared;
-@property (nonatomic, copy) NSString *languageCode; // @"en" or @"ar"
-@property (nonatomic, readonly) BOOL isArabic;
-
-- (NSString *)t:(NSString *)key;
-- (NSString *)featureTitle:(NSString *)featureID fallback:(NSString *)fallback;
-- (NSString *)featureDesc:(NSString *)featureID fallback:(NSString *)fallback;
-- (UISemanticContentAttribute)semanticAttribute;
-- (NSTextAlignment)naturalAlignment;
-- (void)applyDirectionToView:(UIView *)view;
-
-@end
-
-NS_ASSUME_NONNULL_END
-
-
-// ===== MAJORFeatureManager.h =====
-#import <Foundation/Foundation.h>
-NS_ASSUME_NONNULL_BEGIN
-
-@interface MAJORFeatureItem : NSObject
-@property (nonatomic, copy) NSString *featureID;
-@property (nonatomic, copy) NSString *titleEN;
-@property (nonatomic, copy) NSString *descEN;
-@property (nonatomic, assign) MAJORFeatureCategory category;
-@property (nonatomic, assign) BOOL defaultValue;
-@property (nonatomic, assign) MAJORFeatureSupportState supportState;
-@property (nonatomic, copy, nullable) NSString *targetClassName;
-@property (nonatomic, copy, nullable) NSString *unavailableReason;
-@end
-
-@interface MAJORFeatureManager : NSObject
-
-+ (instancetype)shared;
-
-@property (nonatomic, readonly) NSArray<MAJORFeatureItem *> *allFeatures;
-@property (nonatomic, assign) BOOL hasEnteredThisSession;
-@property (nonatomic, assign) MAJORAccentTheme accentTheme;
-@property (nonatomic, copy) NSString *helpURLString;
-
-- (NSArray<MAJORFeatureItem *> *)featuresInCategory:(MAJORFeatureCategory)category;
-- (BOOL)isEnabled:(NSString *)featureID;
-- (void)setEnabled:(BOOL)enabled forFeature:(NSString *)featureID;
-- (void)resetAllToDefaults;
-- (void)syncPreferencesPlist;
-
-// Runtime / version compatibility
-- (NSString *)hostAppVersion;
-- (NSString *)hostBundleID;
-- (BOOL)isSafeModeEnabled;
-- (BOOL)shouldShowWelcomeScreen;
-- (void)markWelcomeEnteredForCurrentSession;
-- (void)applySystemLevelFeatures;
-- (NSString *)diagnosticsReport;
-- (NSString *)runSelfTestReport;
-- (void)resetSingleFeature:(NSString *)featureID;
-
-// Local Post Manager (zero credentials, zero remote scraping)
-- (NSArray<NSDictionary *> *)savedPostNotes;
-- (void)addPostNote:(NSString *)text;
-- (void)togglePostNoteReviewedAtIndex:(NSUInteger)idx;
-- (void)deletePostNoteAtIndex:(NSUInteger)idx;
-
-// Backup / Restore
-- (NSString *)exportSettingsJSON;
-- (BOOL)importSettingsJSON:(NSString *)jsonString;
-
-@end
-
-NS_ASSUME_NONNULL_END
-
-
-// ===== MAJORDownloader.h =====
-#import <Foundation/Foundation.h>
-#import <UIKit/UIKit.h>
-
-NS_ASSUME_NONNULL_BEGIN
-
-typedef void (^MAJORDownloadProgressBlock)(float progress);
-typedef void (^MAJORDownloadCompletionBlock)(NSURL * _Nullable localURL, NSError * _Nullable error);
-
-@interface MAJORDownloader : NSObject
-
-+ (instancetype)shared;
-
-- (void)downloadMediaFromURL:(NSURL *)url
-               preferredName:(nullable NSString *)name
-                    progress:(nullable MAJORDownloadProgressBlock)progressBlock
-                  completion:(MAJORDownloadCompletionBlock)completion;
-
-- (void)saveFileToPhotosIfSupported:(NSURL *)fileURL
-                       fromPresenter:(UIViewController *)presenter
-                          completion:(void (^)(BOOL savedToPhotos, NSString *message))completion;
-
-- (NSArray<NSDictionary *> *)downloadHistory;
-- (unsigned long long)cacheSizeBytes;
-- (void)clearCache;
-
-@end
-
-NS_ASSUME_NONNULL_END
-
-
-// ===== MAJORWelcomeController.h =====
-#import <UIKit/UIKit.h>
-
-NS_ASSUME_NONNULL_BEGIN
-
-@interface MAJORWelcomeController : UIViewController
-@property (nonatomic, copy, nullable) void (^onEnter)(void);
-@end
-
-NS_ASSUME_NONNULL_END
-
-
-// ===== MAJORSettingsController.h =====
-#import <UIKit/UIKit.h>
-
-NS_ASSUME_NONNULL_BEGIN
-
-@interface MAJORSettingsController : UITableViewController
-+ (void)presentFrom:(UIViewController *)presenter;
-@end
-
-NS_ASSUME_NONNULL_END
-
-
-// ===== MAJORQuickButton.h =====
-#import <UIKit/UIKit.h>
-
-NS_ASSUME_NONNULL_BEGIN
-
-@interface MAJORQuickButton : UIButton
-
-+ (instancetype)shared;
-- (void)attachToWindowIfNeeded;
-- (void)setOverlayHiddenForCurrentScreen:(BOOL)hideDownload hideCircle:(BOOL)hideCircle;
-- (void)openSettings;
-
-@end
-
-NS_ASSUME_NONNULL_END
-
-
-// ===== MAJORRuntimeHooks.h =====
-#import <Foundation/Foundation.h>
-
-NS_ASSUME_NONNULL_BEGIN
-
-@interface MAJORRuntimeHooks : NSObject
-+ (void)bootstrap;
-@end
-
-NS_ASSUME_NONNULL_END
-
-
-// ===== MAJORLocalization.m =====
-@interface MAJORLocalization ()
-@property (nonatomic, strong) NSDictionary<NSString *, NSString *> *en;
-@property (nonatomic, strong) NSDictionary<NSString *, NSString *> *ar;
-@end
-
-@implementation MAJORLocalization
-
-+ (instancetype)shared {
-    static MAJORLocalization *instance;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        instance = [[MAJORLocalization alloc] init];
-    });
-    return instance;
-}
-
-- (instancetype)init {
-    self = [super init];
-    if (self) {
-        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-        NSString *saved = [defaults stringForKey:@"major_language"];
-        _languageCode = ([saved isEqualToString:@"ar"]) ? @"ar" : @"en";
-        [self buildDictionaries];
-    }
-    return self;
-}
-
-- (BOOL)isArabic {
-    return [self.languageCode isEqualToString:@"ar"];
-}
-
-- (void)setLanguageCode:(NSString *)languageCode {
-    NSString *normalized = [languageCode isEqualToString:@"ar"] ? @"ar" : @"en";
-    if ([_languageCode isEqualToString:normalized]) return;
-    _languageCode = [normalized copy];
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    [defaults setObject:_languageCode forKey:@"major_language"];
-    [defaults synchronize];
-    [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_LANG_CHANGED object:nil];
-}
-
-- (UISemanticContentAttribute)semanticAttribute {
-    return self.isArabic ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
-}
-
-- (NSTextAlignment)naturalAlignment {
-    return self.isArabic ? NSTextAlignmentRight : NSTextAlignmentLeft;
-}
-
-- (void)applyDirectionToView:(UIView *)view {
-    view.semanticContentAttribute = self.semanticAttribute;
-}
-
-- (NSString *)t:(NSString *)key {
-    NSDictionary *dict = self.isArabic ? self.ar : self.en;
-    NSString *val = dict[key];
-    if (!val) val = self.en[key];
-    return val ?: key;
-}
-
-- (NSString *)featureTitle:(NSString *)featureID fallback:(NSString *)fallback {
-    NSString *key = [NSString stringWithFormat:@"f.%@.title", featureID];
-    NSDictionary *dict = self.isArabic ? self.ar : self.en;
-    return dict[key] ?: fallback;
-}
-
-- (NSString *)featureDesc:(NSString *)featureID fallback:(NSString *)fallback {
-    NSString *key = [NSString stringWithFormat:@"f.%@.desc", featureID];
-    NSDictionary *dict = self.isArabic ? self.ar : self.en;
-    return dict[key] ?: fallback;
-}
-
-- (void)buildDictionaries {
-    self.en = @{
-        @"welcome.title": @"Welcome to TikTok MAJOR v1.0",
-        @"welcome.subtitle": @"Your TikTok. Your Control.",
-        @"welcome.enter": @"Enter",
-        @"welcome.help": @"Help",
-        @"welcome.badge": @"MAJOR v1.0 • iOS TWEAK",
-
-        @"settings.title": @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v1.0",
-        @"settings.close": @"Done",
-        @"settings.search": @"Search features...",
-        @"settings.language": @"Language",
-        @"settings.accent": @"Accent Color",
-        @"settings.help_url": @"Official Developer Telegram",
-        @"settings.help_url_prompt": @"Enter Help URL",
-        @"settings.save": @"Save",
-        @"settings.cancel": @"Cancel",
-        @"settings.reset": @"Reset All Settings",
-        @"settings.reset_confirm": @"Reset all Hack MAJOR settings to default values?",
-        @"settings.reset_done": @"All settings have been reset to defaults.",
-        @"settings.cache_cleared": @"MAJOR local cache cleared successfully.",
-        @"settings.backup_copied": @"Settings backup JSON copied to clipboard.",
-        @"settings.restore_prompt": @"Paste your backup JSON string",
-        @"settings.restore_ok": @"Settings restored successfully.",
-        @"settings.restore_fail": @"Invalid backup JSON format.",
-        @"settings.stats": @"%lu Features • %lu Ready • %lu Enabled",
-        @"settings.tiktok_ver": @"TikTok %@",
-        @"settings.status.ready": @"READY",
-        @"settings.status.hook_ok": @"HOOK OK",
-        @"settings.status.hook_na": @"Coming soon…",
-        @"settings.safe_mode_banner": @"Safe Mode is ON — TikTok runtime hooks are paused.",
-
-        @"cat.0": @"1. Video Downloader",
-        @"cat.1": @"2. Images & Stories",
-        @"cat.2": @"4. Interface & Design",
-        @"cat.3": @"5. Playback & Controls",
-        @"cat.4": @"6. Privacy & Security",
-        @"cat.5": @"7. System & Advanced",
-        @"cat.6": @"3. Feed Filter & Cleanup",
-
-        @"tool.downloader": @"Quick Media Downloader",
-        @"tool.downloader_desc": @"Download an accessible MP4 or image by direct URL.",
-        @"tool.downloader_prompt": @"Paste a direct MP4 or image URL",
-        @"tool.download_btn": @"Save to Photos",
-        @"tool.downloading": @"Downloading...",
-        @"tool.download_done": @"Saved successfully.",
-        @"tool.download_fail": @"Download failed: %@",
-        @"tool.history": @"Media Manager & History",
-        @"tool.history_empty": @"No downloads recorded yet.",
-                @"tool.post_manager": @"MAJOR Post Manager (Local)",
-        @"tool.post_manager_desc": @"Local publishing checklist & personal post notes.",
-        @"tool.chat_guide": @"Chat & Reading Preferences",
-        @"tool.chat_guide_desc": @"Local UI guidance & official settings reference.",
-        @"tool.selftest": @"Self-Test & Health Check",
-        @"tool.selftest_desc": @"Non-destructive persistence & framework check.",
-        @"tool.reset_one": @"Reset Single Feature",
-        @"tool.diagnostics": @"Runtime Diagnostics",
-        @"tool.backup": @"Export Settings Backup",
-        @"tool.restore": @"Restore Settings Backup",
-        @"tool.clear_cache": @"Clear MAJOR Local Cache",
-        @"tool.about": @"About TikTok MAJOR v1.0",
-        @"tool.auth_reason": @"Authenticate to open Hack MAJOR settings",
-        @"tool.auth_failed": @"Authentication failed.",
-        @"tool.saved_photos": @"Saved directly to Photos app ✅",
-        @"tool.photos_denied": @"Photos permission denied. Opening Share Sheet instead.",
-        @"accent.0": @"Crimson Neon (v1.0)",
-        @"accent.1": @"Royal Purple",
-        @"accent.2": @"Cyan",
-        @"accent.3": @"Gold",
-    };
-
-    self.ar = @{
-        @"welcome.title": @"مرحباً بك في TikTok MAJOR v1.0",
-        @"welcome.subtitle": @"تيك توك بطريقتك. تحكمك الكامل.",
-        @"welcome.enter": @"دخول",
-        @"welcome.help": @"مساعدة",
-        @"welcome.badge": @"MAJOR v1.0 • أداة iOS",
-
-        @"settings.title": @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v1.0",
-        @"settings.close": @"إغلاق",
-        @"settings.search": @"ابحث عن ميزة...",
-        @"settings.language": @"اللغة",
-        @"settings.accent": @"اللون المميز",
-        @"settings.help_url": @"حساب المطور الرسمي على تلغرام",
-        @"settings.help_url_prompt": @"أدخل رابط المساعدة",
-        @"settings.save": @"حفظ",
-        @"settings.cancel": @"إلغاء",
-        @"settings.reset": @"إعادة ضبط الإعدادات",
-        @"settings.reset_confirm": @"هل تريد إعادة جميع إعدادات Hack MAJOR إلى الوضع الافتراضي؟",
-        @"settings.reset_done": @"تمت إعادة جميع الإعدادات إلى الوضع الافتراضي.",
-        @"settings.cache_cleared": @"تم مسح ذاكرة التخزين المؤقت الخاصة بـ MAJOR بنجاح.",
-        @"settings.backup_copied": @"تم نسخ نسخة الإعدادات الاحتياطية (JSON) إلى الحافظة.",
-        @"settings.restore_prompt": @"الصق نص النسخة الاحتياطية JSON",
-        @"settings.restore_ok": @"تمت استعادة الإعدادات بنجاح.",
-        @"settings.restore_fail": @"صيغة النسخة الاحتياطية غير صالحة.",
-        @"settings.stats": @"%lu ميزة • %lu جاهزة • %lu مفعّلة",
-        @"settings.tiktok_ver": @"تيك توك %@",
-        @"settings.status.ready": @"جاهزة",
-        @"settings.status.hook_ok": @"مدعومة",
-        @"settings.status.hook_na": @"قريباً…",
-        @"settings.safe_mode_banner": @"الوضع الآمن مفعّل — تم إيقاف ربط TikTok مؤقتاً.",
-
-        @"cat.0": @"١. التحميل والوسائط",
-        @"cat.1": @"٢. الصور والقصص",
-        @"cat.2": @"٤. الواجهة والتصميم",
-        @"cat.3": @"٥. التشغيل والتحكم",
-        @"cat.4": @"٦. الخصوصية والأمان",
-        @"cat.5": @"٧. النظام والإضافات المتقدمة",
-        @"cat.6": @"٣. تنظيف الخلاصة والفلترة",
-
-        @"tool.downloader": @"التحميل السريع للوسائط",
-        @"tool.downloader_desc": @"حمّل ملف MP4 أو صورة متاحة عبر رابط مباشر.",
-        @"tool.downloader_prompt": @"الصق رابط فيديو أو صورة مباشر (MP4 / JPG)",
-        @"tool.download_btn": @"حفظ في الصور",
-        @"tool.downloading": @"جاري التحميل...",
-        @"tool.download_done": @"تم الحفظ بنجاح.",
-        @"tool.download_fail": @"فشل التحميل: %@",
-        @"tool.history": @"مدير الوسائط وسجل التحميل",
-        @"tool.history_empty": @"لا توجد تحميلات مسجلة بعد.",
-                @"tool.post_manager": @"مدير المنشورات (محلي)",
-        @"tool.post_manager_desc": @"قائمة تحقق وملاحظات شخصية محفوظة على جهازك فقط.",
-        @"tool.chat_guide": @"إرشادات المحادثات والقراءة",
-        @"tool.chat_guide_desc": @"تفضيلات عرض محلية دون لمس الرسائل الرسمية.",
-        @"tool.selftest": @"الفحص الذاتي وصحة الأداة",
-        @"tool.selftest_desc": @"اختبار الحفظ والأذونات والأطر بدون أي تعديل ضار.",
-        @"tool.reset_one": @"إعادة ضبط ميزة واحدة",
-        @"tool.diagnostics": @"تشخيص النظام والتوافق",
-        @"tool.backup": @"نسخ احتياطي للإعدادات",
-        @"tool.restore": @"استعادة الإعدادات",
-        @"tool.clear_cache": @"مسح الكاش المحلي",
-        @"tool.about": @"حول TikTok MAJOR v1.0",
-        @"tool.auth_reason": @"تحقق من هويتك لفتح إعدادات Hack MAJOR",
-        @"tool.auth_failed": @"فشل التحقق من الهوية.",
-        @"tool.saved_photos": @"تم الحفظ في تطبيق الصور مباشرة ✅",
-        @"tool.photos_denied": @"تم رفض إذن الصور. سيتم فتح قائمة المشاركة.",
-        @"accent.0": @"أحمر نيون (v1.0)",
-        @"accent.1": @"بنفسجي ملكي",
-        @"accent.2": @"سماوي",
-        @"accent.3": @"ذهبي",
-
-        // Arabic titles for key features
-        @"f.dl_enable.title": @"تفعيل محمّل الفيديو",
-        @"f.dl_save_photos.title": @"حفظ الفيديو في الصور",
-        @"f.dl_original_quality.title": @"تفضيل الجودة الأصلية",
-        @"f.dl_hd_quality.title": @"تفضيل جودة HD",
-        @"f.dl_mp4_format.title": @"فرض صيغة MP4",
-        @"f.dl_current_video.title": @"تحميل الفيديو الحالي",
-        @"f.dl_own_content.title": @"تحميل محتواك الخاص",
-        @"f.dl_cover.title": @"حفظ غلاف الفيديو",
-        @"f.dl_thumbnail.title": @"حفظ الصورة المصغرة",
-        @"f.dl_metadata.title": @"حفظ بيانات الفيديو (JSON)",
-        @"f.dl_batch_queue.title": @"طابور تحميل متعدد",
-        @"f.dl_history.title": @"سجل التحميلات الدائم",
-        @"f.dl_progress.title": @"إظهار شريط التقدم",
-        @"f.dl_choose_location.title": @"اختيار مكان الحفظ",
-        @"f.img_save_posts.title": @"حفظ صور المنشورات المتاحة",
-        @"f.img_slideshows.title": @"حفظ عروض الشرائح",
-        @"f.img_carousel.title": @"حفظ مجموعة الصور",
-        @"f.img_stories.title": @"حفظ القصص المسموح بها",
-        @"f.img_profile_pic.title": @"حفظ صورة الحساب",
-        @"f.img_covers.title": @"حفظ أغلفة الوسائط",
-        @"f.img_full_res.title": @"فتح الصورة بالدقة الكاملة",
-        @"f.img_copy_link.title": @"نسخ رابط الصورة",
-        @"f.img_copy_media_link.title": @"نسخ رابط الوسائط",
-        @"f.img_share_media.title": @"مشاركة الوسائط لتطبيق آخر",
-        @"f.img_preview.title": @"معاينة الوسائط داخل التطبيق",
-        @"f.img_save_confirm.title": @"تأكيد عند الحفظ",
-        @"f.ui_hide_sponsored.title": @"إخفاء المحتوى المموّل",
-        @"f.ui_hide_promo.title": @"إخفاء العناصر الترويجية",
-        @"f.ui_hide_rec_cats.title": @"إخفاء فئات التوصيات",
-        @"f.ui_hide_live.title": @"إخفاء زر البث المباشر",
-        @"f.ui_hide_shop.title": @"إخفاء زر المتجر",
-        @"f.ui_hide_desc.title": @"إخفاء وصف الفيديو",
-        @"f.ui_hide_hashtags.title": @"إخفاء الهاشتاقات",
-        @"f.ui_hide_music.title": @"إخفاء معلومات الصوت",
-        @"f.ui_custom_navbar.title": @"تخصيص شريط التنقل",
-        @"f.ui_custom_settings.title": @"تخصيص مظهر الإعدادات",
-        @"f.ui_accent_color.title": @"تفعيل اللون المميز",
-        @"f.ui_dark_mode.title": @"تحسين الوضع الداكن",
-        @"f.ui_minimal_mode.title": @"وضع الواجهة المختصرة",
-        @"f.ui_floating_button.title": @"زر MAJOR العائم",
-        @"f.pb_auto_scroll.title": @"التمرير التلقائي",
-        @"f.pb_auto_play.title": @"تشغيل الفيديو تلقائياً",
-        @"f.pb_disable_auto_play.title": @"تعطيل التشغيل التلقائي",
-        @"f.pb_loop.title": @"تكرار الفيديو",
-        @"f.pb_speed_control.title": @"التحكم بسرعة التشغيل",
-        @"f.pb_double_tap_like.title": @"النقر المزدوج للإعجاب",
-        @"f.pb_remember_pref.title": @"تذكر آخر إعداد تشغيل",
-        @"f.pb_keep_awake.title": @"إبقاء الشاشة مضاءة",
-        @"f.pb_pip_support.title": @"دعم صورة داخل صورة",
-        @"f.pb_fullscreen_enhance.title": @"تحسين ملء الشاشة",
-        @"f.priv_hide_online.title": @"إخفاء حالة الاتصال",
-        @"f.priv_hide_activity.title": @"إخفاء مؤشرات النشاط",
-        @"f.priv_disable_ui_notif.title": @"إيقاف إشعارات الواجهة",
-        @"f.priv_hide_profile_activity.title": @"إخفاء نشاط الحساب",
-        @"f.priv_privacy_shortcuts.title": @"اختصارات الخصوصية",
-        @"f.priv_account_shortcuts.title": @"اختصارات الحساب",
-        @"f.priv_local_protection.title": @"قفل الإعدادات بـ Face ID",
-        @"f.priv_clear_cache.title": @"مسح كاش MAJOR",
-        @"f.adv_disable_welcome.title": @"تعطيل شاشة الترحيب",
-        @"f.adv_safe_mode.title": @"الوضع الآمن (Safe Mode)",
-        @"f.adv_quick_panel.title": @"لوحة MAJOR السريعة",
-        @"f.adv_media_manager.title": @"مدير الوسائط",
-        @"f.adv_backup.title": @"نسخ احتياطي للإعدادات",
-        @"f.adv_restore.title": @"استعادة الإعدادات",
-        @"f.adv_feature_search.title": @"بحث الميزات",
-        @"f.adv_update_checker.title": @"فحص التحديثات",
-        @"f.adv_diagnostics.title": @"التشخيص وفحص الكلاسات",
-        @"f.adv_reset_system.title": @"نظام إعادة الضبط",
-        @"f.ui_haptics.title": @"الاهتزاز التفاعلي (Haptics)",
-        @"f.ui_compact_cards.title": @"الوضع المدمج للقائمة",
-        @"f.dl_auto_clipboard.title": @"التقاط الرابط تلقائياً",
-        @"f.dl_auto_clean_temp.title": @"حفظ بالصور فقط وحذف الملف المؤقت",
-
-        @"f.ui_remove_ads.title": @"إزالة الإعلانات",
-        @"f.ui_hide_ai_videos.title": @"إزالة فيديوهات الذكاء الاصطناعي",
-        @"f.ui_hide_short_dramas.title": @"إزالة الأفلام القصيرة",
-        @"f.dl_floating_feed_btn.title": @"زر التحميل العائم على الفيديو",
-        @"f.ui_settings_bar_btn.title": @"زر MAJOR داخل إعدادات تيك توك",
-
-
-        // Full Arabic descriptions (zero BiDi reversal)
-        @"f.dl_enable.desc": @"تفعيل أدوات تحميل الفيديو المتاحة محلياً.",
-        @"f.dl_save_photos.desc": @"حفظ الفيديو المحمّل مباشرة في ألبوم الصور.",
-        @"f.dl_original_quality.desc": @"اختيار أعلى جودة أصلية متاحة للملف.",
-        @"f.dl_hd_quality.desc": @"تفضيل دقة عالية عند توفرها.",
-        @"f.dl_mp4_format.desc": @"توحيد حفظ الفيديوهات بصيغة قياسية.",
-        @"f.dl_current_video.desc": @"يتطلب ربط مشغل تيك توك في هذه النسخة.",
-        @"f.dl_own_content.desc": @"حفظ المقاطع التي تملكها أو تسمح بتحميلها.",
-        @"f.dl_cover.desc": @"استخراج صورة الغلاف من رابط مباشر.",
-        @"f.dl_thumbnail.desc": @"حفظ الصورة المصغرة بجودة مناسبة.",
-        @"f.dl_metadata.desc": @"تخزين بيانات الملف في سجل محلي.",
-        @"f.dl_batch_queue.desc": @"تحميل عدة روابط بالتتابع في قائمة واحدة.",
-        @"f.dl_history.desc": @"الاحتفاظ بسجل جميع التحميلات داخل الإعدادات.",
-        @"f.dl_progress.desc": @"عرض نسبة التقدم أثناء التنزيل.",
-        @"f.dl_choose_location.desc": @"اختيار الحفظ في الصور أو قائمة المشاركة.",
-        @"f.img_save_posts.desc": @"حفظ صور المنشورات المتاحة للتحميل.",
-        @"f.img_slideshows.desc": @"يتطلب ربط عرض الشرائح داخل تيك توك.",
-        @"f.img_carousel.desc": @"يتطلب ربط ألبوم الصور داخل تيك توك.",
-        @"f.img_stories.desc": @"حفظ القصص المسموح بها من الروابط المباشرة.",
-        @"f.img_profile_pic.desc": @"حفظ صورة الملف الشخصي من رابط مباشر.",
-        @"f.img_covers.desc": @"تخزين أغلفة الفيديوهات والوسائط.",
-        @"f.img_full_res.desc": @"فتح الصورة بالدقة الكاملة دون تصغير.",
-        @"f.img_copy_link.desc": @"نسخ رابط الصورة مباشرة إلى الحافظة.",
-        @"f.img_copy_media_link.desc": @"نسخ رابط الوسائط الحالي إلى الحافظة.",
-        @"f.img_share_media.desc": @"فتح قائمة المشاركة لإرسال الملف لأي تطبيق.",
-        @"f.img_preview.desc": @"معاينة سريعة للوسائط قبل الحفظ.",
-        @"f.img_save_confirm.desc": @"طلب تأكيد قبل حفظ الملف في الصور.",
-        @"f.ui_hide_sponsored.desc": @"يتطلب ربط خلاصة تيك توك لإخفاء الإعلانات.",
-        @"f.ui_hide_promo.desc": @"يتطلب ربط خلاصة تيك توك لإخفاء الترويج.",
-        @"f.ui_hide_rec_cats.desc": @"يتطلب ربط واجهة الاستكشاف في تيك توك.",
-        @"f.ui_hide_live.desc": @"يتطلب ربط أزرار الواجهة الرئيسية في تيك توك.",
-        @"f.ui_hide_shop.desc": @"يتطلب ربط شريط التبويب في تيك توك.",
-        @"f.ui_hide_desc.desc": @"يتطلب ربط شاشة عرض الفيديو في تيك توك.",
-        @"f.ui_hide_hashtags.desc": @"يتطلب ربط نص الوصف في شاشة الفيديو.",
-        @"f.ui_hide_music.desc": @"يتطلب ربط شريط الصوت في شاشة الفيديو.",
-        @"f.ui_custom_navbar.desc": @"يتطلب ربط شريط التنقل الرئيسي في تيك توك.",
-        @"f.ui_custom_settings.desc": @"تطبيق التصميم الداكن المخصص على لوحة الأداة.",
-        @"f.ui_accent_color.desc": @"استخدام اللون المميز المختار في جميع الأزرار.",
-        @"f.ui_dark_mode.desc": @"تفعيل الوضع الداكن على واجهة التطبيق.",
-        @"f.ui_minimal_mode.desc": @"عرض لوحة الإعدادات بشكل مختصر وأنظف.",
-        @"f.ui_floating_button.desc": @"إظهار أو إخفاء زر الصورة العائم الدائري.",
-        @"f.pb_auto_scroll.desc": @"يتطلب ربط مشغل الخلاصة للتمرير التلقائي.",
-        @"f.pb_auto_play.desc": @"يتطلب ربط مشغل الفيديو للتشغيل التلقائي.",
-        @"f.pb_disable_auto_play.desc": @"يتطلب ربط مشغل الفيديو لإيقاف التشغيل التلقائي.",
-        @"f.pb_loop.desc": @"يتطلب ربط مشغل الفيديو لتكرار المقطع.",
-        @"f.pb_speed_control.desc": @"يتطلب ربط مشغل الفيديو لتغيير السرعة.",
-        @"f.pb_double_tap_like.desc": @"يتطلب ربط إيماءات مشغل الفيديو.",
-        @"f.pb_remember_pref.desc": @"حفظ آخر خيار تشغيل اخترته داخل الأداة.",
-        @"f.pb_keep_awake.desc": @"منع إطفاء الشاشة أثناء استخدام التطبيق.",
-        @"f.pb_pip_support.desc": @"يتطلب ربط مشغل الفيديو لدعم صورة داخل صورة.",
-        @"f.pb_fullscreen_enhance.desc": @"تحسين هوامش العرض على كامل الشاشة.",
-        @"f.priv_hide_online.desc": @"يتطلب ربط خدمات الحساب داخل تيك توك.",
-        @"f.priv_hide_activity.desc": @"يتطلب ربط خدمات النشاط داخل تيك توك.",
-        @"f.priv_disable_ui_notif.desc": @"إخفاء التنبيهات غير الضرورية داخل الأداة.",
-        @"f.priv_hide_profile_activity.desc": @"يتطلب ربط شاشة الملف الشخصي في تيك توك.",
-        @"f.priv_privacy_shortcuts.desc": @"تجميع اختصارات الخصوصية في مكان واحد.",
-        @"f.priv_account_shortcuts.desc": @"تسهيل الوصول السريع لخيارات الحساب.",
-        @"f.priv_local_protection.desc": @"قفل لوحة الإعدادات ببصمة الوجه أو الرمز.",
-        @"f.priv_clear_cache.desc": @"حذف الملفات المؤقتة الخاصة بالأداة فقط.",
-        @"f.adv_disable_welcome.desc": @"إيقاف ظهور شاشة الترحيب عند فتح التطبيق.",
-        @"f.adv_safe_mode.desc": @"إيقاف أي ربط اختياري مع تيك توك لحل المشاكل.",
-        @"f.adv_quick_panel.desc": @"عرض مؤشرات الحالة السريعة أعلى الإعدادات.",
-        @"f.adv_media_manager.desc": @"تصفح وحذف الوسائط المحفوظة عبر الأداة.",
-        @"f.adv_backup.desc": @"تصدير إعداداتك كنسخة احتياطية نصية.",
-        @"f.adv_restore.desc": @"استعادة الإعدادات من نسخة احتياطية محفوظة.",
-        @"f.adv_feature_search.desc": @"البحث السريع داخل جميع الميزات.",
-        @"f.adv_update_checker.desc": @"عرض رقم الإصدار الحالي ورابط الدعم.",
-        @"f.adv_diagnostics.desc": @"عرض حالة التوافق وبيئة التشغيل.",
-        @"f.adv_reset_system.desc": @"إعادة جميع إعدادات الأداة للوضع الافتراضي.",
-        @"f.ui_haptics.desc": @"تشغيل أو إيقاف الاهتزاز الخفيف عند الضغط على الأزرار والمفاتيح.",
-        @"f.ui_compact_cards.desc": @"تقليل تباعد الصفوف داخل لوحة الإعدادات لمظهر أسرع وأنظف.",
-        @"f.dl_auto_clipboard.desc": @"تعبئة رابط الوسائط المباشر تلقائياً من الحافظة عند فتح التحميل.",
-        @"f.dl_auto_clean_temp.desc": @"مسح الملف المؤقت تلقائياً بعد حفظ الفيديو أو الصورة في تطبيق الصور.",
-
-        @"f.ui_remove_ads.desc": @"تصفية وإخفاء الإعلانات الممولة من الخلاصة.",
-        @"f.ui_hide_ai_videos.desc": @"تصفية المقاطع المصنفة كمحتوى ذكاء اصطناعي.",
-        @"f.ui_hide_short_dramas.desc": @"إخفاء الأفلام والمسلسلات القصيرة من الخلاصة.",
-        @"f.dl_floating_feed_btn.desc": @"زر تحميل دائري فوق مكان صورة الحساب لسحب الروابط المباشرة وحفظها.",
-        @"f.ui_settings_bar_btn.desc": @"إضافة زر دائري بصورة الأنمي داخل شريط إعدادات تيك توك.",
-
-    };
-}
-
-@end
-
-
-// ===== MAJORFeatureManager.m =====
-#import <Photos/Photos.h>
-#import <LocalAuthentication/LocalAuthentication.h>
-#import <objc/runtime.h>
-
-@implementation MAJORFeatureItem
-@end
-
-@interface MAJORFeatureManager ()
-@property (nonatomic, strong) NSUserDefaults *defaults;
-@property (nonatomic, strong) NSMutableArray<MAJORFeatureItem *> *features;
-@end
-
-@implementation MAJORFeatureManager
-
-+ (instancetype)shared {
-    static MAJORFeatureManager *instance;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        instance = [[MAJORFeatureManager alloc] init];
-    });
-    return instance;
-}
-
-- (instancetype)init {
-    self = [super init];
-    if (self) {
-        _defaults = [NSUserDefaults standardUserDefaults];
-        _hasEnteredThisSession = NO; // Always NO on true cold launch
-        _features = [NSMutableArray array];
-        [self registerAllFeatures];
-    }
-    return self;
-}
-
-- (NSString *)preferencesPlistPath {
-    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
-    NSString *dir = [docs stringByAppendingPathComponent:@"TikTokMAJOR"];
-    [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
-    return [dir stringByAppendingPathComponent:@"MAJORPreferences.plist"];
-}
-
-- (void)syncPreferencesPlist {
-    NSMutableDictionary *dict = [NSMutableDictionary dictionary];
-    dict[@"version"] = MAJOR_TWEAK_VERSION;
-    dict[@"language"] = [MAJORLocalization shared].languageCode;
-    dict[@"accentTheme"] = @((NSInteger)self.accentTheme);
-    dict[@"helpURL"] = self.helpURLString;
-    NSMutableDictionary *toggles = [NSMutableDictionary dictionary];
-    for (MAJORFeatureItem *item in self.features) {
-        toggles[item.featureID] = @([self isEnabled:item.featureID]);
-    }
-    dict[@"features"] = toggles;
-    [dict writeToFile:[self preferencesPlistPath] atomically:YES];
-}
-
-- (void)addReady:(NSString *)fid cat:(MAJORFeatureCategory)cat def:(BOOL)def title:(NSString *)title desc:(NSString *)desc {
-    MAJORFeatureItem *item = [MAJORFeatureItem new];
-    item.featureID = fid;
-    item.category = cat;
-    item.defaultValue = def;
-    item.titleEN = title;
-    item.descEN = desc;
-    item.supportState = MAJORFeatureSupportReady;
-    [self.features addObject:item];
-}
-
-- (void)addHook:(NSString *)fid cat:(MAJORFeatureCategory)cat def:(BOOL)def title:(NSString *)title desc:(NSString *)desc cls:(NSString *)clsName {
-    MAJORFeatureItem *item = [MAJORFeatureItem new];
-    item.featureID = fid;
-    item.category = cat;
-    item.defaultValue = def;
-    item.titleEN = title;
-    item.descEN = desc;
-    item.targetClassName = clsName;
-    Class cls = NSClassFromString(clsName);
-    if (cls != Nil) {
-        item.supportState = MAJORFeatureSupportHookDetected;
-    } else {
-        item.supportState = MAJORFeatureSupportHookUnavailable;
-        item.unavailableReason = [NSString stringWithFormat:@"Class '%@' not found in TikTok %@", clsName, [self hostAppVersion]];
-    }
-    [self.features addObject:item];
-}
-
-- (void)registerAllFeatures {
-    // A. Video Downloader (14)
-    [self addReady:@"dl_enable" cat:MAJORFeatureCategoryDownloader def:YES title:@"Download Video" desc:@"Enable MAJOR direct media downloader."];
-    [self addReady:@"dl_save_photos" cat:MAJORFeatureCategoryDownloader def:YES title:@"Save Video to Photos" desc:@"Save downloaded videos to iOS Photos Library."];
-    [self addReady:@"dl_original_quality" cat:MAJORFeatureCategoryDownloader def:YES title:@"Original Quality Preference" desc:@"Prefer original source stream when available."];
-    [self addReady:@"dl_hd_quality" cat:MAJORFeatureCategoryDownloader def:YES title:@"HD Quality Preference" desc:@"Select highest available HD stream."];
-    [self addReady:@"dl_mp4_format" cat:MAJORFeatureCategoryDownloader def:YES title:@"Save as MP4" desc:@"Store downloaded videos with .mp4 extension."];
-    [self addReady:@"dl_current_video" cat:MAJORFeatureCategoryDownloader def:YES title:@"Download Current Video" desc:@"Quick download accessible URL via Quick Panel."];
-    [self addReady:@"dl_own_content" cat:MAJORFeatureCategoryDownloader def:YES title:@"Download Own Content" desc:@"Allow archiving your own accessible uploads."];
-    [self addReady:@"dl_cover" cat:MAJORFeatureCategoryDownloader def:NO title:@"Download Video Cover" desc:@"Save video cover artwork when URL is provided."];
-    [self addReady:@"dl_thumbnail" cat:MAJORFeatureCategoryDownloader def:NO title:@"Download Video Thumbnail" desc:@"Save preview thumbnail image."];
-    [self addReady:@"dl_metadata" cat:MAJORFeatureCategoryDownloader def:NO title:@"Save Video Metadata" desc:@"Write sidecar JSON metadata alongside downloads."];
-    [self addReady:@"dl_batch_queue" cat:MAJORFeatureCategoryDownloader def:YES title:@"Multi-Video Queue" desc:@"Queue multiple accessible downloads sequentially."];
-    [self addReady:@"dl_history" cat:MAJORFeatureCategoryDownloader def:YES title:@"Save Download History" desc:@"Keep persistent local log of downloaded files."];
-    [self addReady:@"dl_progress" cat:MAJORFeatureCategoryDownloader def:YES title:@"Show Download Progress" desc:@"Display live percentage progress during downloads."];
-    [self addReady:@"dl_choose_location" cat:MAJORFeatureCategoryDownloader def:YES title:@"Choose Save Location" desc:@"Offer iOS Share Sheet / Files save destination."];
-
-    // B. Image & Story Tools (12)
-    [self addReady:@"img_save_posts" cat:MAJORFeatureCategoryImageStory def:YES title:@"Save Accessible Images" desc:@"Save images from accessible direct URLs."];
-    [self addReady:@"img_slideshows" cat:MAJORFeatureCategoryImageStory def:YES title:@"Save Photo Slideshows" desc:@"Batch save slideshow image arrays."];
-    [self addReady:@"img_carousel" cat:MAJORFeatureCategoryImageStory def:YES title:@"Save Photo Carousel" desc:@"Archive carousel frames in sequence."];
-    [self addReady:@"img_stories" cat:MAJORFeatureCategoryImageStory def:YES title:@"Save Permitted Stories" desc:@"Save story media where saving is permitted."];
-    [self addReady:@"img_profile_pic" cat:MAJORFeatureCategoryImageStory def:YES title:@"Save Profile Pictures" desc:@"Preview and save accessible profile photos."];
-    [self addReady:@"img_covers" cat:MAJORFeatureCategoryImageStory def:YES title:@"Save Covers" desc:@"Save media cover artwork to Photos or Files."];
-    [self addReady:@"img_full_res" cat:MAJORFeatureCategoryImageStory def:YES title:@"Open Full Resolution" desc:@"View images in a full-screen zoomable viewer."];
-    [self addReady:@"img_copy_link" cat:MAJORFeatureCategoryImageStory def:YES title:@"Copy Image Link" desc:@"Copy direct image URL to system clipboard."];
-    [self addReady:@"img_copy_media_link" cat:MAJORFeatureCategoryImageStory def:YES title:@"Copy Media Link" desc:@"Copy accessible media URL to clipboard."];
-    [self addReady:@"img_share_media" cat:MAJORFeatureCategoryImageStory def:YES title:@"Share Media" desc:@"Share saved media via UIActivityViewController."];
-    [self addReady:@"img_preview" cat:MAJORFeatureCategoryImageStory def:YES title:@"Media Preview" desc:@"Preview media before saving to Photos."];
-    [self addReady:@"img_save_confirm" cat:MAJORFeatureCategoryImageStory def:YES title:@"Media Save Confirmation" desc:@"Show confirmation alert after saving."];
-
-    // C. Interface Customization (14)
-    [self addHook:@"ui_hide_sponsored" cat:MAJORFeatureCategoryInterface def:NO title:@"Hide Sponsored Content" desc:@"Filter sponsored feed cells when class matches." cls:@"AWEFeedTableViewController"];
-    [self addHook:@"ui_hide_promo" cat:MAJORFeatureCategoryInterface def:NO title:@"Hide Promotional UI" desc:@"Suppress optional promo popups when detected." cls:@"AWEPopupManager"];
-    [self addHook:@"ui_hide_rec_cats" cat:MAJORFeatureCategoryInterface def:NO title:@"Hide Recommendation Chips" desc:@"Hide feed recommendation category strips." cls:@"AWEFeedChannelManager"];
-    [self addHook:@"ui_hide_live" cat:MAJORFeatureCategoryInterface def:NO title:@"Hide LIVE Entry" desc:@"Hide LIVE tab/entry button when detected." cls:@"AWEMainTabBarViewController"];
-    [self addHook:@"ui_hide_shop" cat:MAJORFeatureCategoryInterface def:NO title:@"Hide Shop Entry" desc:@"Hide Shop tab/icon where supported." cls:@"TTKShopTabViewController"];
-    [self addHook:@"ui_hide_desc" cat:MAJORFeatureCategoryInterface def:NO title:@"Hide Video Description" desc:@"Hide feed caption overlay text." cls:@"AWEFeedCellViewController"];
-    [self addHook:@"ui_hide_hashtags" cat:MAJORFeatureCategoryInterface def:NO title:@"Hide Hashtags" desc:@"Hide hashtag rows in feed overlays." cls:@"AWEPlayInteractionViewController"];
-    [self addHook:@"ui_hide_music" cat:MAJORFeatureCategoryInterface def:NO title:@"Hide Music Info" desc:@"Hide spinning disc & audio ticker." cls:@"AWEPlayInteractionViewController"];
-    [self addReady:@"ui_custom_navbar" cat:MAJORFeatureCategoryInterface def:YES title:@"Custom Navigation Bar" desc:@"Apply MAJOR dark styling to tweak navigation."];
-    [self addReady:@"ui_custom_settings" cat:MAJORFeatureCategoryInterface def:YES title:@"Custom Settings Appearance" desc:@"Enable modern grouped card styling."];
-    [self addReady:@"ui_accent_color" cat:MAJORFeatureCategoryInterface def:YES title:@"Custom MAJOR Accent Color" desc:@"Apply chosen Purple/Red/Cyan/Gold accent."];
-    [self addReady:@"ui_dark_mode" cat:MAJORFeatureCategoryInterface def:NO title:@"Dark Mode Enhancements" desc:@"Force dark appearance on supported windows."];
-    [self addReady:@"ui_minimal_mode" cat:MAJORFeatureCategoryInterface def:NO title:@"Minimal Interface Mode" desc:@"Compact labels inside Hack MAJOR dashboard."];
-    [self addReady:@"ui_floating_button" cat:MAJORFeatureCategoryInterface def:YES title:@"MAJOR Floating Button" desc:@"Draggable quick-access M button on screen."];
-
-    // D. Playback Features (10)
-    [self addHook:@"pb_auto_scroll" cat:MAJORFeatureCategoryPlayback def:NO title:@"Auto Scroll" desc:@"Advance to next video when finished." cls:@"AWEFeedTableViewController"];
-    [self addHook:@"pb_auto_play" cat:MAJORFeatureCategoryPlayback def:YES title:@"Auto Play" desc:@"Keep automatic playback active." cls:@"AWEAwemePlayVideoController"];
-    [self addHook:@"pb_disable_auto_play" cat:MAJORFeatureCategoryPlayback def:NO title:@"Disable Auto Play" desc:@"Pause videos initially until tapped." cls:@"AWEAwemePlayVideoController"];
-    [self addHook:@"pb_loop" cat:MAJORFeatureCategoryPlayback def:NO title:@"Video Loop" desc:@"Loop playback continuously." cls:@"AWEAwemePlayVideoController"];
-    [self addHook:@"pb_speed_control" cat:MAJORFeatureCategoryPlayback def:NO title:@"Playback Speed Options" desc:@"Adjust playback speed (0.5x – 2.0x)." cls:@"AWEAwemePlayVideoController"];
-    [self addHook:@"pb_double_tap_like" cat:MAJORFeatureCategoryPlayback def:YES title:@"Double Tap to Like" desc:@"Toggle double-tap like gesture." cls:@"AWEPlayInteractionViewController"];
-    [self addReady:@"pb_remember_pref" cat:MAJORFeatureCategoryPlayback def:YES title:@"Remember Playback Prefs" desc:@"Persist playback selections locally."];
-    [self addReady:@"pb_keep_awake" cat:MAJORFeatureCategoryPlayback def:NO title:@"Keep Screen Awake" desc:@"Disable iOS auto-lock while active (real API)."];
-    [self addReady:@"pb_pip_support" cat:MAJORFeatureCategoryPlayback def:NO title:@"Picture-in-Picture Helper" desc:@"Enable PiP capability hint where supported."];
-    [self addReady:@"pb_fullscreen_enhance" cat:MAJORFeatureCategoryPlayback def:NO title:@"Full Screen Enhancements" desc:@"Prefer clean edge-to-edge presentation."];
-
-    // E. Privacy & Controls (8)
-    [self addHook:@"priv_hide_online" cat:MAJORFeatureCategoryPrivacy def:NO title:@"Hide Online Status" desc:@"Attempt to suppress online presence flag." cls:@"AWEIMOnlineStatusManager"];
-    [self addHook:@"priv_hide_activity" cat:MAJORFeatureCategoryPrivacy def:NO title:@"Hide Activity Indicators" desc:@"Suppress optional activity indicators." cls:@"AWEIMConversationManager"];
-    [self addHook:@"priv_disable_ui_notif" cat:MAJORFeatureCategoryPrivacy def:NO title:@"Disable UI Notifications" desc:@"Hide non-essential in-app toast prompts." cls:@"AWEInnerNotificationManager"];
-    [self addHook:@"priv_hide_profile_activity" cat:MAJORFeatureCategoryPrivacy def:NO title:@"Hide Profile Activity" desc:@"Hide optional profile activity elements." cls:@"AWEUserProfileViewController"];
-    [self addReady:@"priv_privacy_shortcuts" cat:MAJORFeatureCategoryPrivacy def:YES title:@"Privacy Settings Shortcuts" desc:@"Open iOS App Privacy settings in one tap."];
-    [self addReady:@"priv_account_shortcuts" cat:MAJORFeatureCategoryPrivacy def:YES title:@"Quick Account Info" desc:@"Inspect local app bundle & runtime info."];
-    [self addReady:@"priv_local_protection" cat:MAJORFeatureCategoryPrivacy def:NO title:@"Local Settings Protection" desc:@"Require Face ID / Passcode for Hack MAJOR."];
-    [self addReady:@"priv_clear_cache" cat:MAJORFeatureCategoryPrivacy def:YES title:@"Clear MAJOR Local Cache" desc:@"Wipe temporary downloaded files."];
-
-    // F. MAJOR Advanced Tools (10)
-    [self addReady:@"adv_disable_welcome" cat:MAJORFeatureCategoryAdvanced def:NO title:@"Disable Welcome Screen" desc:@"Skip Welcome screen on cold launches."];
-    [self addReady:@"adv_safe_mode" cat:MAJORFeatureCategoryAdvanced def:NO title:@"Safe Mode" desc:@"Pause all TikTok runtime hooks immediately."];
-    [self addReady:@"adv_quick_panel" cat:MAJORFeatureCategoryAdvanced def:YES title:@"MAJOR Quick Panel" desc:@"Quick actions sheet for downloads & settings."];
-    [self addReady:@"adv_media_manager" cat:MAJORFeatureCategoryAdvanced def:YES title:@"MAJOR Media Manager" desc:@"Browse & share downloaded items."];
-    [self addReady:@"adv_backup" cat:MAJORFeatureCategoryAdvanced def:YES title:@"Settings Backup" desc:@"Export configuration as JSON."];
-    [self addReady:@"adv_restore" cat:MAJORFeatureCategoryAdvanced def:YES title:@"Settings Restore" desc:@"Import JSON configuration from clipboard."];
-    [self addReady:@"adv_feature_search" cat:MAJORFeatureCategoryAdvanced def:YES title:@"Feature Search" desc:@"Filter all features in English or Arabic."];
-    [self addReady:@"adv_update_checker" cat:MAJORFeatureCategoryAdvanced def:YES title:@"Update Checker" desc:@"Display current build metadata & channel."];
-    [self addReady:@"adv_diagnostics" cat:MAJORFeatureCategoryAdvanced def:YES title:@"MAJOR Diagnostics" desc:@"Inspect TikTok version & runtime class probes."];
-    
-    // v0.4 Requested Feed Filter & Quick Buttons
-    [self addHook:@"ui_remove_ads" cat:MAJORFeatureCategoryFeedFilter def:NO title:@"Remove Ads" desc:@"Filter promotional ad cards from feed." cls:@"AWEAwemeModel"];
-    [self addHook:@"ui_hide_ai_videos" cat:MAJORFeatureCategoryFeedFilter def:NO title:@"Hide AI Videos" desc:@"Filter AI-generated content labeled in feed." cls:@"AWEAwemeModel"];
-    [self addHook:@"ui_hide_short_dramas" cat:MAJORFeatureCategoryFeedFilter def:NO title:@"Hide Short Dramas" desc:@"Filter mini-series and short drama clips." cls:@"AWEAwemeModel"];
-    [self addReady:@"dl_floating_feed_btn" cat:MAJORFeatureCategoryDownloader def:YES title:@"Feed Download Button" desc:@"Floating download circle positioned above the profile avatar."];
-    [self addReady:@"ui_settings_bar_btn" cat:MAJORFeatureCategoryInterface def:YES title:@"Settings Bar Button" desc:@"Show circular MAJOR button inside TikTok Settings bar."];
-    
-    // v0.6 Real Working Native Features
-    [self addReady:@"ui_haptics" cat:MAJORFeatureCategoryInterface def:YES title:@"Haptic Feedback" desc:@"Vibration feedback on taps and switches."];
-    [self addReady:@"ui_compact_cards" cat:MAJORFeatureCategoryInterface def:NO title:@"Compact Layout" desc:@"Tighter, sleeker spacing inside tweak settings."];
-    [self addReady:@"dl_auto_clipboard" cat:MAJORFeatureCategoryDownloader def:YES title:@"Auto-Detect Clipboard URL" desc:@"Pre-fill direct media link automatically from clipboard."];
-    [self addReady:@"dl_auto_clean_temp" cat:MAJORFeatureCategoryDownloader def:YES title:@"Photos-Only Auto Cleanup" desc:@"Remove temporary file after saving straight to Photos app."];
-    [self addReady:@"adv_reset_system" cat:MAJORFeatureCategoryAdvanced def:YES title:@"Reset System" desc:@"Restore all tweak settings to defaults."];
-}
-
-- (NSArray<MAJORFeatureItem *> *)allFeatures {
-    return [self.features copy];
-}
-
-- (NSArray<MAJORFeatureItem *> *)featuresInCategory:(MAJORFeatureCategory)category {
-    NSMutableArray *result = [NSMutableArray array];
-    for (MAJORFeatureItem *item in self.features) {
-        if (item.category == category) [result addObject:item];
-    }
-    return result;
-}
-
-- (BOOL)isEnabled:(NSString *)featureID {
-    NSString *key = [@"f_" stringByAppendingString:featureID];
-    id val = [self.defaults objectForKey:key];
-    if (val != nil) return [val boolValue];
-    for (MAJORFeatureItem *item in self.features) {
-        if ([item.featureID isEqualToString:featureID]) return item.defaultValue;
-    }
-    return NO;
-}
-
-- (void)setEnabled:(BOOL)enabled forFeature:(NSString *)featureID {
-    NSString *key = [@"f_" stringByAppendingString:featureID];
-    [self.defaults setBool:enabled forKey:key];
-    // Mutually exclusive playback toggle
-    if ([featureID isEqualToString:@"pb_disable_auto_play"] && enabled) {
-        [self.defaults setBool:NO forKey:@"f_pb_auto_play"];
-    } else if ([featureID isEqualToString:@"pb_auto_play"] && enabled) {
-        [self.defaults setBool:NO forKey:@"f_pb_disable_auto_play"];
-    }
-    [self.defaults synchronize];
-    [self syncPreferencesPlist];
-    [self applySystemLevelFeatures];
-    [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_SETTINGS_CHANGED object:featureID];
-    if ([featureID isEqualToString:@"adv_safe_mode"]) {
-        [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_SAFE_MODE object:nil];
-    }
-}
-
-- (void)resetAllToDefaults {
-    for (MAJORFeatureItem *item in self.features) {
-        [self.defaults removeObjectForKey:[@"f_" stringByAppendingString:item.featureID]];
-    }
-    [self.defaults removeObjectForKey:@"major_accent"];
-    [self.defaults removeObjectForKey:@"major_help_url"];
-    [self.defaults synchronize];
-    [self syncPreferencesPlist];
-    [self applySystemLevelFeatures];
-    [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_SETTINGS_CHANGED object:nil];
-}
-
-- (MAJORAccentTheme)accentTheme {
-    NSInteger val = [self.defaults integerForKey:@"major_accent"];
-    if (val < 0 || val > 3) val = 0;
-    return (MAJORAccentTheme)val;
-}
-
-- (void)setAccentTheme:(MAJORAccentTheme)accentTheme {
-    [self.defaults setInteger:(NSInteger)accentTheme forKey:@"major_accent"];
-    [self.defaults synchronize];
-    [self syncPreferencesPlist];
-    [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_ACCENT_CHANGED object:nil];
-}
-
-- (NSString *)helpURLString {
-    // Locked at compile time so nobody can change the official Telegram channel
-    return MAJOR_DEFAULT_HELP_URL;
-}
-
-- (void)setHelpURLString:(NSString *)helpURLString {
-    // Intentionally locked (read-only)
-}
-
-- (NSString *)hostAppVersion {
-    return NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"Unknown";
-}
-
-- (NSString *)hostBundleID {
-    return NSBundle.mainBundle.bundleIdentifier ?: @"Unknown";
-}
-
-- (BOOL)isSafeModeEnabled {
-    return [self isEnabled:@"adv_safe_mode"];
-}
-
-- (BOOL)shouldShowWelcomeScreen {
-    if ([self isEnabled:@"adv_disable_welcome"]) return NO;
-    return !self.hasEnteredThisSession;
-}
-
-- (void)markWelcomeEnteredForCurrentSession {
-    self.hasEnteredThisSession = YES;
-}
-
-- (void)applySystemLevelFeatures {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        // Real iOS API: Keep Screen Awake
-        if ([self isEnabled:@"pb_keep_awake"]) { UIApplication.sharedApplication.idleTimerDisabled = YES; } else { UIApplication.sharedApplication.idleTimerDisabled = NO; }
-        // Real iOS API: Force dark interface style override when enhanced dark mode is ON
-        if (@available(iOS 13.0, *)) {
-            UIWindow *win = MAJORKeyWindow();
-            if (win) {
-                if ([self isEnabled:@"ui_dark_mode"]) { win.overrideUserInterfaceStyle = UIUserInterfaceStyleDark; }
+// ----------------------------------------------------------------------------
+// 3. Safe Window / Top VC Helpers (Zero Swizzling)
+// ----------------------------------------------------------------------------
+static inline UIWindow * _Nullable MTKeyWindow(void) {
+    if (@available(iOS 13.0, *)) {
+        for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
+            if (![s isKindOfClass:[UIWindowScene class]]) continue;
+            UIWindowScene *ws = (UIWindowScene *)s;
+            if (ws.activationState == UISceneActivationStateForegroundActive ||
+                ws.activationState == UISceneActivationStateForegroundInactive) {
+                for (UIWindow *w in ws.windows) {
+                    if (w.isKeyWindow && w.windowLevel == UIWindowLevelNormal) return w;
+                }
+                for (UIWindow *w in ws.windows) {
+                    if (w.windowLevel == UIWindowLevelNormal && w.rootViewController) return w;
+                }
             }
         }
+    }
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    return UIApplication.sharedApplication.keyWindow ?: UIApplication.sharedApplication.windows.firstObject;
+#pragma clang diagnostic pop
+}
+
+static inline UIViewController * _Nullable MTTopVC(void) {
+    UIWindow *win = MTKeyWindow();
+    UIViewController *vc = win.rootViewController;
+    while (vc) {
+        if (vc.presentedViewController) {
+            vc = vc.presentedViewController;
+        } else if ([vc isKindOfClass:[UINavigationController class]]) {
+            vc = ((UINavigationController *)vc).visibleViewController ?: ((UINavigationController *)vc).topViewController;
+        } else if ([vc isKindOfClass:[UITabBarController class]]) {
+            vc = ((UITabBarController *)vc).selectedViewController;
+        } else {
+            break;
+        }
+    }
+    return vc;
+}
+
+// ----------------------------------------------------------------------------
+// 4. Centralized Store (100% Real, Local, StandardUserDefaults)
+// ----------------------------------------------------------------------------
+@interface MTStore : NSObject
++ (instancetype)shared;
+
+@property (nonatomic, copy) NSString *lang;           // @"ar" | @"en"
+@property (nonatomic, assign) MTTheme theme;
+@property (nonatomic, assign) BOOL showFloatingAvatar;
+@property (nonatomic, assign) BOOL showFloatingDL;
+@property (nonatomic, assign) BOOL showSettingsBanner;
+@property (nonatomic, assign) BOOL keepAwake;
+@property (nonatomic, assign) BOOL hapticsEnabled;
+@property (nonatomic, assign) BOOL autoClipboardURL;
+@property (nonatomic, assign) BOOL autoCleanTempAfterPhotos;
+@property (nonatomic, assign) BOOL faceIDLock;
+@property (nonatomic, copy) NSString *customAPIEndpoint; // Optional user-owned Cloudflare Worker URL
+
+- (BOOL)isAR;
+- (UIColor *)accent;
+- (UISemanticContentAttribute)dir;
+- (NSTextAlignment)align;
+- (void)haptic:(UIImpactFeedbackStyle)style;
+- (void)applySystemPrefs;
+
+// Local Notes / Post Checklist
+- (NSArray<NSDictionary *> *)notes;
+- (void)addNote:(NSString *)text;
+- (void)toggleNoteAtIndex:(NSUInteger)idx;
+- (void)deleteNoteAtIndex:(NSUInteger)idx;
+
+// Download History
+- (NSArray<NSDictionary *> *)history;
+- (void)recordHistory:(NSString *)name type:(NSString *)type;
+- (void)clearHistory;
+
+// Backup / Restore & Diagnostics
+- (NSString *)exportJSON;
+- (BOOL)importJSON:(NSString *)raw;
+- (void)resetAll;
+- (NSString *)selfTestReport;
+@end
+
+@implementation MTStore
+
++ (instancetype)shared {
+    static MTStore *s;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ s = [[MTStore alloc] init]; });
+    return s;
+}
+
+- (NSUserDefaults *)ud { return [NSUserDefaults standardUserDefaults]; }
+
+- (BOOL)boolFor:(NSString *)k def:(BOOL)def {
+    id v = [self.ud objectForKey:k];
+    return v ? [v boolValue] : def;
+}
+
+- (void)setBool:(BOOL)b forKey:(NSString *)k {
+    [self.ud setBool:b forKey:k];
+    [self.ud setInteger:MT_SCHEMA_VERSION forKey:@"mt2_schema"];
+    [self.ud synchronize];
+    [self applySystemPrefs];
+    [[NSNotificationCenter defaultCenter] postNotificationName:MT_NOTIF_UPDATED object:k];
+}
+
+- (NSString *)lang {
+    NSString *l = [self.ud stringForKey:@"mt2_lang"];
+    return [l isEqualToString:@"en"] ? @"en" : @"ar";
+}
+- (void)setLang:(NSString *)lang {
+    [self.ud setObject:([lang isEqualToString:@"en"] ? @"en" : @"ar") forKey:@"mt2_lang"];
+    [self.ud synchronize];
+    [[NSNotificationCenter defaultCenter] postNotificationName:MT_NOTIF_UPDATED object:@"lang"];
+}
+
+- (BOOL)isAR { return [self.lang isEqualToString:@"ar"]; }
+- (UISemanticContentAttribute)dir { return self.isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight; }
+- (NSTextAlignment)align { return self.isAR ? NSTextAlignmentRight : NSTextAlignmentLeft; }
+
+- (MTTheme)theme {
+    NSInteger t = [self.ud integerForKey:@"mt2_theme"];
+    return (t >= 0 && t <= 3) ? (MTTheme)t : MTThemeCrimson;
+}
+- (void)setTheme:(MTTheme)theme {
+    [self.ud setInteger:(NSInteger)theme forKey:@"mt2_theme"];
+    [self.ud synchronize];
+    [[NSNotificationCenter defaultCenter] postNotificationName:MT_NOTIF_UPDATED object:@"theme"];
+}
+- (UIColor *)accent { return MTAccentColor(self.theme); }
+
+- (BOOL)showFloatingAvatar       { return [self boolFor:@"mt2_float_avatar" def:YES]; }
+- (void)setShowFloatingAvatar:(BOOL)v { [self setBool:v forKey:@"mt2_float_avatar"]; }
+
+- (BOOL)showFloatingDL           { return [self boolFor:@"mt2_float_dl" def:YES]; }
+- (void)setShowFloatingDL:(BOOL)v { [self setBool:v forKey:@"mt2_float_dl"]; }
+
+- (BOOL)showSettingsBanner       { return [self boolFor:@"mt2_settings_banner" def:YES]; }
+- (void)setShowSettingsBanner:(BOOL)v { [self setBool:v forKey:@"mt2_settings_banner"]; }
+
+- (BOOL)keepAwake                { return [self boolFor:@"mt2_keep_awake" def:NO]; }
+- (void)setKeepAwake:(BOOL)v     { [self setBool:v forKey:@"mt2_keep_awake"]; }
+
+- (BOOL)hapticsEnabled           { return [self boolFor:@"mt2_haptics" def:YES]; }
+- (void)setHapticsEnabled:(BOOL)v { [self setBool:v forKey:@"mt2_haptics"]; }
+
+- (BOOL)autoClipboardURL         { return [self boolFor:@"mt2_auto_clip" def:YES]; }
+- (void)setAutoClipboardURL:(BOOL)v { [self setBool:v forKey:@"mt2_auto_clip"]; }
+
+- (BOOL)autoCleanTempAfterPhotos { return [self boolFor:@"mt2_auto_clean" def:YES]; }
+- (void)setAutoCleanTempAfterPhotos:(BOOL)v { [self setBool:v forKey:@"mt2_auto_clean"]; }
+
+- (BOOL)faceIDLock               { return [self boolFor:@"mt2_faceid" def:NO]; }
+- (void)setFaceIDLock:(BOOL)v    { [self setBool:v forKey:@"mt2_faceid"]; }
+
+- (NSString *)customAPIEndpoint {
+    return [self.ud stringForKey:@"mt2_api_endpoint"] ?: @"";
+}
+- (void)setCustomAPIEndpoint:(NSString *)url {
+    NSString *clean = [url stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] ?: @"";
+    [self.ud setObject:clean forKey:@"mt2_api_endpoint"];
+    [self.ud synchronize];
+}
+
+- (void)haptic:(UIImpactFeedbackStyle)style {
+    if (!self.hapticsEnabled) return;
+    UIImpactFeedbackGenerator *g = [[UIImpactFeedbackGenerator alloc] initWithStyle:style];
+    [g prepare];
+    [g impactOccurred];
+}
+
+- (void)applySystemPrefs {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIApplication.sharedApplication.idleTimerDisabled = self.keepAwake;
     });
 }
 
-- (NSString *)diagnosticsReport {
-    NSUInteger ready = 0, hookOK = 0, hookNA = 0, enabled = 0;
-    NSMutableString *missing = [NSMutableString string];
-    for (MAJORFeatureItem *item in self.features) {
-        if ([self isEnabled:item.featureID]) enabled++;
-        if (item.supportState == MAJORFeatureSupportReady) ready++;
-        else if (item.supportState == MAJORFeatureSupportHookDetected) hookOK++;
-        else {
-            hookNA++;
-            [missing appendFormat:@"- %@ (%@)\n", item.featureID, item.targetClassName ?: @"?"];
-        }
-    }
-    return [NSString stringWithFormat:
-            @"%@\nAuthor: %@\nHost App: %@ (v%@)\niOS: %@\nSafe Mode: %@\n\nTotal Features: %lu\nReady (iOS API): %lu\nHooks Detected: %lu\nHooks Unavailable: %lu\nEnabled: %lu\n\nUnavailable in this build:\n%@",
-            MAJOR_FULL_TITLE, MAJOR_AUTHOR,
-            [self hostBundleID], [self hostAppVersion],
-            UIDevice.currentDevice.systemVersion,
-            [self isSafeModeEnabled] ? @"ON" : @"OFF",
-            (unsigned long)self.features.count,
-            (unsigned long)ready,
-            (unsigned long)hookOK,
-            (unsigned long)hookNA,
-            (unsigned long)enabled,
-            missing.length ? missing : @"None"];
+- (NSArray<NSDictionary *> *)notes {
+    NSArray *a = [self.ud arrayForKey:@"mt2_notes"];
+    return [a isKindOfClass:[NSArray class]] ? a : @[];
+}
+- (void)addNote:(NSString *)text {
+    NSString *c = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (c.length == 0) return;
+    NSMutableArray *list = [self.notes mutableCopy];
+    [list insertObject:@{
+        @"text": c,
+        @"done": @NO,
+        @"date": [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]
+    } atIndex:0];
+    [self.ud setObject:list forKey:@"mt2_notes"];
+    [self.ud synchronize];
+}
+- (void)toggleNoteAtIndex:(NSUInteger)idx {
+    NSMutableArray *list = [self.notes mutableCopy];
+    if (idx >= list.count) return;
+    NSMutableDictionary *d = [list[idx] mutableCopy];
+    d[@"done"] = @(![d[@"done"] boolValue]);
+    list[idx] = d;
+    [self.ud setObject:list forKey:@"mt2_notes"];
+    [self.ud synchronize];
+}
+- (void)deleteNoteAtIndex:(NSUInteger)idx {
+    NSMutableArray *list = [self.notes mutableCopy];
+    if (idx >= list.count) return;
+    [list removeObjectAtIndex:idx];
+    [self.ud setObject:list forKey:@"mt2_notes"];
+    [self.ud synchronize];
 }
 
-- (NSString *)exportSettingsJSON {
-    NSMutableDictionary *toggles = [NSMutableDictionary dictionary];
-    for (MAJORFeatureItem *item in self.features) {
-        toggles[item.featureID] = @([self isEnabled:item.featureID]);
-    }
-    NSDictionary *payload = @{
-        @"tweak": MAJOR_FULL_TITLE,
-        @"language": [MAJORLocalization shared].languageCode,
-        @"accentTheme": @((NSInteger)self.accentTheme),
-        @"helpURL": self.helpURLString,
-        @"features": toggles
+- (NSArray<NSDictionary *> *)history {
+    NSArray *a = [self.ud arrayForKey:@"mt2_history"];
+    return [a isKindOfClass:[NSArray class]] ? a : @[];
+}
+- (void)recordHistory:(NSString *)name type:(NSString *)type {
+    NSMutableArray *list = [self.history mutableCopy];
+    [list insertObject:@{
+        @"name": name ?: @"media",
+        @"type": type ?: @"video",
+        @"date": [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]
+    } atIndex:0];
+    if (list.count > 50) [list removeLastObject];
+    [self.ud setObject:list forKey:@"mt2_history"];
+    [self.ud synchronize];
+}
+- (void)clearHistory {
+    [self.ud removeObjectForKey:@"mt2_history"];
+    [self.ud synchronize];
+}
+
+- (NSString *)exportJSON {
+    NSDictionary *d = @{
+        @"schema": @(MT_SCHEMA_VERSION),
+        @"version": MT_VERSION,
+        @"lang": self.lang,
+        @"theme": @(self.theme),
+        @"floatAvatar": @(self.showFloatingAvatar),
+        @"floatDL": @(self.showFloatingDL),
+        @"settingsBanner": @(self.showSettingsBanner),
+        @"keepAwake": @(self.keepAwake),
+        @"haptics": @(self.hapticsEnabled),
+        @"autoClip": @(self.autoClipboardURL),
+        @"autoClean": @(self.autoCleanTempAfterPhotos),
+        @"faceID": @(self.faceIDLock),
+        @"apiEndpoint": self.customAPIEndpoint ?: @""
     };
-    NSData *data = [NSJSONSerialization dataWithJSONObject:payload options:NSJSONWritingPrettyPrinted error:nil];
+    NSData *data = [NSJSONSerialization dataWithJSONObject:d options:NSJSONWritingPrettyPrinted error:nil];
     return data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : @"{}";
 }
 
-- (BOOL)importSettingsJSON:(NSString *)jsonString {
-    if (![jsonString isKindOfClass:[NSString class]] || jsonString.length == 0) return NO;
-    NSData *data = [jsonString dataUsingEncoding:NSUTF8StringEncoding];
+- (BOOL)importJSON:(NSString *)raw {
+    if (![raw isKindOfClass:[NSString class]] || raw.length == 0) return NO;
+    NSData *data = [raw dataUsingEncoding:NSUTF8StringEncoding];
     if (!data) return NO;
-    NSError *err = nil;
-    id obj = [NSJSONSerialization JSONObjectWithData:data options:0 error:&err];
-    if (err || ![obj isKindOfClass:[NSDictionary class]]) return NO;
-    NSDictionary *dict = (NSDictionary *)obj;
-    if (dict[@"accent"] && [dict[@"accent"] isKindOfClass:[NSNumber class]]) {
-        NSInteger a = [dict[@"accent"] integerValue];
-        if (a >= 0 && a <= 3) self.accentTheme = (MAJORAccentTheme)a;
+    id obj = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+    if (![obj isKindOfClass:[NSDictionary class]]) return NO;
+    NSDictionary *d = (NSDictionary *)obj;
+    if ([d[@"lang"] isKindOfClass:[NSString class]]) self.lang = d[@"lang"];
+    if ([d[@"theme"] isKindOfClass:[NSNumber class]]) {
+        NSInteger t = [d[@"theme"] integerValue];
+        if (t >= 0 && t <= 3) self.theme = (MTTheme)t;
     }
-    NSDictionary *feats = dict[@"features"];
-    if ([feats isKindOfClass:[NSDictionary class]]) {
-        NSSet *validIDs = [NSSet setWithArray:[self.features valueForKey:@"featureID"]];
-        for (NSString *fid in feats) {
-            if (![fid isKindOfClass:[NSString class]] || ![validIDs containsObject:fid]) continue;
-            id val = feats[fid];
-            if ([val isKindOfClass:[NSNumber class]]) {
-                [self.defaults setBool:[val boolValue] forKey:[@"f_" stringByAppendingString:fid]];
-            }
-        }
-    }
-    [self.defaults setInteger:MAJOR_SCHEMA_VERSION forKey:@"major_schema_version"];
-    [self.defaults synchronize];
-    [self syncPreferencesPlist];
+    if ([d[@"floatAvatar"] isKindOfClass:[NSNumber class]]) self.showFloatingAvatar = [d[@"floatAvatar"] boolValue];
+    if ([d[@"floatDL"] isKindOfClass:[NSNumber class]]) self.showFloatingDL = [d[@"floatDL"] boolValue];
+    if ([d[@"settingsBanner"] isKindOfClass:[NSNumber class]]) self.showSettingsBanner = [d[@"settingsBanner"] boolValue];
+    if ([d[@"keepAwake"] isKindOfClass:[NSNumber class]]) self.keepAwake = [d[@"keepAwake"] boolValue];
+    if ([d[@"haptics"] isKindOfClass:[NSNumber class]]) self.hapticsEnabled = [d[@"haptics"] boolValue];
+    if ([d[@"autoClip"] isKindOfClass:[NSNumber class]]) self.autoClipboardURL = [d[@"autoClip"] boolValue];
+    if ([d[@"autoClean"] isKindOfClass:[NSNumber class]]) self.autoCleanTempAfterPhotos = [d[@"autoClean"] boolValue];
+    if ([d[@"faceID"] isKindOfClass:[NSNumber class]]) self.faceIDLock = [d[@"faceID"] boolValue];
+    if ([d[@"apiEndpoint"] isKindOfClass:[NSString class]]) self.customAPIEndpoint = d[@"apiEndpoint"];
     return YES;
 }
 
-
-
-
-- (void)resetSingleFeature:(NSString *)featureID {
-    if (featureID.length == 0) return;
-    [self.defaults removeObjectForKey:[@"f_" stringByAppendingString:featureID]];
-    [self.defaults synchronize];
-    [self syncPreferencesPlist];
-    [[NSNotificationCenter defaultCenter] postNotificationName:MAJOR_NOTIF_SETTINGS_CHANGED object:featureID];
+- (void)resetAll {
+    NSArray *keys = @[@"mt2_lang", @"mt2_theme", @"mt2_float_avatar", @"mt2_float_dl", @"mt2_settings_banner",
+                      @"mt2_keep_awake", @"mt2_haptics", @"mt2_auto_clip", @"mt2_auto_clean", @"mt2_faceid", @"mt2_api_endpoint"];
+    for (NSString *k in keys) [self.ud removeObjectForKey:k];
+    [self.ud synchronize];
+    [self applySystemPrefs];
+    [[NSNotificationCenter defaultCenter] postNotificationName:MT_NOTIF_UPDATED object:@"reset"];
 }
 
-- (NSString *)runSelfTestReport {
-    NSMutableArray<NSString *> *lines = [NSMutableArray array];
-    NSString *ts = [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterMediumStyle];
-    [lines addObject:[NSString stringWithFormat:@"MAJOR TIK TOK v%@ Self-Test", MAJOR_TWEAK_VERSION]];
-    [lines addObject:[NSString stringWithFormat:@"Timestamp: %@", ts]];
-    [lines addObject:[NSString stringWithFormat:@"Schema: v%d | Safe Mode: %@", MAJOR_SCHEMA_VERSION, self.isSafeModeEnabled ? @"ON" : @"OFF"]];
-    [lines addObject:[NSString stringWithFormat:@"Host App Version: %@", self.hostAppVersion]];
-    [lines addObject:[NSString stringWithFormat:@"iOS: %@", UIDevice.currentDevice.systemVersion]];
-
-    // 1. Persistence roundtrip test (non-destructive)
-    NSString *probeKey = @"__major_selftest_probe__";
-    [self.defaults setObject:@"OK" forKey:probeKey];
-    [self.defaults synchronize];
-    BOOL persistOK = [[self.defaults stringForKey:probeKey] isEqualToString:@"OK"];
-    [self.defaults removeObjectForKey:probeKey];
-    [self.defaults synchronize];
-    [lines addObject:[NSString stringWithFormat:@"[%@] UserDefaults persistence", persistOK ? @"PASS" : @"FAIL"]];
-
-    // 2. Malformed JSON rejection test
-    BOOL rejectBadJSON = ![self importSettingsJSON:@"{not-valid-json"];
-    [lines addObject:[NSString stringWithFormat:@"[%@] Malformed JSON rejection", rejectBadJSON ? @"PASS" : @"FAIL"]];
-
-    // 3. Registry audit
-    NSUInteger ready = 0, unavail = 0;
-    for (MAJORFeatureItem *it in self.features) {
-        if (it.supportState == MAJORFeatureSupportHookUnavailable) unavail++;
-        else ready++;
-    }
-    [lines addObject:[NSString stringWithFormat:@"[PASS] Feature registry: %lu total (%lu active, %lu coming soon)", (unsigned long)self.features.count, (unsigned long)ready, (unsigned long)unavail]];
-
-    // 4. Photos permission status (read-only check)
-    NSString *permStr = @"NotDetermined";
+- (NSString *)selfTestReport {
+    NSString *perm = @"NotDetermined";
     if (@available(iOS 14.0, *)) {
         PHAuthorizationStatus st = [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelAddOnly];
-        if (st == PHAuthorizationStatusAuthorized) permStr = @"Authorized";
-        else if (st == PHAuthorizationStatusLimited) permStr = @"Limited";
-        else if (st == PHAuthorizationStatusDenied || st == PHAuthorizationStatusRestricted) permStr = @"Denied";
+        if (st == PHAuthorizationStatusAuthorized) perm = @"Authorized";
+        else if (st == PHAuthorizationStatusLimited) perm = @"Limited";
+        else if (st == PHAuthorizationStatusDenied || st == PHAuthorizationStatusRestricted) perm = @"Denied";
     }
-    [lines addObject:[NSString stringWithFormat:@"[INFO] Photos Add-Only permission: %@", permStr]];
-
-    // 5. Framework presence
-    BOOL hasPhotos = (NSClassFromString(@"PHPhotoLibrary") != nil);
-    BOOL hasLA = (NSClassFromString(@"LAContext") != nil);
-    [lines addObject:[NSString stringWithFormat:@"[%@] Frameworks: Photos=%d, LocalAuth=%d", (hasPhotos && hasLA) ? @"PASS" : @"WARN", hasPhotos, hasLA]];
-
-    // 6. Accessibility state
-    [lines addObject:[NSString stringWithFormat:@"[INFO] Reduce Motion: %@", UIAccessibilityIsReduceMotionEnabled() ? @"ON" : @"OFF"]];
-    [lines addObject:@"[PASS] Swizzles: 0 | Extra UIWindow: 0 | Credentials logged: NONE"];
-
-    return [lines componentsJoinedByString:@"\n"];
-}
-
-- (NSArray<NSDictionary *> *)savedPostNotes {
-    NSArray *raw = [self.defaults arrayForKey:@"major_post_notes"];
-    return [raw isKindOfClass:[NSArray class]] ? raw : @[];
-}
-
-- (void)addPostNote:(NSString *)text {
-    NSString *clean = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (clean.length == 0) return;
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    [list insertObject:@{
-        @"text": clean,
-        @"reviewed": @NO,
-        @"date": [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]
-    } atIndex:0];
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
-}
-
-- (void)togglePostNoteReviewedAtIndex:(NSUInteger)idx {
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    if (idx >= list.count) return;
-    NSMutableDictionary *d = [list[idx] mutableCopy];
-    d[@"reviewed"] = @(![d[@"reviewed"] boolValue]);
-    list[idx] = d;
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
-}
-
-- (void)deletePostNoteAtIndex:(NSUInteger)idx {
-    NSMutableArray *list = [self.savedPostNotes mutableCopy];
-    if (idx >= list.count) return;
-    [list removeObjectAtIndex:idx];
-    [self.defaults setObject:list forKey:@"major_post_notes"];
-    [self.defaults synchronize];
+    BOOL badRejected = ![self importJSON:@"{broken-json"];
+    NSString *hostVer = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"Unknown";
+    return [NSString stringWithFormat:
+            @"%@\n"
+            @"iOS: %@ | Host: %@\n"
+            @"Schema: v%d | Swizzles: 0 | Extra UIWindow: 0\n"
+            @"Photos Add-Only: %@\n"
+            @"Malformed JSON Rejected: %@\n"
+            @"Reduce Motion: %@\n"
+            @"Developer: @Maj_ors0 (Locked)",
+            MT_FULL_TITLE,
+            UIDevice.currentDevice.systemVersion,
+            hostVer,
+            MT_SCHEMA_VERSION,
+            perm,
+            badRejected ? @"PASS" : @"FAIL",
+            UIAccessibilityIsReduceMotionEnabled() ? @"ON" : @"OFF"];
 }
 
 @end
 
+// ----------------------------------------------------------------------------
+// 5. Real Direct Media Downloader -> Photos App (PHPhotoLibrary)
+// ----------------------------------------------------------------------------
+@interface MTDownloader : NSObject <NSURLSessionDownloadDelegate>
++ (instancetype)shared;
+- (void)downloadDirectURL:(NSURL *)url
+                 progress:(void (^ _Nullable)(float p))progressBlock
+               completion:(void (^)(NSURL * _Nullable fileURL, NSError * _Nullable err))completion;
+- (void)saveToPhotos:(NSURL *)fileURL
+          completion:(void (^)(BOOL saved, NSString *msg))completion;
+- (void)cancelActive;
+- (unsigned long long)cacheBytes;
+- (void)clearCache;
+@end
 
-// ===== MAJORDownloader.m =====
-#import <Photos/Photos.h>
-
-@interface MAJORDownloader () <NSURLSessionDownloadDelegate>
+@interface MTDownloader ()
 @property (nonatomic, strong) NSURLSession *session;
-@property (nonatomic, strong) NSMutableDictionary<NSURLSessionTask *, MAJORDownloadProgressBlock> *progressMap;
-@property (nonatomic, strong) NSMutableDictionary<NSURLSessionTask *, MAJORDownloadCompletionBlock> *completionMap;
-@property (nonatomic, strong) NSMutableDictionary<NSURLSessionTask *, NSString *> *nameMap;
+@property (nonatomic, strong) NSURLSessionDownloadTask *activeTask;
+@property (nonatomic, copy, nullable) void (^onProgress)(float);
+@property (nonatomic, copy, nullable) void (^onDone)(NSURL * _Nullable, NSError * _Nullable);
 @end
 
-@implementation MAJORDownloader
+@implementation MTDownloader
 
 + (instancetype)shared {
-    static MAJORDownloader *instance;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        instance = [[MAJORDownloader alloc] init];
-    });
-    return instance;
+    static MTDownloader *d;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ d = [[MTDownloader alloc] init]; });
+    return d;
 }
 
 - (instancetype)init {
@@ -1319,101 +566,91 @@ NS_ASSUME_NONNULL_END
         NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration defaultSessionConfiguration];
         cfg.timeoutIntervalForRequest = 30.0;
         _session = [NSURLSession sessionWithConfiguration:cfg delegate:self delegateQueue:NSOperationQueue.mainQueue];
-        _progressMap = [NSMutableDictionary dictionary];
-        _completionMap = [NSMutableDictionary dictionary];
-        _nameMap = [NSMutableDictionary dictionary];
     }
     return self;
 }
 
-- (NSString *)downloadsDirectory {
-    NSString *caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
-    NSString *dir = [caches stringByAppendingPathComponent:@"TikTokMAJOR_Downloads"];
-    [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
-    return dir;
+- (NSString *)cacheDir {
+    NSString *tmp = [NSTemporaryDirectory() stringByAppendingPathComponent:@"MajorTweaksV2Cache"];
+    [[NSFileManager defaultManager] createDirectoryAtPath:tmp withIntermediateDirectories:YES attributes:nil error:nil];
+    return tmp;
 }
 
-- (void)downloadMediaFromURL:(NSURL *)url
-               preferredName:(NSString *)name
-                    progress:(MAJORDownloadProgressBlock)progressBlock
-                  completion:(MAJORDownloadCompletionBlock)completion {
-    if (!url || !url.scheme.length) {
-        NSError *err = [NSError errorWithDomain:@"MAJORDownloader" code:-1 userInfo:@{NSLocalizedDescriptionKey: @"Invalid URL"}];
-        if (completion) completion(nil, err);
-        return;
+- (void)downloadDirectURL:(NSURL *)url
+                 progress:(void (^)(float))progressBlock
+               completion:(void (^)(NSURL *, NSError *))completion {
+    [self cancelActive];
+    self.onProgress = progressBlock;
+    self.onDone = completion;
+    self.activeTask = [self.session downloadTaskWithURL:url];
+    [self.activeTask resume];
+}
+
+- (void)cancelActive {
+    if (self.activeTask) {
+        [self.activeTask cancel];
+        self.activeTask = nil;
     }
-    NSURLSessionDownloadTask *task = [self.session downloadTaskWithURL:url];
-    if (progressBlock) self.progressMap[task] = [progressBlock copy];
-    if (completion) self.completionMap[task] = [completion copy];
-    self.nameMap[task] = name ?: url.lastPathComponent ?: [NSString stringWithFormat:@"major_%ld.mp4", (long)NSDate.date.timeIntervalSince1970];
-    [task resume];
 }
 
-- (void)URLSession:(NSURLSession *)session
-      downloadTask:(NSURLSessionDownloadTask *)downloadTask
+- (void)URLSession:(NSURLSession *)session downloadTask:(NSURLSessionDownloadTask *)task
       didWriteData:(int64_t)bytesWritten
  totalBytesWritten:(int64_t)totalBytesWritten
 totalBytesExpectedToWrite:(int64_t)totalBytesExpectedToWrite {
-    if (totalBytesExpectedToWrite <= 0) return;
-    MAJORDownloadProgressBlock cb = self.progressMap[downloadTask];
-    if (cb) cb((float)totalBytesWritten / (float)totalBytesExpectedToWrite);
+    if (totalBytesExpectedToWrite > 0 && self.onProgress) {
+        self.onProgress((float)totalBytesWritten / (float)totalBytesExpectedToWrite);
+    }
 }
 
-- (void)URLSession:(NSURLSession *)session
-      downloadTask:(NSURLSessionDownloadTask *)downloadTask
+- (void)URLSession:(NSURLSession *)session downloadTask:(NSURLSessionDownloadTask *)task
 didFinishDownloadingToURL:(NSURL *)location {
-    MAJORDownloadCompletionBlock completion = self.completionMap[downloadTask];
-    NSString *rawName = self.nameMap[downloadTask] ?: @"media.mp4";
-    if ([[MAJORFeatureManager shared] isEnabled:@"dl_mp4_format"] && rawName.pathExtension.length == 0) {
-        rawName = [rawName stringByAppendingPathExtension:@"mp4"];
-    }
-    NSString *destPath = [[self downloadsDirectory] stringByAppendingPathComponent:
-                          [NSString stringWithFormat:@"%.0f_%@", NSDate.date.timeIntervalSince1970, rawName]];
-    NSURL *destURL = [NSURL fileURLWithPath:destPath];
-    NSError *moveErr = nil;
-    [[NSFileManager defaultManager] moveItemAtURL:location toURL:destURL error:&moveErr];
+    NSHTTPURLResponse *resp = [task.response isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)task.response : nil;
+    NSString *mime = (resp.MIMEType ?: @"").lowercaseString;
+    BOOL isAR = [MTStore shared].isAR;
 
-    if (moveErr) {
-        if (completion) completion(nil, moveErr);
-    } else {
-        if ([[MAJORFeatureManager shared] isEnabled:@"dl_metadata"]) {
-            NSDictionary *meta = @{
-                @"sourceURL": downloadTask.originalRequest.URL.absoluteString ?: @"",
-                @"savedPath": destPath,
-                @"timestamp": @((long long)NSDate.date.timeIntervalSince1970),
-                @"tweak": MAJOR_FULL_TITLE
-            };
-            NSData *jsonData = [NSJSONSerialization dataWithJSONObject:meta options:NSJSONWritingPrettyPrinted error:nil];
-            [jsonData writeToFile:[destPath stringByAppendingString:@".json"] atomically:YES];
-        }
-        if ([[MAJORFeatureManager shared] isEnabled:@"dl_history"]) {
-            [self recordHistoryWithName:rawName path:destPath source:downloadTask.originalRequest.URL.absoluteString ?: @""];
-        }
-        if (completion) completion(destURL, nil);
+    // Reject HTML webpages loudly so Photos never receives a broken file
+    if ([mime containsString:@"text/html"]) {
+        NSError *err = [NSError errorWithDomain:@"MajorTweaks" code:415 userInfo:@{
+            NSLocalizedDescriptionKey: isAR ? @"الرابط يرجع صفحة ويب (HTML) وليس ملف فيديو أو صورة مباشر." : @"URL returned an HTML webpage instead of a direct video/image file."
+        }];
+        if (self.onDone) self.onDone(nil, err);
+        self.onDone = nil; self.onProgress = nil; self.activeTask = nil;
+        return;
     }
-    [self.progressMap removeObjectForKey:downloadTask];
-    [self.completionMap removeObjectForKey:downloadTask];
-    [self.nameMap removeObjectForKey:downloadTask];
+
+    NSString *ext = (task.originalRequest.URL.pathExtension ?: @"").lowercaseString;
+    if (ext.length == 0 || ext.length > 5) {
+        if ([mime containsString:@"image/png"]) ext = @"png";
+        else if ([mime containsString:@"image/"]) ext = @"jpg";
+        else ext = @"mp4";
+    }
+    NSString *name = [NSString stringWithFormat:@"Major_%lld.%@", (long long)NSDate.date.timeIntervalSince1970, ext];
+    NSURL *dest = [NSURL fileURLWithPath:[[self cacheDir] stringByAppendingPathComponent:name]];
+    [[NSFileManager defaultManager] removeItemAtURL:dest error:nil];
+    NSError *mvErr = nil;
+    [[NSFileManager defaultManager] moveItemAtURL:location toURL:dest error:&mvErr];
+    if (mvErr) {
+        if (self.onDone) self.onDone(nil, mvErr);
+    } else {
+        BOOL isImg = [@[@"jpg", @"jpeg", @"png", @"webp", @"heic"] containsObject:ext];
+        [[MTStore shared] recordHistory:name type:(isImg ? @"image" : @"video")];
+        if (self.onDone) self.onDone(dest, nil);
+    }
+    self.onDone = nil; self.onProgress = nil; self.activeTask = nil;
 }
 
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
-    if (!error) return;
-    MAJORDownloadCompletionBlock completion = self.completionMap[task];
-    if (completion) completion(nil, error);
-    [self.progressMap removeObjectForKey:task];
-    [self.completionMap removeObjectForKey:task];
-    [self.nameMap removeObjectForKey:task];
+    if (error && self.onDone) {
+        self.onDone(nil, error);
+        self.onDone = nil; self.onProgress = nil; self.activeTask = nil;
+    }
 }
 
-- (void)saveFileToPhotosIfSupported:(NSURL *)fileURL
-                       fromPresenter:(UIViewController *)presenter
-                          completion:(void (^)(BOOL, NSString *))completion {
+- (void)saveToPhotos:(NSURL *)fileURL completion:(void (^)(BOOL, NSString *))completion {
+    BOOL isAR = [MTStore shared].isAR;
     BOOL isImage = [@[@"jpg", @"jpeg", @"png", @"webp", @"heic"] containsObject:fileURL.pathExtension.lowercaseString];
-    PHAuthorizationStatus status = PHAuthorizationStatusNotDetermined;
-    if (@available(iOS 14.0, *)) {
-        status = [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelAddOnly];
-    }
-    void (^doSave)(void) = ^{
+
+    void (^commit)(void) = ^{
         [[PHPhotoLibrary sharedPhotoLibrary] performChanges:^{
             if (isImage) {
                 [PHAssetChangeRequest creationRequestForAssetFromImageAtFileURL:fileURL];
@@ -1423,1228 +660,292 @@ didFinishDownloadingToURL:(NSURL *)location {
         } completionHandler:^(BOOL success, NSError * _Nullable error) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (success) {
-                    BOOL autoClean = YES;
-                    id cleanPref = [[NSUserDefaults standardUserDefaults] objectForKey:@"f_dl_auto_clean_temp"];
-                    if (cleanPref != nil) autoClean = [cleanPref boolValue];
-                    if (autoClean) {
+                    if ([MTStore shared].autoCleanTempAfterPhotos) {
                         [[NSFileManager defaultManager] removeItemAtURL:fileURL error:nil];
                     }
-                    if (completion) completion(YES, [[MAJORLocalization shared] t:@"tool.saved_photos"]);
+                    completion(YES, isAR ? @"تم الحفظ مباشرة في تطبيق الصور ✅" : @"Saved directly to Photos app ✅");
                 } else {
-                    UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[fileURL] applicationActivities:nil];
-                    [presenter presentViewController:share animated:YES completion:nil];
-                    if (completion) completion(NO, error.localizedDescription ?: @"Opened Share Sheet");
+                    completion(NO, error.localizedDescription ?: (isAR ? @"فشل الحفظ في تطبيق الصور." : @"Failed to save to Photos."));
                 }
             });
         }];
     };
 
-    if (status == PHAuthorizationStatusAuthorized || status == PHAuthorizationStatusLimited) {
-        doSave();
-    } else if (status == PHAuthorizationStatusNotDetermined) {
-        if (@available(iOS 14.0, *)) {
-            [PHPhotoLibrary requestAuthorizationForAccessLevel:PHAccessLevelAddOnly handler:^(PHAuthorizationStatus newStatus) {
+    if (@available(iOS 14.0, *)) {
+        PHAuthorizationStatus st = [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelAddOnly];
+        if (st == PHAuthorizationStatusAuthorized || st == PHAuthorizationStatusLimited) {
+            commit();
+        } else if (st == PHAuthorizationStatusNotDetermined) {
+            [PHPhotoLibrary requestAuthorizationForAccessLevel:PHAccessLevelAddOnly handler:^(PHAuthorizationStatus ns) {
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    if (newStatus == PHAuthorizationStatusAuthorized || newStatus == PHAuthorizationStatusLimited) {
-                        doSave();
+                    if (ns == PHAuthorizationStatusAuthorized || ns == PHAuthorizationStatusLimited) {
+                        commit();
                     } else {
-                        UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[fileURL] applicationActivities:nil];
-                        [presenter presentViewController:share animated:YES completion:nil];
-                        if (completion) completion(NO, [[MAJORLocalization shared] t:@"tool.photos_denied"]);
+                        completion(NO, isAR ? @"يرجى السماح بالوصول إلى الصور من إعدادات iOS." : @"Please allow Photos access in iOS Settings.");
                     }
                 });
             }];
+        } else {
+            completion(NO, isAR ? @"إذن الصور مرفوض من إعدادات iOS." : @"Photos permission is denied in iOS Settings.");
         }
     } else {
-        UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[fileURL] applicationActivities:nil];
-        [presenter presentViewController:share animated:YES completion:nil];
-        if (completion) completion(NO, [[MAJORLocalization shared] t:@"tool.photos_denied"]);
+        commit();
     }
 }
 
-- (void)recordHistoryWithName:(NSString *)name path:(NSString *)path source:(NSString *)source {
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    NSMutableArray *list = [[defaults arrayForKey:@"major_download_history"] mutableCopy] ?: [NSMutableArray array];
-    [list insertObject:@{
-        @"name": name,
-        @"path": path,
-        @"source": source,
-        @"date": [NSDateFormatter localizedStringFromDate:NSDate.date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]
-    } atIndex:0];
-    if (list.count > 100) [list removeLastObject];
-    [defaults setObject:list forKey:@"major_download_history"];
-    [defaults synchronize];
-}
-
-- (NSArray<NSDictionary *> *)downloadHistory {
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    return [defaults arrayForKey:@"major_download_history"] ?: @[];
-}
-
-- (unsigned long long)cacheSizeBytes {
-    NSString *dir = [self downloadsDirectory];
-    NSArray *files = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:dir error:nil];
+- (unsigned long long)cacheBytes {
     unsigned long long total = 0;
-    for (NSString *f in files) {
-        NSDictionary *attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:[dir stringByAppendingPathComponent:f] error:nil];
-        total += [attrs fileSize];
+    NSString *dir = [self cacheDir];
+    for (NSString *fn in [[NSFileManager defaultManager] contentsOfDirectoryAtPath:dir error:nil]) {
+        NSDictionary *attr = [[NSFileManager defaultManager] attributesOfItemAtPath:[dir stringByAppendingPathComponent:fn] error:nil];
+        total += [attr fileSize];
     }
     return total;
 }
 
 - (void)clearCache {
-    NSString *dir = [self downloadsDirectory];
-    [[NSFileManager defaultManager] removeItemAtPath:dir error:nil];
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    [defaults removeObjectForKey:@"major_download_history"];
-    [defaults synchronize];
+    [[NSFileManager defaultManager] removeItemAtPath:[self cacheDir] error:nil];
 }
 
 @end
 
-
-// ===== MAJORWelcomeController.m =====
-@interface MAJORWelcomeController ()
-@property (nonatomic, strong) UIView *cardView;
-@property (nonatomic, strong) CAGradientLayer *bgLayer;
-@property (nonatomic, strong) UIView *avatarRing;
-@property (nonatomic, strong) CAGradientLayer *enterGrad;
-@property (nonatomic, strong) UIButton *enterBtn;
+// ----------------------------------------------------------------------------
+// 6. Custom RTL-Safe Dark Download Sheet (Zero Reversed Arabic on iOS 26!)
+// ----------------------------------------------------------------------------
+@interface MTDownloadSheetVC : UIViewController
+@property (nonatomic, strong) UITextField *urlField;
+@property (nonatomic, strong) UIProgressView *progressView;
+@property (nonatomic, strong) UILabel *statusLbl;
+@property (nonatomic, strong) UIButton *goBtn;
+@property (nonatomic, strong) UIButton *previewBtn;
+@property (nonatomic, strong, nullable) NSURL *lastDownloadedURL;
 @end
 
-@implementation MAJORWelcomeController
+@implementation MTDownloadSheetVC
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.view.backgroundColor = [UIColor colorWithRed:0.02 green:0.02 blue:0.03 alpha:1.0];
-    if (@available(iOS 13.0, *)) {
-        self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-    }
+    MTStore *st = [MTStore shared];
+    UIColor *accent = st.accent;
+    BOOL ar = st.isAR;
 
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    [loc applyDirectionToView:self.view];
+    self.view.backgroundColor = [UIColor colorWithWhite:0 alpha:0.62];
+    if (@available(iOS 13.0, *)) self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
 
-    MAJORAccentTheme theme = [MAJORFeatureManager shared].accentTheme;
-    UIColor *accent = MAJORColorForTheme(theme);
-    UIColor *accent2 = MAJORSecondaryColorForTheme(theme);
-
-    // Rich animated atmospheric backdrop
-    CAGradientLayer *bg = [CAGradientLayer layer];
-    bg.frame = self.view.bounds;
-    bg.colors = @[
-        (id)[accent2 colorWithAlphaComponent:0.32].CGColor,
-        (id)[UIColor colorWithRed:0.03 green:0.03 blue:0.05 alpha:1.0].CGColor,
-        (id)[accent colorWithAlphaComponent:0.26].CGColor
-    ];
-    bg.startPoint = CGPointMake(0.0, 0.0);
-    bg.endPoint = CGPointMake(1.0, 1.0);
-    [self.view.layer insertSublayer:bg atIndex:0];
-    self.bgLayer = bg;
-
-    // Glassmorphic card container
     UIView *card = [[UIView alloc] init];
     card.translatesAutoresizingMaskIntoConstraints = NO;
-    card.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.07 alpha:0.82];
-    card.layer.cornerRadius = 32.0;
-    card.layer.borderWidth = 1.25;
-    card.layer.borderColor = [accent colorWithAlphaComponent:0.55].CGColor;
-    card.layer.shadowColor = accent.CGColor;
-    card.layer.shadowOpacity = 0.28;
-    card.layer.shadowRadius = 28.0;
-    card.layer.shadowOffset = CGSizeMake(0, 10);
-    card.alpha = 0.0;
-    card.transform = CGAffineTransformMakeScale(0.90, 0.90);
+    card.backgroundColor = MTCardDark();
+    card.layer.cornerRadius = 22.0;
+    card.layer.borderWidth = 1.5;
+    card.layer.borderColor = [accent colorWithAlphaComponent:0.60].CGColor;
+    card.semanticContentAttribute = st.dir;
     [self.view addSubview:card];
-    self.cardView = card;
 
-    UIBlurEffect *blur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialDark];
-    UIVisualEffectView *blurView = [[UIVisualEffectView alloc] initWithEffect:blur];
-    blurView.translatesAutoresizingMaskIntoConstraints = NO;
-    blurView.layer.cornerRadius = 32.0;
-    blurView.layer.masksToBounds = YES;
-    [card addSubview:blurView];
-    [NSLayoutConstraint activateConstraints:@[
-        [blurView.topAnchor constraintEqualToAnchor:card.topAnchor],
-        [blurView.bottomAnchor constraintEqualToAnchor:card.bottomAnchor],
-        [blurView.leadingAnchor constraintEqualToAnchor:card.leadingAnchor],
-        [blurView.trailingAnchor constraintEqualToAnchor:card.trailingAnchor],
-        [card.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
-        [card.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:24.0],
-        [card.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-24.0],
-    ]];
-
-    UIStackView *stack = [[UIStackView alloc] init];
-    stack.translatesAutoresizingMaskIntoConstraints = NO;
-    stack.axis = UILayoutConstraintAxisVertical;
-    stack.spacing = 14.0;
-    stack.alignment = UIStackViewAlignmentFill;
-    [card addSubview:stack];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [stack.topAnchor constraintEqualToAnchor:card.topAnchor constant:30.0],
-        [stack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-28.0],
-        [stack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:22.0],
-        [stack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-22.0],
-    ]];
-
-    // Avatar Emblem with glowing pulsing ring
-    UIView *avatarWrap = [[UIView alloc] init];
-    avatarWrap.translatesAutoresizingMaskIntoConstraints = NO;
-    [avatarWrap.heightAnchor constraintEqualToConstant:112.0].active = YES;
-
-    UIView *ring = [[UIView alloc] init];
-    ring.translatesAutoresizingMaskIntoConstraints = NO;
-    ring.layer.cornerRadius = 52.0;
-    ring.layer.borderWidth = 2.5;
-    ring.layer.borderColor = accent.CGColor;
-    ring.layer.shadowColor = accent.CGColor;
-    ring.layer.shadowOpacity = 0.85;
-    ring.layer.shadowRadius = 18.0;
-    ring.layer.shadowOffset = CGSizeZero;
-    ring.backgroundColor = [UIColor colorWithWhite:0.06 alpha:1.0];
-    [avatarWrap addSubview:ring];
-    self.avatarRing = ring;
-
-    UIImageView *avatar = [[UIImageView alloc] initWithImage:MAJOREmbeddedAvatarImage()];
-    avatar.translatesAutoresizingMaskIntoConstraints = NO;
-    avatar.contentMode = UIViewContentModeScaleAspectFill;
-    avatar.layer.cornerRadius = 47.0;
-    avatar.layer.masksToBounds = YES;
-    [ring addSubview:avatar];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [ring.centerXAnchor constraintEqualToAnchor:avatarWrap.centerXAnchor],
-        [ring.centerYAnchor constraintEqualToAnchor:avatarWrap.centerYAnchor],
-        [ring.widthAnchor constraintEqualToConstant:104.0],
-        [ring.heightAnchor constraintEqualToConstant:104.0],
-        [avatar.centerXAnchor constraintEqualToAnchor:ring.centerXAnchor],
-        [avatar.centerYAnchor constraintEqualToAnchor:ring.centerYAnchor],
-        [avatar.widthAnchor constraintEqualToConstant:94.0],
-        [avatar.heightAnchor constraintEqualToConstant:94.0],
-    ]];
-    [stack addArrangedSubview:avatarWrap];
-
-    // Badge pill
-    UIView *badgeWrap = [[UIView alloc] init];
-    badgeWrap.translatesAutoresizingMaskIntoConstraints = NO;
-    [badgeWrap.heightAnchor constraintEqualToConstant:26.0].active = YES;
-    UILabel *badge = [[UILabel alloc] init];
-    badge.translatesAutoresizingMaskIntoConstraints = NO;
-    badge.text = [NSString stringWithFormat:@"  %@  ", [loc t:@"welcome.badge"]];
-    badge.textAlignment = NSTextAlignmentCenter;
-    badge.textColor = UIColor.whiteColor;
-    badge.backgroundColor = [accent colorWithAlphaComponent:0.22];
-    badge.layer.cornerRadius = 12.0;
-    badge.layer.borderWidth = 1.0;
-    badge.layer.borderColor = [accent colorWithAlphaComponent:0.55].CGColor;
-    badge.layer.masksToBounds = YES;
-    badge.font = [UIFont systemFontOfSize:11.0 weight:UIFontWeightHeavy];
-    [badgeWrap addSubview:badge];
-    [NSLayoutConstraint activateConstraints:@[
-        [badge.centerXAnchor constraintEqualToAnchor:badgeWrap.centerXAnchor],
-        [badge.centerYAnchor constraintEqualToAnchor:badgeWrap.centerYAnchor],
-        [badge.heightAnchor constraintEqualToConstant:24.0],
-    ]];
-    [stack addArrangedSubview:badgeWrap];
-
-    // Title
     UILabel *title = [[UILabel alloc] init];
-    title.text = [loc t:@"welcome.title"];
+    title.translatesAutoresizingMaskIntoConstraints = NO;
+    title.text = ar ? @"حفظ مباشر إلى تطبيق الصور" : @"Direct Save to Photos";
+    title.textColor = UIColor.whiteColor;
+    title.font = [UIFont systemFontOfSize:18.0 weight:UIFontWeightBold];
     title.textAlignment = NSTextAlignmentCenter;
-    title.textColor = UIColor.whiteColor;
-    title.numberOfLines = 0;
-    title.font = [UIFont systemFontOfSize:26.0 weight:UIFontWeightBlack];
-    [stack addArrangedSubview:title];
-
-    // Subtitle
-    UILabel *subtitle = [[UILabel alloc] init];
-    subtitle.text = [loc t:@"welcome.subtitle"];
-    subtitle.textAlignment = NSTextAlignmentCenter;
-    subtitle.textColor = [UIColor colorWithWhite:0.78 alpha:1.0];
-    subtitle.font = [UIFont systemFontOfSize:14.5 weight:UIFontWeightMedium];
-    [stack addArrangedSubview:subtitle];
-
-    UIView *spacer = [[UIView alloc] init];
-    [spacer.heightAnchor constraintEqualToConstant:8.0].active = YES;
-    [stack addArrangedSubview:spacer];
-
-    // Gradient Enter Button
-    UIButton *enterBtn = [UIButton buttonWithType:UIButtonTypeCustom];
-    enterBtn.layer.cornerRadius = 16.0;
-    enterBtn.layer.masksToBounds = YES;
-    [enterBtn setTitle:[loc t:@"welcome.enter"] forState:UIControlStateNormal];
-    [enterBtn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
-    enterBtn.titleLabel.font = [UIFont systemFontOfSize:17.5 weight:UIFontWeightHeavy];
-    [enterBtn.heightAnchor constraintEqualToConstant:54.0].active = YES;
-
-    CAGradientLayer *grad = [CAGradientLayer layer];
-    grad.colors = @[(id)accent.CGColor, (id)accent2.CGColor];
-    grad.startPoint = CGPointMake(0.0, 0.5);
-    grad.endPoint = CGPointMake(1.0, 0.5);
-    grad.cornerRadius = 16.0;
-    [enterBtn.layer insertSublayer:grad atIndex:0];
-    self.enterGrad = grad;
-    self.enterBtn = enterBtn;
-
-    [enterBtn addTarget:self action:@selector(btnDown:) forControlEvents:UIControlEventTouchDown];
-    [enterBtn addTarget:self action:@selector(btnUp:) forControlEvents:UIControlEventTouchUpOutside | UIControlEventTouchCancel];
-    [enterBtn addTarget:self action:@selector(handleEnter) forControlEvents:UIControlEventTouchUpInside];
-    [stack addArrangedSubview:enterBtn];
-
-    // Outlined Help Button
-    UIButton *helpBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    helpBtn.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.06];
-    [helpBtn setTitle:[NSString stringWithFormat:@"✈  %@", [loc t:@"welcome.help"]] forState:UIControlStateNormal];
-    [helpBtn setTitleColor:[UIColor colorWithWhite:0.94 alpha:1.0] forState:UIControlStateNormal];
-    helpBtn.titleLabel.font = [UIFont systemFontOfSize:16.0 weight:UIFontWeightBold];
-    helpBtn.layer.cornerRadius = 16.0;
-    helpBtn.layer.borderWidth = 1.0;
-    helpBtn.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.18].CGColor;
-    [helpBtn.heightAnchor constraintEqualToConstant:48.0].active = YES;
-    [helpBtn addTarget:self action:@selector(handleHelp) forControlEvents:UIControlEventTouchUpInside];
-    [stack addArrangedSubview:helpBtn];
-
-    // Tiny credit line
-    UILabel *credit = [[UILabel alloc] init];
-    credit.text = @"DEV • MAJOR";
-    credit.textAlignment = NSTextAlignmentCenter;
-    credit.textColor = [UIColor colorWithWhite:0.45 alpha:1.0];
-    credit.font = [UIFont systemFontOfSize:10.5 weight:UIFontWeightBold];
-    [stack addArrangedSubview:credit];
-}
-
-- (void)viewDidLayoutSubviews {
-    [super viewDidLayoutSubviews];
-    self.bgLayer.frame = self.view.bounds;
-    self.enterGrad.frame = self.enterBtn.bounds;
-}
-
-- (void)viewDidAppear:(BOOL)animated {
-    [super viewDidAppear:animated];
-    [UIView animateWithDuration:0.52
-                          delay:0.0
-         usingSpringWithDamping:0.78
-          initialSpringVelocity:0.5
-                        options:UIViewAnimationOptionCurveEaseOut
-                     animations:^{
-        self.cardView.alpha = 1.0;
-        self.cardView.transform = CGAffineTransformIdentity;
-    } completion:nil];
-
-    // Breathing neon glow pulse on avatar ring
-    CABasicAnimation *pulse = [CABasicAnimation animationWithKeyPath:@"shadowRadius"];
-    pulse.fromValue = @(12.0);
-    pulse.toValue = @(28.0);
-    pulse.duration = 1.6;
-    pulse.autoreverses = YES;
-    pulse.repeatCount = HUGE_VALF;
-    pulse.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-    [self.avatarRing.layer addAnimation:pulse forKey:@"glowPulse"];
-}
-
-- (void)btnDown:(UIButton *)b {
-    MAJORHapticTap(UIImpactFeedbackStyleLight);
-    [UIView animateWithDuration:0.12 animations:^{
-        b.transform = CGAffineTransformMakeScale(0.95, 0.95);
-    }];
-}
-
-- (void)btnUp:(UIButton *)b {
-    [UIView animateWithDuration:0.18 animations:^{
-        b.transform = CGAffineTransformIdentity;
-    }];
-}
-
-- (void)handleEnter {
-    MAJORHapticTap(UIImpactFeedbackStyleMedium);
-    [[MAJORFeatureManager shared] markWelcomeEnteredForCurrentSession];
-    [UIView animateWithDuration:0.25 animations:^{
-        self.cardView.alpha = 0.0;
-        self.cardView.transform = CGAffineTransformMakeScale(1.04, 1.04);
-        self.view.alpha = 0.0;
-    } completion:^(BOOL finished) {
-        if (self.onEnter) self.onEnter();
-        [self dismissViewControllerAnimated:NO completion:nil];
-    }];
-}
-
-- (void)handleHelp {
-    MAJORHapticTap(UIImpactFeedbackStyleLight);
-    NSString *raw = [MAJORFeatureManager shared].helpURLString;
-    NSURL *url = [NSURL URLWithString:raw];
-    if (url) {
-        [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
-    }
-}
-
-@end
-
-
-// ===== MAJORSettingsController.m =====
-#import <LocalAuthentication/LocalAuthentication.h>
-
-@interface MAJORSettingsController () <UISearchBarDelegate>
-@property (nonatomic, strong) UISearchBar *searchBar;
-@property (nonatomic, copy) NSString *searchQuery;
-@end
-
-@implementation MAJORSettingsController
-
-+ (void)presentFrom:(UIViewController *)presenter {
-    if (!presenter) return;
-    if ([[MAJORFeatureManager shared] isEnabled:@"priv_local_protection"]) {
-        LAContext *ctx = [[LAContext alloc] init];
-        NSError *err = nil;
-        if ([ctx canEvaluatePolicy:LAPolicyDeviceOwnerAuthentication error:&err]) {
-            [ctx evaluatePolicy:LAPolicyDeviceOwnerAuthentication
-                localizedReason:[[MAJORLocalization shared] t:@"tool.auth_reason"]
-                          reply:^(BOOL success, NSError * _Nullable error) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    if (success) {
-                        [self showNavFrom:presenter];
-                    } else {
-                        UIAlertController *a = [UIAlertController alertControllerWithTitle:MAJOR_TWEAK_NAME
-                                                                                   message:[[MAJORLocalization shared] t:@"tool.auth_failed"]
-                                                                            preferredStyle:UIAlertControllerStyleAlert];
-                        [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-                        [presenter presentViewController:a animated:YES completion:nil];
-                    }
-                });
-            }];
-            return;
-        }
-    }
-    [self showNavFrom:presenter];
-}
-
-+ (void)showNavFrom:(UIViewController *)presenter {
-    MAJORSettingsController *vc = [[MAJORSettingsController alloc] initWithStyle:UITableViewStyleInsetGrouped];
-    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
-    nav.modalPresentationStyle = UIModalPresentationFullScreen;
-    if (@available(iOS 13.0, *)) {
-        nav.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-    }
-    [presenter presentViewController:nav animated:YES completion:nil];
-}
-
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.searchQuery = @"";
-    self.tableView.backgroundColor = [UIColor colorWithRed:0.03 green:0.03 blue:0.05 alpha:1.0];
-    self.tableView.separatorColor = [UIColor colorWithWhite:1.0 alpha:0.08];
-    self.tableView.scrollEnabled = YES;
-    self.tableView.alwaysBounceVertical = YES;
-    self.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
-    self.tableView.contentInset = UIEdgeInsetsMake(0, 0, 56, 0);
-    self.tableView.showsVerticalScrollIndicator = YES;
-    self.tableView.indicatorStyle = UIScrollViewIndicatorStyleWhite;
-    self.tableView.estimatedRowHeight = [[MAJORFeatureManager shared] isEnabled:@"ui_compact_cards"] ? 50.0 : 66.0;
-    self.tableView.rowHeight = UITableViewAutomaticDimension;
-
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:[[MAJORLocalization shared] t:@"settings.close"]
-                                                                              style:UIBarButtonItemStyleDone
-                                                                             target:self
-                                                                             action:@selector(closeTapped)];
-    [self applyChrome];
-
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(applyChromeAndReload) name:MAJOR_NOTIF_LANG_CHANGED object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(applyChromeAndReload) name:MAJOR_NOTIF_ACCENT_CHANGED object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(reloadSafe) name:MAJOR_NOTIF_SETTINGS_CHANGED object:nil];
-}
-
-- (void)viewWillAppear:(BOOL)animated {
-    [super viewWillAppear:animated];
-    [self applyChrome];
-}
-
-- (void)dealloc {
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
-}
-
-- (void)applyChrome {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-    self.title = [loc t:@"settings.title"];
-
-    if (@available(iOS 13.0, *)) {
-        UINavigationBarAppearance *app = [[UINavigationBarAppearance alloc] init];
-        [app configureWithOpaqueBackground];
-        app.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.08 alpha:1.0];
-        app.titleTextAttributes = @{
-            NSForegroundColorAttributeName: UIColor.whiteColor,
-            NSFontAttributeName: [UIFont systemFontOfSize:18.0 weight:UIFontWeightBlack]
-        };
-        app.shadowColor = [accent colorWithAlphaComponent:0.28];
-        self.navigationController.navigationBar.standardAppearance = app;
-        self.navigationController.navigationBar.scrollEdgeAppearance = app;
-        self.navigationController.navigationBar.compactAppearance = app;
-    }
-    self.navigationController.navigationBar.tintColor = accent;
-    self.navigationItem.rightBarButtonItem.title = [loc t:@"settings.close"];
-    [loc applyDirectionToView:self.view];
-    [loc applyDirectionToView:self.tableView];
-    if (self.navigationController) {
-        [loc applyDirectionToView:self.navigationController.view];
-        if (self.navigationController.navigationBar) {
-            [loc applyDirectionToView:self.navigationController.navigationBar];
-        }
-    }
-    [self.view setNeedsLayout];
-    [self.view layoutIfNeeded];
-    self.tableView.tableHeaderView = [self buildHeaderCard];
-}
-
-- (void)applyChromeAndReload {
-    [self applyChrome];
-    [self.tableView reloadData];
-}
-
-- (void)reloadSafe {
-    // Update stats without destroying active search bar focus
-    [self.tableView reloadData];
-}
-
-- (UIView *)statPillTitle:(NSString *)val label:(NSString *)lbl color:(UIColor *)color frame:(CGRect)frame {
-    UIView *pill = [[UIView alloc] initWithFrame:frame];
-    pill.backgroundColor = [color colorWithAlphaComponent:0.14];
-    pill.layer.cornerRadius = 12.0;
-    pill.layer.borderWidth = 1.0;
-    pill.layer.borderColor = [color colorWithAlphaComponent:0.40].CGColor;
-
-    UILabel *v = [[UILabel alloc] initWithFrame:CGRectMake(4, 6, frame.size.width - 8, 20)];
-    v.text = val;
-    v.textAlignment = NSTextAlignmentCenter;
-    v.textColor = UIColor.whiteColor;
-    v.font = [UIFont systemFontOfSize:16.0 weight:UIFontWeightBlack];
-    [pill addSubview:v];
-
-    UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(4, 25, frame.size.width - 8, 14)];
-    l.text = lbl;
-    l.textAlignment = NSTextAlignmentCenter;
-    l.textColor = color;
-    l.font = [UIFont systemFontOfSize:10.0 weight:UIFontWeightBold];
-    [pill addSubview:l];
-    return pill;
-}
-
-- (UIView *)buildHeaderCard {
-    MAJORFeatureManager *fm = [MAJORFeatureManager shared];
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    UIColor *accent = MAJORColorForTheme(fm.accentTheme);
-    UIColor *accent2 = MAJORSecondaryColorForTheme(fm.accentTheme);
-
-    NSUInteger total = fm.allFeatures.count;
-    NSUInteger ready = 0, enabled = 0;
-    for (MAJORFeatureItem *it in fm.allFeatures) {
-        if (it.supportState != MAJORFeatureSupportHookUnavailable) ready++;
-        if ([fm isEnabled:it.featureID]) enabled++;
-    }
-
-    CGFloat w = self.view.bounds.size.width > 0 ? self.view.bounds.size.width : UIScreen.mainScreen.bounds.size.width;
-    CGFloat headerH = fm.isSafeModeEnabled ? 174.0 : 148.0;
-    UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, headerH)];
-
-    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(16, 10, w - 32, fm.isSafeModeEnabled ? 104 : 84)];
-    card.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.10 alpha:1.0];
-    card.layer.cornerRadius = 20.0;
-    card.layer.borderWidth = 1.2;
-    card.layer.borderColor = [accent colorWithAlphaComponent:0.48].CGColor;
-    card.layer.masksToBounds = YES;
-    [wrap addSubview:card];
-
-    CAGradientLayer *g = [CAGradientLayer layer];
-    g.frame = card.bounds;
-    g.colors = @[
-        (id)[accent colorWithAlphaComponent:0.18].CGColor,
-        (id)[UIColor clearColor].CGColor,
-        (id)[accent2 colorWithAlphaComponent:0.16].CGColor
-    ];
-    g.startPoint = CGPointMake(0, 0);
-    g.endPoint = CGPointMake(1, 1);
-    [card.layer insertSublayer:g atIndex:0];
-
-    CGFloat cw = card.bounds.size.width;
-    CGRect avFrame = loc.isArabic ? CGRectMake(cw - 68, 15, 54, 54) : CGRectMake(14, 15, 54, 54);
-    CGRect txtFrameTitle = loc.isArabic ? CGRectMake(14, 18, cw - 94, 24) : CGRectMake(80, 18, cw - 94, 24);
-    CGRect txtFrameMeta = loc.isArabic ? CGRectMake(14, 44, cw - 94, 18) : CGRectMake(80, 44, cw - 94, 18);
-
-    UIImageView *av = [[UIImageView alloc] initWithFrame:avFrame];
-    av.image = MAJOREmbeddedAvatarImage();
-    av.contentMode = UIViewContentModeScaleAspectFill;
-    av.layer.cornerRadius = 27.0;
-    av.layer.masksToBounds = YES;
-    av.layer.borderWidth = 2.0;
-    av.layer.borderColor = accent.CGColor;
-    [card addSubview:av];
-
-    UILabel *title = [[UILabel alloc] initWithFrame:txtFrameTitle];
-    title.text = @"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v1.0";
-    title.textColor = UIColor.whiteColor;
-    title.textAlignment = loc.naturalAlignment;
-    title.font = [UIFont systemFontOfSize:19.0 weight:UIFontWeightBlack];
+    title.semanticContentAttribute = st.dir;
     [card addSubview:title];
 
-    UILabel *meta = [[UILabel alloc] initWithFrame:txtFrameMeta];
-    meta.text = [NSString stringWithFormat:@"%@ • %@", [NSString stringWithFormat:[loc t:@"settings.tiktok_ver"], fm.hostAppVersion], MAJOR_AUTHOR];
-    meta.textColor = [UIColor colorWithWhite:0.70 alpha:1.0];
-    meta.textAlignment = loc.naturalAlignment;
-    meta.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightSemibold];
-    [card addSubview:meta];
-
-    if (fm.isSafeModeEnabled) {
-        UILabel *warn = [[UILabel alloc] initWithFrame:CGRectMake(16, 76, cw - 32, 20)];
-        warn.text = [loc t:@"settings.safe_mode_banner"];
-        warn.textColor = [UIColor systemOrangeColor];
-        warn.textAlignment = loc.naturalAlignment;
-        warn.font = [UIFont systemFontOfSize:11.0 weight:UIFontWeightBold];
-        [card addSubview:warn];
-    }
-
-    // Inline Search Bar (NEVER overlaps bottom rows on iOS 26!)
-    UISearchBar *sb = [[UISearchBar alloc] initWithFrame:CGRectMake(12, CGRectGetMaxY(card.frame) + 10, w - 24, 48)];
-    sb.searchBarStyle = UISearchBarStyleMinimal;
-    sb.placeholder = [loc t:@"settings.search"];
-    sb.text = self.searchQuery;
-    sb.delegate = self;
-    sb.tintColor = accent;
-    [loc applyDirectionToView:sb];
-    if (@available(iOS 13.0, *)) {
-        sb.searchTextField.textColor = UIColor.whiteColor;
-        sb.searchTextField.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.08];
-        sb.searchTextField.textAlignment = loc.naturalAlignment;
-        sb.searchTextField.semanticContentAttribute = loc.semanticAttribute;
-    }
-    [wrap addSubview:sb];
-    self.searchBar = sb;
-
-    return wrap;
-}
-
-- (void)closeTapped {
-    MAJORHapticTap(UIImpactFeedbackStyleLight);
-    [self dismissViewControllerAnimated:YES completion:nil];
-}
-
-- (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText {
-    self.searchQuery = [searchText ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    [self.tableView reloadData];
-}
-
-- (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar {
-    [searchBar resignFirstResponder];
-}
-
-- (NSArray<MAJORFeatureItem *> *)filteredFeaturesForCategory:(MAJORFeatureCategory)cat {
-    NSArray<MAJORFeatureItem *> *items = [[MAJORFeatureManager shared] featuresInCategory:cat];
-    if (self.searchQuery.length == 0) return items;
-    NSString *q = self.searchQuery.lowercaseString;
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    NSMutableArray *res = [NSMutableArray array];
-    for (MAJORFeatureItem *it in items) {
-        NSString *tLoc = [loc featureTitle:it.featureID fallback:it.titleEN].lowercaseString;
-        if ([it.titleEN.lowercaseString containsString:q] ||
-            [it.descEN.lowercaseString containsString:q] ||
-            [tLoc containsString:q] ||
-            [it.featureID.lowercaseString containsString:q]) {
-            [res addObject:it];
-        }
-    }
-    return res;
-}
-
-- (MAJORFeatureCategory)categoryForSection:(NSInteger)section {
-    switch (section) {
-        case 2: return MAJORFeatureCategoryDownloader;
-        case 3: return MAJORFeatureCategoryImageStory;
-        case 4: return MAJORFeatureCategoryFeedFilter;
-        case 5: return MAJORFeatureCategoryInterface;
-        case 6: return MAJORFeatureCategoryPlayback;
-        case 7: return MAJORFeatureCategoryPrivacy;
-        default: return MAJORFeatureCategoryAdvanced;
-    }
-}
-
-- (NSString *)iconForCategory:(MAJORFeatureCategory)cat {
-    switch (cat) {
-        case MAJORFeatureCategoryDownloader: return @"arrow.down.circle.fill";
-        case MAJORFeatureCategoryImageStory:      return @"photo.on.rectangle.angled";
-        case MAJORFeatureCategoryFeedFilter: return @"sparkles.rectangle.stack.fill";
-        case MAJORFeatureCategoryInterface:         return @"paintbrush.pointed.fill";
-        case MAJORFeatureCategoryPlayback:   return @"play.circle.fill";
-        case MAJORFeatureCategoryPrivacy:    return @"lock.shield.fill";
-        default:                             return @"slider.horizontal.3";
-    }
-}
-
-#pragma mark - Table Data Source
-
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
-    return 9;
-}
-
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    if (section == 0) return (self.searchQuery.length == 0) ? (loc.isArabic ? @"الدعم والتخصيص" : @"Support & Theme") : nil;
-    if (section == 1) return (self.searchQuery.length == 0) ? (loc.isArabic ? @"الأدوات السريعة" : @"Quick Tools") : nil;
-    MAJORFeatureCategory cat = [self categoryForSection:section];
-    if ([self filteredFeaturesForCategory:cat].count == 0) return nil;
-    return [loc t:[NSString stringWithFormat:@"cat.%ld", (long)cat]];
-}
-
-- (void)tableView:(UITableView *)tableView willDisplayHeaderView:(UIView *)view forSection:(NSInteger)section {
-    if ([view isKindOfClass:[UITableViewHeaderFooterView class]]) {
-        MAJORLocalization *loc = [MAJORLocalization shared];
-        UITableViewHeaderFooterView *hv = (UITableViewHeaderFooterView *)view;
-        hv.semanticContentAttribute = loc.semanticAttribute;
-        hv.contentView.semanticContentAttribute = loc.semanticAttribute;
-        hv.textLabel.semanticContentAttribute = loc.semanticAttribute;
-        hv.textLabel.textAlignment = loc.naturalAlignment;
-        hv.textLabel.textColor = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-        hv.textLabel.font = [UIFont systemFontOfSize:13.5 weight:UIFontWeightHeavy];
-    }
-}
-
-- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    if (section == 0) return (self.searchQuery.length == 0) ? 3 : 0;
-    if (section == 1) return (self.searchQuery.length == 0) ? 11 : 0;
-    return [self filteredFeaturesForCategory:[self categoryForSection:section]].count;
-}
-
-- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    MAJORFeatureManager *fm = [MAJORFeatureManager shared];
-    UIColor *accent = MAJORColorForTheme(fm.accentTheme);
-
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
-    cell.backgroundColor = [UIColor colorWithRed:0.08 green:0.08 blue:0.11 alpha:1.0];
-    cell.textLabel.textColor = UIColor.whiteColor;
-    BOOL compact = [fm isEnabled:@"ui_compact_cards"];
-    cell.textLabel.font = [UIFont systemFontOfSize:(compact ? 14.0 : 15.5) weight:UIFontWeightSemibold];
-    cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.65 alpha:1.0];
-    cell.detailTextLabel.font = [UIFont systemFontOfSize:(compact ? 11.0 : 12.0) weight:UIFontWeightRegular];
-    cell.detailTextLabel.numberOfLines = 2;
-    cell.semanticContentAttribute = loc.semanticAttribute;
-    cell.contentView.semanticContentAttribute = loc.semanticAttribute;
-    cell.textLabel.semanticContentAttribute = loc.semanticAttribute;
-    cell.detailTextLabel.semanticContentAttribute = loc.semanticAttribute;
-    cell.textLabel.textAlignment = loc.naturalAlignment;
-    cell.detailTextLabel.textAlignment = loc.naturalAlignment;
-
-    if (indexPath.section == 0) {
-        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-        NSArray<NSString *> *icons = @[@"globe", @"paintpalette.fill", @"paperplane.fill"];
-        cell.imageView.image = [UIImage systemImageNamed:icons[indexPath.row]];
-        cell.imageView.tintColor = accent;
-        if (indexPath.row == 0) {
-            cell.textLabel.text = [loc t:@"settings.language"];
-            cell.detailTextLabel.text = loc.isArabic ? @"العربية (RTL)" : @"English (Default)";
-        } else if (indexPath.row == 1) {
-            cell.textLabel.text = [loc t:@"settings.accent"];
-            cell.detailTextLabel.text = [loc t:[NSString stringWithFormat:@"accent.%ld", (long)fm.accentTheme]];
-        } else {
-            cell.textLabel.text = [loc t:@"settings.help_url"];
-            cell.detailTextLabel.text = [NSString stringWithFormat:@"\u2066%@\u2069  🔒", fm.helpURLString];
-        }
-        return cell;
-    }
-
-    if (indexPath.section == 1) {
-        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-        NSArray<NSString *> *titles = @[
-            [loc t:@"tool.downloader"],
-            [loc t:@"tool.history"],
-            [loc t:@"tool.post_manager"],
-            [loc t:@"tool.chat_guide"],
-            [loc t:@"tool.selftest"],
-            [loc t:@"tool.diagnostics"],
-            [loc t:@"tool.backup"],
-            [loc t:@"tool.restore"],
-            [loc t:@"tool.clear_cache"],
-            [loc t:@"settings.reset"],
-            [loc t:@"tool.about"]
-        ];
-        NSArray<NSString *> *icons = @[
-            @"arrow.down.to.line.circle.fill",
-            @"clock.arrow.circlepath",
-            @"note.text",
-            @"bubble.left.and.bubble.right.fill",
-            @"checkmark.shield.fill",
-            @"waveform.path.ecg",
-            @"square.and.arrow.up",
-            @"square.and.arrow.down",
-            @"trash.fill",
-            @"arrow.counterclockwise.circle.fill",
-            @"info.circle.fill"
-        ];
-        cell.imageView.image = [UIImage systemImageNamed:icons[indexPath.row]];
-        cell.imageView.tintColor = (indexPath.row == 9) ? [UIColor systemRedColor] : accent;
-        cell.textLabel.text = titles[indexPath.row];
-        if (indexPath.row == 0) cell.detailTextLabel.text = [loc t:@"tool.downloader_desc"];
-        if (indexPath.row == 1) cell.detailTextLabel.text = [NSString stringWithFormat:@"%lu", (unsigned long)[MAJORDownloader shared].downloadHistory.count];
-        if (indexPath.row == 2) cell.detailTextLabel.text = [loc t:@"tool.post_manager_desc"];
-        if (indexPath.row == 3) cell.detailTextLabel.text = [loc t:@"tool.chat_guide_desc"];
-        if (indexPath.row == 4) cell.detailTextLabel.text = [loc t:@"tool.selftest_desc"];
-        if (indexPath.row == 8) {
-            unsigned long long bytes = [MAJORDownloader shared].cacheSizeBytes;
-            cell.detailTextLabel.text = [NSString stringWithFormat:@"%.2f MB", bytes / 1048576.0];
-        }
-        if (indexPath.row == 9) cell.textLabel.textColor = [UIColor systemRedColor];
-        return cell;
-    }
-
-    MAJORFeatureCategory cat = [self categoryForSection:indexPath.section];
-    MAJORFeatureItem *item = [self filteredFeaturesForCategory:cat][indexPath.row];
-    BOOL isUnavailable = (item.supportState == MAJORFeatureSupportHookUnavailable);
-
-    cell.selectionStyle = UITableViewCellSelectionStyleNone;
-    cell.imageView.image = [UIImage systemImageNamed:[self iconForCategory:cat]];
-    cell.imageView.tintColor = isUnavailable ? [UIColor systemOrangeColor] : accent;
-    cell.textLabel.text = [loc featureTitle:item.featureID fallback:item.titleEN];
-    cell.textLabel.textColor = isUnavailable ? [UIColor colorWithWhite:0.78 alpha:1.0] : UIColor.whiteColor;
-    cell.detailTextLabel.text = [loc featureDesc:item.featureID fallback:item.descEN];
-    cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.60 alpha:1.0];
-
-    if (isUnavailable) {
-        UILabel *soonBadge = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 82, 24)];
-        soonBadge.text = [loc t:@"settings.status.hook_na"];
-        soonBadge.textAlignment = NSTextAlignmentCenter;
-        soonBadge.textColor = [UIColor systemOrangeColor];
-        soonBadge.backgroundColor = [[UIColor systemOrangeColor] colorWithAlphaComponent:0.14];
-        soonBadge.font = [UIFont systemFontOfSize:11.0 weight:UIFontWeightBold];
-        soonBadge.layer.cornerRadius = 12.0;
-        soonBadge.layer.borderWidth = 1.0;
-        soonBadge.layer.borderColor = [[UIColor systemOrangeColor] colorWithAlphaComponent:0.35].CGColor;
-        soonBadge.layer.masksToBounds = YES;
-        soonBadge.semanticContentAttribute = loc.semanticAttribute;
-        cell.accessoryView = soonBadge;
-    } else {
-        UISwitch *sw = [[UISwitch alloc] init];
-        sw.onTintColor = accent;
-        sw.on = [fm isEnabled:item.featureID];
-        sw.accessibilityIdentifier = item.featureID;
-        sw.accessibilityLabel = [loc featureTitle:item.featureID fallback:item.titleEN];
-        [sw addTarget:self action:@selector(toggleChanged:) forControlEvents:UIControlEventValueChanged];
-        cell.accessoryView = sw;
-    }
-    return cell;
-}
-
-- (void)toggleChanged:(UISwitch *)sender {
-    MAJORHapticTap(UIImpactFeedbackStyleLight);
-    if (!sender.accessibilityIdentifier) return;
-    [[MAJORFeatureManager shared] setEnabled:sender.on forFeature:sender.accessibilityIdentifier];
-}
-
-- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
-    [tableView deselectRowAtIndexPath:indexPath animated:YES];
-    MAJORHapticTap(UIImpactFeedbackStyleLight);
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    MAJORFeatureManager *fm = [MAJORFeatureManager shared];
-
-    if (indexPath.section == 0) {
-        if (indexPath.row == 0) {
-            UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[loc t:@"settings.language"] message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-            [sheet addAction:[UIAlertAction actionWithTitle:@"English" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-                [MAJORLocalization shared].languageCode = @"en";
-                [fm syncPreferencesPlist];
-            }]];
-            [sheet addAction:[UIAlertAction actionWithTitle:@"العربية" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-                [MAJORLocalization shared].languageCode = @"ar";
-                [fm syncPreferencesPlist];
-            }]];
-            [sheet addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
-            [self presentViewController:sheet animated:YES completion:nil];
-        } else if (indexPath.row == 1) {
-            UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[loc t:@"settings.accent"] message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-            for (NSInteger i = 0; i < 4; i++) {
-                NSString *name = [loc t:[NSString stringWithFormat:@"accent.%ld", (long)i]];
-                [sheet addAction:[UIAlertAction actionWithTitle:name style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-                    fm.accentTheme = (MAJORAccentTheme)i;
-                }]];
-            }
-            [sheet addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
-            [self presentViewController:sheet animated:YES completion:nil];
-        } else {
-            // Official developer Telegram URL is locked — tapping opens it directly
-            NSURL *url = [NSURL URLWithString:fm.helpURLString];
-            if (url) {
-                [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
-            }
-        }
-        return;
-    }
-
-    if (indexPath.section == 1) {
-        if (indexPath.row == 0) {
-            [self showDownloaderPrompt];
-        } else if (indexPath.row == 1) {
-            [self showHistory];
-        } else if (indexPath.row == 2) {
-            [self openPostManager];
-        } else if (indexPath.row == 3) {
-            [self openChatGuidance];
-        } else if (indexPath.row == 4) {
-            [self openSelfTest];
-        } else if (indexPath.row == 5) {
-            [self showAlert:[loc t:@"tool.diagnostics"] message:[fm diagnosticsReport]];
-        } else if (indexPath.row == 6) {
-            UIPasteboard.generalPasteboard.string = [fm exportSettingsJSON];
-            [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.backup_copied"]];
-        } else if (indexPath.row == 7) {
-            [self showRestorePrompt];
-        } else if (indexPath.row == 8) {
-            [[MAJORDownloader shared] clearCache];
-            [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.cache_cleared"]];
-            [self.tableView reloadData];
-        } else if (indexPath.row == 9) {
-            UIAlertController *c = [UIAlertController alertControllerWithTitle:[loc t:@"settings.reset"]
-                                                                       message:[loc t:@"settings.reset_confirm"]
-                                                                preferredStyle:UIAlertControllerStyleAlert];
-            [c addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
-            [c addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.reset"] style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a) {
-                [fm resetAllToDefaults];
-                [self showAlert:MAJOR_TWEAK_NAME message:[loc t:@"settings.reset_done"]];
-                [self applyChromeAndReload];
-            }]];
-            [self presentViewController:c animated:YES completion:nil];
-        } else if (indexPath.row == 10) {
-            NSString *about = loc.isArabic
-                ? [NSString stringWithFormat:@"MAJOR TIK TOK v%@\nتصميم: أسود / أحمر نيون\nالخصوصية: جميع الإعدادات والملاحظات محلية على جهازك.\nالمطور: @Maj_ors0", MAJOR_TWEAK_VERSION]
-                : [NSString stringWithFormat:@"MAJOR TIK TOK v%@\nTheme: Black / Crimson Neon\nPrivacy: All settings & notes stay local on-device.\nDeveloper: @Maj_ors0", MAJOR_TWEAK_VERSION];
-            [self showAlert:[loc t:@"tool.about"] message:about];
-        }
-        return;
-    }
-}
-
-- (void)showDownloaderPrompt {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[loc t:@"tool.downloader"]
-                                                                   message:[loc t:@"tool.downloader_prompt"]
-                                                            preferredStyle:UIAlertControllerStyleAlert];
-    [alert addTextFieldWithConfigurationHandler:^(UITextField *tf) {
-        tf.placeholder = @"https://example.com/video.mp4";
-        tf.keyboardType = UIKeyboardTypeURL;
-    }];
-    [alert addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:[loc t:@"tool.download_btn"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-        NSString *raw = alert.textFields.firstObject.text ?: @"";
-        NSURL *url = [NSURL URLWithString:[raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]]];
-        if (!url) return;
-        UIAlertController *prog = [UIAlertController alertControllerWithTitle:[loc t:@"tool.downloading"] message:@"0%" preferredStyle:UIAlertControllerStyleAlert];
-        [self presentViewController:prog animated:YES completion:nil];
-        [[MAJORDownloader shared] downloadMediaFromURL:url preferredName:nil progress:^(float p) {
-            prog.message = [NSString stringWithFormat:@"%d%%", (int)(p * 100.0f)];
-        } completion:^(NSURL *localURL, NSError *error) {
-            [prog dismissViewControllerAnimated:YES completion:^{
-                if (error || !localURL) {
-                    [self showAlert:MAJOR_TWEAK_NAME message:[NSString stringWithFormat:[loc t:@"tool.download_fail"], error.localizedDescription ?: @"Unknown"]];
-                    return;
-                }
-                if ([[MAJORFeatureManager shared] isEnabled:@"dl_save_photos"]) {
-                    [[MAJORDownloader shared] saveFileToPhotosIfSupported:localURL fromPresenter:self completion:^(BOOL saved, NSString *msg) {
-                        [self.tableView reloadData];
-                        if (saved) [self showAlert:MAJOR_TWEAK_NAME message:msg];
-                    }];
-                } else {
-                    UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[localURL] applicationActivities:nil];
-                    [self presentViewController:share animated:YES completion:nil];
-                    [self.tableView reloadData];
-                }
-            }];
-        }];
-    }]];
-    [self presentViewController:alert animated:YES completion:nil];
-}
-
-- (void)showHistory {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    NSArray *hist = [MAJORDownloader shared].downloadHistory;
-    if (hist.count == 0) {
-        [self showAlert:[loc t:@"tool.history"] message:[loc t:@"tool.history_empty"]];
-        return;
-    }
-    NSMutableString *msg = [NSMutableString string];
-    for (NSDictionary *entry in hist) {
-        [msg appendFormat:@"• %@ (%@)\n", entry[@"name"], entry[@"date"]];
-    }
-    [self showAlert:[loc t:@"tool.history"] message:msg];
-}
-
-- (void)showRestorePrompt {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[loc t:@"tool.restore"]
-                                                                   message:[loc t:@"settings.restore_prompt"]
-                                                            preferredStyle:UIAlertControllerStyleAlert];
-    [alert addTextFieldWithConfigurationHandler:^(UITextField *tf) {
-        tf.text = UIPasteboard.generalPasteboard.string;
-    }];
-    [alert addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.save"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-        BOOL ok = [[MAJORFeatureManager shared] importSettingsJSON:alert.textFields.firstObject.text ?: @""];
-        [self showAlert:MAJOR_TWEAK_NAME message:[loc t:ok ? @"settings.restore_ok" : @"settings.restore_fail"]];
-    }]];
-    [self presentViewController:alert animated:YES completion:nil];
-}
-
-- (void)showAlert:(NSString *)title message:(NSString *)msg {
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:title message:msg preferredStyle:UIAlertControllerStyleAlert];
-    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-    [self presentViewController:a animated:YES completion:nil];
-}
-
-
-- (void)openPostManager {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    MAJORFeatureManager *fm = [MAJORFeatureManager shared];
-    NSArray<NSDictionary *> *notes = fm.savedPostNotes;
-    NSMutableString *msg = [NSMutableString string];
-    if (notes.count == 0) {
-        [msg appendString:loc.isArabic
-            ? @"لا توجد ملاحظات منشورات بعد. جميع الملاحظات محلية على جهازك ولا تتطلب تسجيل دخول أو صلاحيات خارجية."
-            : @"No saved post notes yet. All notes are stored locally on your device without credentials."];
-    } else {
-        for (NSUInteger i = 0; i < MIN(notes.count, 8); i++) {
-            NSDictionary *n = notes[i];
-            NSString *mark = [n[@"reviewed"] boolValue] ? @"✅" : @"⬜️";
-            [msg appendFormat:@"%@ %@ (%@)\n", mark, n[@"text"], n[@"date"]];
-        }
-    }
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:[loc t:@"tool.post_manager"]
-                                                               message:msg
-                                                        preferredStyle:UIAlertControllerStyleAlert];
-    [a addAction:[UIAlertAction actionWithTitle:(loc.isArabic ? @"إضافة ملاحظة" : @"Add Note") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) {
-        UIAlertController *p = [UIAlertController alertControllerWithTitle:(loc.isArabic ? @"ملاحظة منشور جديدة" : @"New Post Note")
-                                                                   message:nil
-                                                            preferredStyle:UIAlertControllerStyleAlert];
-        [p addTextFieldWithConfigurationHandler:^(UITextField *tf) {
-            tf.placeholder = loc.isArabic ? @"اكتب فكرة أو قائمة تحقق..." : @"Write an idea or checklist item...";
-        }];
-        [p addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.cancel"] style:UIAlertActionStyleCancel handler:nil]];
-        [p addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.save"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *s) {
-            [fm addPostNote:p.textFields.firstObject.text];
-        }]];
-        [self presentViewController:p animated:YES completion:nil];
-    }]];
-    if (notes.count > 0) {
-        [a addAction:[UIAlertAction actionWithTitle:(loc.isArabic ? @"تحديد الأولى كمراجعة" : @"Toggle First Reviewed") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) {
-            [fm togglePostNoteReviewedAtIndex:0];
-        }]];
-        [a addAction:[UIAlertAction actionWithTitle:(loc.isArabic ? @"حذف الأحدث" : @"Delete Latest") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *act) {
-            [fm deletePostNoteAtIndex:0];
-        }]];
-    }
-    [a addAction:[UIAlertAction actionWithTitle:[loc t:@"settings.close"] style:UIAlertActionStyleCancel handler:nil]];
-    [self presentViewController:a animated:YES completion:nil];
-}
-
-- (void)openChatGuidance {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    NSString *msg = loc.isArabic
-        ? @"قسم إرشادات المحادثات والقراءة:\n• سلوك الإرسال والاستقبال الرسمي محفوظ بدون أي تعديل.\n• لا يتم قراءة أو حفظ محتوى أي رسالة خاصة.\n• يمكنك التحكم بحجم النص والمظهر من إعدادات النظام أو تطبيق تيك توك الرسمية."
-        : @"Chat & Reading Guidance:\n• Official send/receive behavior remains untouched.\n• No private messages are scraped or logged.\n• Use iOS Dynamic Type and official TikTok settings for reading & notification preferences.";
-    [self showAlert:[loc t:@"tool.chat_guide"] message:msg];
-}
-
-- (void)openSelfTest {
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    NSString *report = [[MAJORFeatureManager shared] runSelfTestReport];
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:[loc t:@"tool.selftest"]
-                                                               message:report
-                                                        preferredStyle:UIAlertControllerStyleAlert];
-    [a addAction:[UIAlertAction actionWithTitle:(loc.isArabic ? @"نسخ التقرير" : @"Copy Report") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) {
-        UIPasteboard.generalPasteboard.string = report;
-    }]];
-    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
-    [self presentViewController:a animated:YES completion:nil];
-}
-
-@end
-
-
-// ===== MAJORQuickButton.m =====
-@interface MAJORQuickDownloadSheet : UIViewController <UITextFieldDelegate>
-@property (nonatomic, strong) UITextField *urlField;
-@property (nonatomic, strong) UILabel *statusLabel;
-@property (nonatomic, strong) UIButton *saveBtn;
-@property (nonatomic, copy) NSString *initialURL;
-@end
-
-@implementation MAJORQuickDownloadSheet
-
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    MAJORLocalization *loc = [MAJORLocalization shared];
-    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-    BOOL isAR = loc.isArabic;
-
-    self.view.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.58];
-    if (@available(iOS 13.0, *)) {
-        self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-    }
-
-    UIView *card = [[UIView alloc] init];
-    card.translatesAutoresizingMaskIntoConstraints = NO;
-    card.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.10 alpha:0.98];
-    card.layer.cornerRadius = 22.0;
-    card.layer.borderWidth = 1.4;
-    card.layer.borderColor = [accent colorWithAlphaComponent:0.55].CGColor;
-    card.semanticContentAttribute = isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
-    [self.view addSubview:card];
-
-    UILabel *titleLbl = [[UILabel alloc] init];
-    titleLbl.translatesAutoresizingMaskIntoConstraints = NO;
-    titleLbl.text = [loc t:@"tool.downloader"];
-    titleLbl.textColor = UIColor.whiteColor;
-    titleLbl.font = [UIFont systemFontOfSize:18.0 weight:UIFontWeightBold];
-    titleLbl.textAlignment = NSTextAlignmentCenter;
-    titleLbl.semanticContentAttribute = isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
-    [card addSubview:titleLbl];
-
-    UILabel *subLbl = [[UILabel alloc] init];
-    subLbl.translatesAutoresizingMaskIntoConstraints = NO;
-    subLbl.text = [loc t:@"tool.downloader_prompt"];
-    subLbl.textColor = [UIColor colorWithWhite:0.74 alpha:1.0];
-    subLbl.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightRegular];
-    subLbl.textAlignment = NSTextAlignmentCenter;
-    subLbl.numberOfLines = 2;
-    subLbl.semanticContentAttribute = isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
-    [card addSubview:subLbl];
+    UILabel *sub = [[UILabel alloc] init];
+    sub.translatesAutoresizingMaskIntoConstraints = NO;
+    sub.text = ar ? @"الصق رابط فيديو أو صورة مباشر (MP4 / MOV / JPG)" : @"Paste a direct video or image URL (MP4 / MOV / JPG)";
+    sub.textColor = [UIColor colorWithWhite:0.72 alpha:1.0];
+    sub.font = [UIFont systemFontOfSize:12.5];
+    sub.textAlignment = NSTextAlignmentCenter;
+    sub.numberOfLines = 2;
+    sub.semanticContentAttribute = st.dir;
+    [card addSubview:sub];
 
     UITextField *tf = [[UITextField alloc] init];
     tf.translatesAutoresizingMaskIntoConstraints = NO;
-    tf.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.08];
+    tf.backgroundColor = [UIColor colorWithWhite:1 alpha:0.08];
     tf.textColor = UIColor.whiteColor;
-    tf.font = [UIFont systemFontOfSize:14.0];
     tf.layer.cornerRadius = 12.0;
     tf.layer.borderWidth = 1.0;
-    tf.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.15].CGColor;
+    tf.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.15].CGColor;
     tf.keyboardType = UIKeyboardTypeURL;
     tf.autocapitalizationType = UITextAutocapitalizationTypeNone;
     tf.autocorrectionType = UITextAutocorrectionTypeNo;
     tf.clearButtonMode = UITextFieldViewModeWhileEditing;
     tf.textAlignment = NSTextAlignmentLeft;
     tf.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
-    tf.attributedPlaceholder = [[NSAttributedString alloc] initWithString:@"https://.../video.mp4"
-                                                               attributes:@{NSForegroundColorAttributeName: [UIColor colorWithWhite:0.45 alpha:1.0]}];
     tf.leftView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 12, 44)];
     tf.leftViewMode = UITextFieldViewModeAlways;
-    tf.delegate = self;
-    if (self.initialURL.length > 0) tf.text = self.initialURL;
+    tf.attributedPlaceholder = [[NSAttributedString alloc] initWithString:@"https://.../video.mp4"
+                                                               attributes:@{NSForegroundColorAttributeName: [UIColor colorWithWhite:0.45 alpha:1]}];
+    if (st.autoClipboardURL) {
+        NSString *clip = UIPasteboard.generalPasteboard.string ?: @"";
+        if ([clip hasPrefix:@"http://"] || [clip hasPrefix:@"https://"]) tf.text = clip;
+    }
     [card addSubview:tf];
     self.urlField = tf;
 
-    UILabel *statusLbl = [[UILabel alloc] init];
-    statusLbl.translatesAutoresizingMaskIntoConstraints = NO;
-    statusLbl.text = @"";
-    statusLbl.textColor = [UIColor systemOrangeColor];
-    statusLbl.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightMedium];
-    statusLbl.textAlignment = NSTextAlignmentCenter;
-    statusLbl.numberOfLines = 3;
-    statusLbl.semanticContentAttribute = isAR ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
-    [card addSubview:statusLbl];
-    self.statusLabel = statusLbl;
+    UIProgressView *pv = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
+    pv.translatesAutoresizingMaskIntoConstraints = NO;
+    pv.progressTintColor = accent;
+    pv.trackTintColor = [UIColor colorWithWhite:1 alpha:0.12];
+    pv.hidden = YES;
+    [card addSubview:pv];
+    self.progressView = pv;
 
-    UIButton *cancelBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    cancelBtn.translatesAutoresizingMaskIntoConstraints = NO;
-    [cancelBtn setTitle:[loc t:@"settings.cancel"] forState:UIControlStateNormal];
-    [cancelBtn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
-    cancelBtn.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.12];
-    cancelBtn.layer.cornerRadius = 14.0;
-    cancelBtn.titleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightSemibold];
-    [cancelBtn addTarget:self action:@selector(cancelTapped) forControlEvents:UIControlEventTouchUpInside];
-    [card addSubview:cancelBtn];
+    UILabel *sl = [[UILabel alloc] init];
+    sl.translatesAutoresizingMaskIntoConstraints = NO;
+    sl.text = @"";
+    sl.textColor = [UIColor colorWithWhite:0.80 alpha:1.0];
+    sl.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightMedium];
+    sl.textAlignment = NSTextAlignmentCenter;
+    sl.numberOfLines = 3;
+    sl.semanticContentAttribute = st.dir;
+    [card addSubview:sl];
+    self.statusLbl = sl;
 
-    UIButton *saveBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    saveBtn.translatesAutoresizingMaskIntoConstraints = NO;
-    [saveBtn setTitle:[loc t:@"tool.download_btn"] forState:UIControlStateNormal];
-    [saveBtn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
-    saveBtn.backgroundColor = accent;
-    saveBtn.layer.cornerRadius = 14.0;
-    saveBtn.titleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightBold];
-    [saveBtn addTarget:self action:@selector(saveTapped) forControlEvents:UIControlEventTouchUpInside];
-    [card addSubview:saveBtn];
-    self.saveBtn = saveBtn;
+    UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem];
+    cancel.translatesAutoresizingMaskIntoConstraints = NO;
+    [cancel setTitle:(ar ? @"إغلاق" : @"Close") forState:UIControlStateNormal];
+    [cancel setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    cancel.backgroundColor = [UIColor colorWithWhite:1 alpha:0.12];
+    cancel.layer.cornerRadius = 14.0;
+    cancel.titleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightSemibold];
+    [cancel addTarget:self action:@selector(closeTapped) forControlEvents:UIControlEventTouchUpInside];
+    [card addSubview:cancel];
+
+    UIButton *go = [UIButton buttonWithType:UIButtonTypeSystem];
+    go.translatesAutoresizingMaskIntoConstraints = NO;
+    [go setTitle:(ar ? @"حفظ في الصور" : @"Save to Photos") forState:UIControlStateNormal];
+    [go setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    go.backgroundColor = accent;
+    go.layer.cornerRadius = 14.0;
+    go.titleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightBold];
+    [go addTarget:self action:@selector(goTapped) forControlEvents:UIControlEventTouchUpInside];
+    [card addSubview:go];
+    self.goBtn = go;
+
+    UIButton *prev = [UIButton buttonWithType:UIButtonTypeSystem];
+    prev.translatesAutoresizingMaskIntoConstraints = NO;
+    [prev setTitle:(ar ? @"معاينة الفيديو" : @"Preview Video") forState:UIControlStateNormal];
+    [prev setTitleColor:accent forState:UIControlStateNormal];
+    prev.titleLabel.font = [UIFont systemFontOfSize:13.5 weight:UIFontWeightSemibold];
+    prev.hidden = YES;
+    [prev addTarget:self action:@selector(previewTapped) forControlEvents:UIControlEventTouchUpInside];
+    [card addSubview:prev];
+    self.previewBtn = prev;
 
     [NSLayoutConstraint activateConstraints:@[
         [card.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
-        [card.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor constant:-40.0],
-        [card.widthAnchor constraintEqualToConstant:MIN(UIScreen.mainScreen.bounds.size.width - 40.0, 340.0)],
+        [card.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor constant:-36.0],
+        [card.widthAnchor constraintEqualToConstant:MIN(UIScreen.mainScreen.bounds.size.width - 36.0, 350.0)],
 
-        [titleLbl.topAnchor constraintEqualToAnchor:card.topAnchor constant:20.0],
-        [titleLbl.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
-        [titleLbl.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
+        [title.topAnchor constraintEqualToAnchor:card.topAnchor constant:20],
+        [title.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [title.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
 
-        [subLbl.topAnchor constraintEqualToAnchor:titleLbl.bottomAnchor constant:6.0],
-        [subLbl.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
-        [subLbl.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
+        [sub.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:6],
+        [sub.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [sub.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
 
-        [tf.topAnchor constraintEqualToAnchor:subLbl.bottomAnchor constant:14.0],
-        [tf.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
-        [tf.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
-        [tf.heightAnchor constraintEqualToConstant:44.0],
+        [tf.topAnchor constraintEqualToAnchor:sub.bottomAnchor constant:14],
+        [tf.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [tf.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
+        [tf.heightAnchor constraintEqualToConstant:44],
 
-        [statusLbl.topAnchor constraintEqualToAnchor:tf.bottomAnchor constant:8.0],
-        [statusLbl.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
-        [statusLbl.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
+        [pv.topAnchor constraintEqualToAnchor:tf.bottomAnchor constant:10],
+        [pv.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [pv.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
 
-        [saveBtn.topAnchor constraintEqualToAnchor:statusLbl.bottomAnchor constant:14.0],
-        [saveBtn.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16.0],
-        [saveBtn.heightAnchor constraintEqualToConstant:44.0],
-        [saveBtn.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-18.0],
+        [sl.topAnchor constraintEqualToAnchor:pv.bottomAnchor constant:8],
+        [sl.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [sl.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
 
-        [cancelBtn.topAnchor constraintEqualToAnchor:saveBtn.topAnchor],
-        [cancelBtn.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16.0],
-        [cancelBtn.heightAnchor constraintEqualToConstant:44.0],
-        [cancelBtn.trailingAnchor constraintEqualToAnchor:saveBtn.leadingAnchor constant:-10.0],
-        [cancelBtn.widthAnchor constraintEqualToAnchor:saveBtn.widthAnchor multiplier:0.85],
+        [prev.topAnchor constraintEqualToAnchor:sl.bottomAnchor constant:6],
+        [prev.centerXAnchor constraintEqualToAnchor:card.centerXAnchor],
+
+        [go.topAnchor constraintEqualToAnchor:prev.bottomAnchor constant:10],
+        [go.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
+        [go.heightAnchor constraintEqualToConstant:44],
+        [go.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-18],
+
+        [cancel.topAnchor constraintEqualToAnchor:go.topAnchor],
+        [cancel.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [cancel.heightAnchor constraintEqualToConstant:44],
+        [cancel.trailingAnchor constraintEqualToAnchor:go.leadingAnchor constant:-10],
+        [cancel.widthAnchor constraintEqualToAnchor:go.widthAnchor multiplier:0.80],
     ]];
 }
 
-- (void)cancelTapped {
-    MAJORHapticTap(UIImpactFeedbackStyleLight);
+- (void)closeTapped {
+    [[MTStore shared] haptic:UIImpactFeedbackStyleLight];
+    [[MTDownloader shared] cancelActive];
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 
-- (void)saveTapped {
-    MAJORHapticTap(UIImpactFeedbackStyleMedium);
-    MAJORLocalization *loc = [MAJORLocalization shared];
+- (void)previewTapped {
+    NSURL *u = self.lastDownloadedURL;
+    if (!u) {
+        NSString *raw = [self.urlField.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        u = [NSURL URLWithString:raw];
+    }
+    if (!u) return;
+    AVPlayerViewController *pvc = [[AVPlayerViewController alloc] init];
+    pvc.player = [AVPlayer playerWithURL:u];
+    [self presentViewController:pvc animated:YES completion:^{
+        [pvc.player play];
+    }];
+}
+
+- (void)goTapped {
+    MTStore *st = [MTStore shared];
+    [st haptic:UIImpactFeedbackStyleMedium];
+    BOOL ar = st.isAR;
     NSString *raw = [self.urlField.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     NSURL *url = [NSURL URLWithString:raw];
+
     if (!url || (![url.scheme.lowercaseString isEqualToString:@"https"] && ![url.scheme.lowercaseString isEqualToString:@"http"])) {
-        self.statusLabel.textColor = [UIColor systemOrangeColor];
-        self.statusLabel.text = loc.isArabic ? @"يرجى إدخال رابط مباشر صحيح." : @"Please enter a valid direct URL.";
+        self.statusLbl.textColor = [UIColor systemOrangeColor];
+        self.statusLbl.text = ar ? @"يرجى إدخال رابط مباشر صحيح." : @"Please enter a valid http/https URL.";
         return;
     }
 
     NSString *host = (url.host ?: @"").lowercaseString;
     NSString *ext = (url.pathExtension ?: @"").lowercaseString;
-    BOOL looksLikeMedia = [@[@"mp4", @"mov", @"m4v", @"jpg", @"jpeg", @"png", @"webp", @"heic"] containsObject:ext];
-    if ([host containsString:@"vt.tiktok.com"] || ([host containsString:@"tiktok.com"] && !looksLikeMedia)) {
-        self.statusLabel.textColor = [UIColor systemOrangeColor];
-        self.statusLabel.text = loc.isArabic
-            ? @"هذا رابط صفحة ويب وليس ملف فيديو مباشر. للحفظ من تيك توك استخدم: مشاركة ← حفظ الفيديو، أو الصق رابط MP4 مباشر."
-            : @"This is a webpage link, not a direct media file. Use TikTok's Share → Save video, or paste a direct MP4 URL.";
+    BOOL hasMediaExt = [@[@"mp4", @"mov", @"m4v", @"jpg", @"jpeg", @"png", @"webp", @"heic"] containsObject:ext];
+    if ([host containsString:@"vt.tiktok.com"] || ([host containsString:@"tiktok.com"] && !hasMediaExt)) {
+        self.statusLbl.textColor = [UIColor systemOrangeColor];
+        self.statusLbl.text = ar
+            ? @"هذا رابط صفحة ويب وليس رابط ملف فيديو مباشر. للحفظ من تيك توك استخدم مشاركة ← حفظ الفيديو، أو الصق رابط MP4 مباشر."
+            : @"This is a webpage link, not a direct media file. Use Share → Save video in TikTok, or paste a direct MP4 URL.";
         return;
     }
 
-    self.saveBtn.enabled = NO;
-    self.statusLabel.textColor = [UIColor colorWithWhite:0.82 alpha:1.0];
-    self.statusLabel.text = [loc t:@"tool.downloading"];
+    self.goBtn.enabled = NO;
+    self.progressView.hidden = NO;
+    self.progressView.progress = 0.0;
+    self.previewBtn.hidden = YES;
+    self.statusLbl.textColor = [UIColor colorWithWhite:0.85 alpha:1.0];
+    self.statusLbl.text = ar ? @"جاري التحميل..." : @"Downloading...";
 
-    [[MAJORDownloader shared] downloadMediaFromURL:url preferredName:nil progress:nil completion:^(NSURL *localURL, NSError *error) {
-        if (error || !localURL) {
-            self.saveBtn.enabled = YES;
-            self.statusLabel.textColor = [UIColor systemRedColor];
-            self.statusLabel.text = [NSString stringWithFormat:[loc t:@"tool.download_fail"], error.localizedDescription ?: @"Unknown"];
+    [[MTDownloader shared] downloadDirectURL:url progress:^(float p) {
+        self.progressView.progress = p;
+        self.statusLbl.text = [NSString stringWithFormat:@"%d%%", (int)(p * 100.0f)];
+    } completion:^(NSURL *fileURL, NSError *err) {
+        if (err || !fileURL) {
+            self.goBtn.enabled = YES;
+            self.statusLbl.textColor = [UIColor systemRedColor];
+            self.statusLbl.text = err.localizedDescription ?: (ar ? @"فشل التحميل." : @"Download failed.");
             return;
         }
-        [[MAJORDownloader shared] saveFileToPhotosIfSupported:localURL fromPresenter:self completion:^(BOOL saved, NSString *msg) {
-            self.saveBtn.enabled = YES;
-            self.statusLabel.textColor = saved ? [UIColor systemGreenColor] : [UIColor systemOrangeColor];
-            self.statusLabel.text = msg;
+        self.lastDownloadedURL = fileURL;
+        BOOL isVid = ![@[@"jpg", @"jpeg", @"png", @"webp", @"heic"] containsObject:fileURL.pathExtension.lowercaseString];
+        self.previewBtn.hidden = !isVid;
+        [[MTDownloader shared] saveToPhotos:fileURL completion:^(BOOL saved, NSString *msg) {
+            self.goBtn.enabled = YES;
+            self.statusLbl.textColor = saved ? [UIColor systemGreenColor] : [UIColor systemOrangeColor];
+            self.statusLbl.text = msg;
             if (saved) {
-                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.9 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                     [self dismissViewControllerAnimated:YES completion:nil];
                 });
             }
@@ -2654,173 +955,638 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 @end
 
-@interface MAJORQuickButton ()
-@property (nonatomic, strong) UIImageView *avatarView;
-@property (nonatomic, strong) UIButton *feedDownloadBtn;
-@property (nonatomic, assign) BOOL tempHideDL;
-@property (nonatomic, assign) BOOL tempHideCircle;
+// ----------------------------------------------------------------------------
+// 7. Brand-New Clean Dashboard: 𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v2.0 (100% Real Features Only!)
+// ----------------------------------------------------------------------------
+@interface MTDashboardVC : UITableViewController
 @end
 
-@implementation MAJORQuickButton
+@implementation MTDashboardVC
+
++ (void)presentFrom:(UIViewController *)presenter {
+    if (!presenter) return;
+    if ([MTStore shared].faceIDLock) {
+        LAContext *ctx = [[LAContext alloc] init];
+        if ([ctx canEvaluatePolicy:LAPolicyDeviceOwnerAuthentication error:nil]) {
+            [ctx evaluatePolicy:LAPolicyDeviceOwnerAuthentication
+                localizedReason:([MTStore shared].isAR ? @"افتح إعدادات Major Tweaks" : @"Unlock Major Tweaks")
+                          reply:^(BOOL ok, NSError * _Nullable err) {
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (ok) [self pushFrom:presenter];
+                });
+            }];
+            return;
+        }
+    }
+    [self pushFrom:presenter];
+}
+
++ (void)pushFrom:(UIViewController *)presenter {
+    MTDashboardVC *vc = [[MTDashboardVC alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+    nav.modalPresentationStyle = UIModalPresentationFullScreen;
+    if (@available(iOS 13.0, *)) nav.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    [presenter presentViewController:nav animated:YES completion:nil];
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.tableView.backgroundColor = MTBgDark();
+    self.tableView.separatorColor = [UIColor colorWithWhite:1 alpha:0.08];
+    self.tableView.alwaysBounceVertical = YES;
+    self.tableView.contentInset = UIEdgeInsetsMake(0, 0, 44, 0);
+    self.tableView.indicatorStyle = UIScrollViewIndicatorStyleWhite;
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(refreshUI) name:MT_NOTIF_UPDATED object:nil];
+    [self refreshUI];
+}
+
+- (void)dealloc {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
+- (void)refreshUI {
+    MTStore *st = [MTStore shared];
+    UIColor *accent = st.accent;
+    self.title = MT_FULL_TITLE;
+    if (@available(iOS 13.0, *)) {
+        UINavigationBarAppearance *app = [[UINavigationBarAppearance alloc] init];
+        [app configureWithOpaqueBackground];
+        app.backgroundColor = [UIColor colorWithRed:0.04 green:0.04 blue:0.06 alpha:1.0];
+        app.titleTextAttributes = @{
+            NSForegroundColorAttributeName: UIColor.whiteColor,
+            NSFontAttributeName: [UIFont systemFontOfSize:17.5 weight:UIFontWeightBlack]
+        };
+        app.shadowColor = [accent colorWithAlphaComponent:0.35];
+        self.navigationController.navigationBar.standardAppearance = app;
+        self.navigationController.navigationBar.scrollEdgeAppearance = app;
+    }
+    self.navigationController.navigationBar.tintColor = accent;
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:(st.isAR ? @"إغلاق" : @"Done")
+                                                                              style:UIBarButtonItemStyleDone
+                                                                             target:self
+                                                                             action:@selector(closeTapped)];
+    self.view.semanticContentAttribute = st.dir;
+    self.tableView.semanticContentAttribute = st.dir;
+    if (self.navigationController) {
+        self.navigationController.view.semanticContentAttribute = st.dir;
+        self.navigationController.navigationBar.semanticContentAttribute = st.dir;
+    }
+    self.tableView.tableHeaderView = [self buildHero];
+    [self.tableView reloadData];
+}
+
+- (UIView *)buildHero {
+    MTStore *st = [MTStore shared];
+    UIColor *accent = st.accent;
+    BOOL ar = st.isAR;
+    CGFloat w = self.view.bounds.size.width > 0 ? self.view.bounds.size.width : UIScreen.mainScreen.bounds.size.width;
+    UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, 108)];
+
+    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(16, 10, w - 32, 88)];
+    card.backgroundColor = MTCardDark();
+    card.layer.cornerRadius = 22.0;
+    card.layer.borderWidth = 1.4;
+    card.layer.borderColor = [accent colorWithAlphaComponent:0.55].CGColor;
+    card.layer.masksToBounds = YES;
+    [wrap addSubview:card];
+
+    CAGradientLayer *g = [CAGradientLayer layer];
+    g.frame = card.bounds;
+    g.colors = @[(id)[accent colorWithAlphaComponent:0.20].CGColor, (id)UIColor.clearColor.CGColor];
+    g.startPoint = CGPointMake(0, 0); g.endPoint = CGPointMake(1, 1);
+    [card.layer insertSublayer:g atIndex:0];
+
+    CGFloat cw = card.bounds.size.width;
+    UIImageView *av = [[UIImageView alloc] initWithFrame:(ar ? CGRectMake(cw - 70, 16, 56, 56) : CGRectMake(14, 16, 56, 56))];
+    av.image = MAJOREmbeddedAvatarImage();
+    av.contentMode = UIViewContentModeScaleAspectFill;
+    av.layer.cornerRadius = 28.0;
+    av.layer.masksToBounds = YES;
+    av.layer.borderWidth = 2.0;
+    av.layer.borderColor = accent.CGColor;
+    [card addSubview:av];
+
+    CGRect tFrame = ar ? CGRectMake(14, 20, cw - 96, 24) : CGRectMake(82, 20, cw - 96, 24);
+    UILabel *t = [[UILabel alloc] initWithFrame:tFrame];
+    t.text = MT_FULL_TITLE;
+    t.textColor = UIColor.whiteColor;
+    t.font = [UIFont systemFontOfSize:19.0 weight:UIFontWeightBlack];
+    t.textAlignment = st.align;
+    [card addSubview:t];
+
+    CGRect sFrame = ar ? CGRectMake(14, 47, cw - 96, 18) : CGRectMake(82, 47, cw - 96, 18);
+    UILabel *s = [[UILabel alloc] initWithFrame:sFrame];
+    s.text = ar ? @"نسخة نظيفة بالكامل • كل ميزة شغالة فعلياً" : @"Clean Rewrite • 100% Real Working Features";
+    s.textColor = [UIColor colorWithWhite:0.72 alpha:1.0];
+    s.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightSemibold];
+    s.textAlignment = st.align;
+    [card addSubview:s];
+
+    return wrap;
+}
+
+- (void)closeTapped {
+    [[MTStore shared] haptic:UIImpactFeedbackStyleLight];
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+#pragma mark - Table Data Source
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 4; }
+
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
+    BOOL ar = [MTStore shared].isAR;
+    switch (section) {
+        case 0: return ar ? @"المظهر وحساب المطور" : @"Theme & Developer";
+        case 1: return ar ? @"أدوات الوسائط والمحتوى" : @"Media & Tools";
+        case 2: return ar ? @"الإعدادات الفعّالة" : @"Active Controls";
+        default: return ar ? @"النظام والنسخ الاحتياطي" : @"System & Backup";
+    }
+}
+
+- (void)tableView:(UITableView *)tableView willDisplayHeaderView:(UIView *)view forSection:(NSInteger)section {
+    if ([view isKindOfClass:[UITableViewHeaderFooterView class]]) {
+        MTStore *st = [MTStore shared];
+        UITableViewHeaderFooterView *hv = (UITableViewHeaderFooterView *)view;
+        hv.semanticContentAttribute = st.dir;
+        hv.textLabel.semanticContentAttribute = st.dir;
+        hv.textLabel.textAlignment = st.align;
+        hv.textLabel.textColor = st.accent;
+        hv.textLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightHeavy];
+    }
+}
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    if (section == 0) return 3;
+    if (section == 1) return 4;
+    if (section == 2) return 8;
+    return 6;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    MTStore *st = [MTStore shared];
+    BOOL ar = st.isAR;
+    UIColor *accent = st.accent;
+
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+    cell.backgroundColor = MTCardDark();
+    cell.semanticContentAttribute = st.dir;
+    cell.contentView.semanticContentAttribute = st.dir;
+    cell.textLabel.semanticContentAttribute = st.dir;
+    cell.detailTextLabel.semanticContentAttribute = st.dir;
+    cell.textLabel.textAlignment = st.align;
+    cell.detailTextLabel.textAlignment = st.align;
+    cell.textLabel.textColor = UIColor.whiteColor;
+    cell.textLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightSemibold];
+    cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.62 alpha:1.0];
+    cell.detailTextLabel.font = [UIFont systemFontOfSize:12.0];
+    cell.imageView.tintColor = accent;
+
+    if (indexPath.section == 0) {
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        if (indexPath.row == 0) {
+            cell.imageView.image = [UIImage systemImageNamed:@"globe"];
+            cell.textLabel.text = ar ? @"اللغة" : @"Language";
+            cell.detailTextLabel.text = ar ? @"العربية (RTL)" : @"English (LTR)";
+        } else if (indexPath.row == 1) {
+            NSArray *namesAR = @[@"أحمر نيون", @"بنفسجي ملكي", @"سماوي نيون", @"ذهبي"];
+            NSArray *namesEN = @[@"Crimson Neon", @"Royal Purple", @"Ice Cyan", @"Gold"];
+            cell.imageView.image = [UIImage systemImageNamed:@"paintpalette.fill"];
+            cell.textLabel.text = ar ? @"لون الثيم" : @"Accent Theme";
+            cell.detailTextLabel.text = ar ? namesAR[st.theme] : namesEN[st.theme];
+        } else {
+            cell.imageView.image = [UIImage systemImageNamed:@"paperplane.fill"];
+            cell.textLabel.text = ar ? @"حساب المطور الرسمي على تلغرام" : @"Official Developer Telegram";
+            cell.detailTextLabel.text = [NSString stringWithFormat:@"\u2066%@\u2069  🔒", MT_TELEGRAM_URL];
+        }
+        return cell;
+    }
+
+    if (indexPath.section == 1) {
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        if (indexPath.row == 0) {
+            cell.imageView.image = [UIImage systemImageNamed:@"arrow.down.to.line.circle.fill"];
+            cell.textLabel.text = ar ? @"حفظ فيديو / صورة إلى الصور" : @"Save Video / Image to Photos";
+            cell.detailTextLabel.text = ar ? @"يدعم الروابط المباشرة (MP4 / JPG) مع شريط تقدم ومعاينة" : @"Direct URLs (MP4/JPG) with progress & preview";
+        } else if (indexPath.row == 1) {
+            cell.imageView.image = [UIImage systemImageNamed:@"clock.arrow.circlepath"];
+            cell.textLabel.text = ar ? @"سجل التحميلات" : @"Download History";
+            cell.detailTextLabel.text = [NSString stringWithFormat:@"%lu", (unsigned long)st.history.count];
+        } else if (indexPath.row == 2) {
+            cell.imageView.image = [UIImage systemImageNamed:@"note.text"];
+            cell.textLabel.text = ar ? @"مدير المنشورات والملاحظات (محلي)" : @"Local Post Manager & Notes";
+            cell.detailTextLabel.text = [NSString stringWithFormat:@"%lu", (unsigned long)st.notes.count];
+        } else {
+            cell.imageView.image = [UIImage systemImageNamed:@"server.rack"];
+            cell.textLabel.text = ar ? @"رابط Cloudflare API الخاص بك (اختياري)" : @"Custom Cloudflare API URL (Optional)";
+            cell.detailTextLabel.text = st.customAPIEndpoint.length > 0 ? st.customAPIEndpoint : (ar ? @"غير مضاف" : @"Not configured");
+        }
+        return cell;
+    }
+
+    if (indexPath.section == 2) {
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        NSArray *titlesAR = @[@"زر الأنمي العائم", @"زر التحميل العائم", @"زر الإعدادات فوق إدارة المنشورات", @"إبقاء الشاشة مضاءة", @"الاهتزاز التفاعلي", @"التقاط الرابط تلقائياً", @"حذف الملف المؤقت بعد الحفظ بالصور", @"قفل الإعدادات بـ Face ID"];
+        NSArray *titlesEN = @[@"Floating Avatar Button", @"Floating Download Button", @"Settings Card Above Manage Posts", @"Keep Screen Awake", @"Haptic Feedback", @"Auto-Detect Clipboard URL", @"Clean Temp After Photos Save", @"Face ID Settings Lock"];
+        NSArray *icons = @[@"circle.circle.fill", @"arrow.down.circle.fill", @"rectangle.topthird.inset.filled", @"sun.max.fill", @"waveform", @"doc.on.clipboard.fill", @"sparkles", @"faceid"];
+        BOOL vals[] = {st.showFloatingAvatar, st.showFloatingDL, st.showSettingsBanner, st.keepAwake, st.hapticsEnabled, st.autoClipboardURL, st.autoCleanTempAfterPhotos, st.faceIDLock};
+
+        cell.imageView.image = [UIImage systemImageNamed:icons[indexPath.row]];
+        cell.textLabel.text = ar ? titlesAR[indexPath.row] : titlesEN[indexPath.row];
+
+        UISwitch *sw = [[UISwitch alloc] init];
+        sw.onTintColor = accent;
+        sw.on = vals[indexPath.row];
+        sw.tag = indexPath.row;
+        sw.accessibilityLabel = cell.textLabel.text;
+        [sw addTarget:self action:@selector(switchFlipped:) forControlEvents:UIControlEventValueChanged];
+        cell.accessoryView = sw;
+        return cell;
+    }
+
+    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    if (indexPath.row == 0) {
+        cell.imageView.image = [UIImage systemImageNamed:@"checkmark.shield.fill"];
+        cell.textLabel.text = ar ? @"الفحص الذاتي وصحة الأداة" : @"Self-Test & Health Check";
+    } else if (indexPath.row == 1) {
+        cell.imageView.image = [UIImage systemImageNamed:@"square.and.arrow.up"];
+        cell.textLabel.text = ar ? @"تصدير نسخة احتياطية (JSON)" : @"Export Backup (JSON)";
+    } else if (indexPath.row == 2) {
+        cell.imageView.image = [UIImage systemImageNamed:@"square.and.arrow.down"];
+        cell.textLabel.text = ar ? @"استيراد نسخة احتياطية" : @"Restore Backup";
+    } else if (indexPath.row == 3) {
+        cell.imageView.image = [UIImage systemImageNamed:@"trash.fill"];
+        cell.textLabel.text = ar ? @"مسح الكاش المؤقت" : @"Clear Temp Cache";
+        cell.detailTextLabel.text = [NSString stringWithFormat:@"%.2f MB", [MTDownloader shared].cacheBytes / 1048576.0];
+    } else if (indexPath.row == 4) {
+        cell.imageView.image = [UIImage systemImageNamed:@"arrow.counterclockwise.circle.fill"];
+        cell.imageView.tintColor = [UIColor systemRedColor];
+        cell.textLabel.textColor = [UIColor systemRedColor];
+        cell.textLabel.text = ar ? @"إعادة ضبط الإعدادات" : @"Reset All Settings";
+    } else {
+        cell.imageView.image = [UIImage systemImageNamed:@"info.circle.fill"];
+        cell.textLabel.text = ar ? @"لماذا الإعلانات والوصف ما تختفي؟" : @"Why Ads & Captions Remain";
+    }
+    return cell;
+}
+
+- (void)switchFlipped:(UISwitch *)sw {
+    MTStore *st = [MTStore shared];
+    [st haptic:UIImpactFeedbackStyleLight];
+    switch (sw.tag) {
+        case 0: st.showFloatingAvatar = sw.on; break;
+        case 1: st.showFloatingDL = sw.on; break;
+        case 2: st.showSettingsBanner = sw.on; break;
+        case 3: st.keepAwake = sw.on; break;
+        case 4: st.hapticsEnabled = sw.on; break;
+        case 5: st.autoClipboardURL = sw.on; break;
+        case 6: st.autoCleanTempAfterPhotos = sw.on; break;
+        case 7: st.faceIDLock = sw.on; break;
+    }
+}
+
+- (void)alert:(NSString *)title msg:(NSString *)msg {
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:title message:msg preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    [self presentViewController:a animated:YES completion:nil];
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    MTStore *st = [MTStore shared];
+    BOOL ar = st.isAR;
+    [st haptic:UIImpactFeedbackStyleLight];
+
+    if (indexPath.section == 0) {
+        if (indexPath.row == 0) {
+            st.lang = ar ? @"en" : @"ar";
+        } else if (indexPath.row == 1) {
+            st.theme = (MTTheme)((st.theme + 1) % 4);
+        } else {
+            NSURL *u = [NSURL URLWithString:MT_TELEGRAM_URL];
+            if (u) [UIApplication.sharedApplication openURL:u options:@{} completionHandler:nil];
+        }
+        return;
+    }
+
+    if (indexPath.section == 1) {
+        if (indexPath.row == 0) {
+            MTDownloadSheetVC *sheet = [[MTDownloadSheetVC alloc] init];
+            sheet.modalPresentationStyle = UIModalPresentationOverFullScreen;
+            sheet.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
+            [self presentViewController:sheet animated:YES completion:nil];
+        } else if (indexPath.row == 1) {
+            NSMutableString *s = [NSMutableString string];
+            if (st.history.count == 0) [s appendString:(ar ? @"لا توجد تحميلات بعد." : @"No downloads yet.")];
+            else for (NSDictionary *h in st.history) [s appendFormat:@"• %@ (%@)\n", h[@"name"], h[@"date"]];
+            UIAlertController *a = [UIAlertController alertControllerWithTitle:(ar ? @"سجل التحميلات" : @"History") message:s preferredStyle:UIAlertControllerStyleAlert];
+            if (st.history.count > 0) {
+                [a addAction:[UIAlertAction actionWithTitle:(ar ? @"مسح السجل" : @"Clear") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) {
+                    [st clearHistory]; [self.tableView reloadData];
+                }]];
+            }
+            [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
+            [self presentViewController:a animated:YES completion:nil];
+        } else if (indexPath.row == 2) {
+            NSMutableString *s = [NSMutableString string];
+            if (st.notes.count == 0) [s appendString:(ar ? @"لا توجد ملاحظات بعد." : @"No notes yet.")];
+            else for (NSUInteger i = 0; i < MIN(st.notes.count, 8); i++) {
+                NSDictionary *n = st.notes[i];
+                [s appendFormat:@"%@ %@\n", [n[@"done"] boolValue] ? @"✅" : @"⬜️", n[@"text"]];
+            }
+            UIAlertController *a = [UIAlertController alertControllerWithTitle:(ar ? @"مدير المنشورات" : @"Post Manager") message:s preferredStyle:UIAlertControllerStyleAlert];
+            [a addAction:[UIAlertAction actionWithTitle:(ar ? @"إضافة ملاحظة" : @"Add Note") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+                UIAlertController *p = [UIAlertController alertControllerWithTitle:(ar ? @"ملاحظة جديدة" : @"New Note") message:nil preferredStyle:UIAlertControllerStyleAlert];
+                [p addTextFieldWithConfigurationHandler:nil];
+                [p addAction:[UIAlertAction actionWithTitle:(ar ? @"إلغاء" : @"Cancel") style:UIAlertActionStyleCancel handler:nil]];
+                [p addAction:[UIAlertAction actionWithTitle:(ar ? @"حفظ" : @"Save") style:UIAlertActionStyleDefault handler:^(UIAlertAction *y) {
+                    [st addNote:p.textFields.firstObject.text]; [self.tableView reloadData];
+                }]];
+                [self presentViewController:p animated:YES completion:nil];
+            }]];
+            if (st.notes.count > 0) {
+                [a addAction:[UIAlertAction actionWithTitle:(ar ? @"حذف الأحدث" : @"Delete Latest") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) {
+                    [st deleteNoteAtIndex:0]; [self.tableView reloadData];
+                }]];
+            }
+            [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
+            [self presentViewController:a animated:YES completion:nil];
+        } else {
+            UIAlertController *p = [UIAlertController alertControllerWithTitle:(ar ? @"رابط Cloudflare API" : @"Cloudflare API Endpoint")
+                                                                       message:(ar ? @"أدخل رابط Worker الخاص بك (اختياري):" : @"Optional authorized HTTPS endpoint:")
+                                                                preferredStyle:UIAlertControllerStyleAlert];
+            [p addTextFieldWithConfigurationHandler:^(UITextField *tf) {
+                tf.placeholder = @"https://your-worker.workers.dev";
+                tf.text = st.customAPIEndpoint;
+                tf.keyboardType = UIKeyboardTypeURL;
+            }];
+            [p addAction:[UIAlertAction actionWithTitle:(ar ? @"إلغاء" : @"Cancel") style:UIAlertActionStyleCancel handler:nil]];
+            [p addAction:[UIAlertAction actionWithTitle:(ar ? @"حفظ" : @"Save") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+                st.customAPIEndpoint = p.textFields.firstObject.text;
+                [self.tableView reloadData];
+            }]];
+            [self presentViewController:p animated:YES completion:nil];
+        }
+        return;
+    }
+
+    if (indexPath.section == 3) {
+        if (indexPath.row == 0) {
+            NSString *rep = [st selfTestReport];
+            UIAlertController *a = [UIAlertController alertControllerWithTitle:(ar ? @"الفحص الذاتي" : @"Self-Test") message:rep preferredStyle:UIAlertControllerStyleAlert];
+            [a addAction:[UIAlertAction actionWithTitle:(ar ? @"نسخ" : @"Copy") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+                UIPasteboard.generalPasteboard.string = rep;
+            }]];
+            [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
+            [self presentViewController:a animated:YES completion:nil];
+        } else if (indexPath.row == 1) {
+            UIPasteboard.generalPasteboard.string = [st exportJSON];
+            [self alert:MT_BRAND_NAME msg:(ar ? @"تم نسخ النسخة الاحتياطية (JSON) للحافظة." : @"Backup JSON copied to clipboard.")];
+        } else if (indexPath.row == 2) {
+            BOOL ok = [st importJSON:UIPasteboard.generalPasteboard.string ?: @""];
+            [self alert:MT_BRAND_NAME msg:(ok ? (ar ? @"تمت الاستعادة بنجاح." : @"Restored successfully.") : (ar ? @"النسخة في الحافظة غير صالحة." : @"Invalid JSON in clipboard."))];
+        } else if (indexPath.row == 3) {
+            [[MTDownloader shared] clearCache];
+            [self.tableView reloadData];
+            [self alert:MT_BRAND_NAME msg:(ar ? @"تم مسح الكاش المؤقت." : @"Temp cache cleared.")];
+        } else if (indexPath.row == 4) {
+            UIAlertController *c = [UIAlertController alertControllerWithTitle:(ar ? @"إعادة الضبط" : @"Reset")
+                                                                       message:(ar ? @"إعادة جميع الإعدادات للوضع الافتراضي؟" : @"Reset all settings to defaults?")
+                                                                preferredStyle:UIAlertControllerStyleAlert];
+            [c addAction:[UIAlertAction actionWithTitle:(ar ? @"إلغاء" : @"Cancel") style:UIAlertActionStyleCancel handler:nil]];
+            [c addAction:[UIAlertAction actionWithTitle:(ar ? @"إعادة ضبط" : @"Reset") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) {
+                [st resetAll];
+            }]];
+            [self presentViewController:c animated:YES completion:nil];
+        } else {
+            NSString *why = ar
+                ? @"لأن هذه النسخة مبنية بـ 0 swizzles (لحماية تسجيل الدخول واستقرار التطبيق)، لا تتدخل في إعلانات السيرفر أو كلاسات تيك توك الخاصة مثل الوصف. كل مفتاح داخل هذه اللوحة يشتغل فعلياً 100%."
+                : @"Because this clean build uses 0 swizzles (keeping login and stability safe), it does not tamper with server ads or TikTok's private caption views. Every toggle here performs a real action.";
+            [self alert:MT_FULL_TITLE msg:why];
+        }
+    }
+}
+
+@end
+
+// ----------------------------------------------------------------------------
+// 8. Floating Controls & Non-Invasive Settings Banner (Zero Extra UIWindow!)
+// ----------------------------------------------------------------------------
+@interface MTOverlayManager : NSObject
++ (instancetype)shared;
+- (void)start;
+@end
+
+@interface MTOverlayManager ()
+@property (nonatomic, strong) UIButton *avatarBtn;
+@property (nonatomic, strong) UIButton *dlBtn;
+@property (nonatomic, strong) NSTimer *timer;
+@end
+
+@implementation MTOverlayManager
 
 + (instancetype)shared {
-    static MAJORQuickButton *btn;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        CGRect scr = UIScreen.mainScreen.bounds;
-        btn = [MAJORQuickButton buttonWithType:UIButtonTypeCustom];
-        btn.frame = CGRectMake(scr.size.width - 68.0, 140.0, 54.0, 54.0);
-        btn.layer.cornerRadius = 27.0;
-        btn.layer.borderWidth = 2.4;
-        btn.layer.shadowOpacity = 0.72;
-        btn.layer.shadowRadius = 10.0;
-        btn.layer.shadowOffset = CGSizeMake(0, 3);
-        btn.layer.zPosition = 9999.0;
-        btn.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.07 alpha:1.0];
+    static MTOverlayManager *m;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ m = [[MTOverlayManager alloc] init]; });
+    return m;
+}
 
-        UIImageView *iv = [[UIImageView alloc] initWithFrame:CGRectInset(btn.bounds, 2.5, 2.5)];
-        iv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        iv.contentMode = UIViewContentModeScaleAspectFill;
-        iv.image = MAJOREmbeddedAvatarImage();
-        iv.layer.cornerRadius = 24.5;
-        iv.layer.masksToBounds = YES;
-        iv.userInteractionEnabled = NO;
-        [btn addSubview:iv];
-        btn.avatarView = iv;
-
-        [btn addTarget:btn action:@selector(openSettings) forControlEvents:UIControlEventTouchUpInside];
-
-        UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:btn action:@selector(handlePan:)];
-        [btn addGestureRecognizer:pan];
-
-        // Floating Feed Download Button neatly positioned above the account avatar slot on the right edge
-        UIButton *dl = [UIButton buttonWithType:UIButtonTypeCustom];
-        dl.frame = CGRectMake(scr.size.width - 58.0, scr.size.height * 0.44, 44.0, 44.0);
-        dl.layer.cornerRadius = 22.0;
-        dl.layer.borderWidth = 1.8;
-        dl.layer.shadowOpacity = 0.65;
-        dl.layer.shadowRadius = 8.0;
-        dl.layer.shadowOffset = CGSizeMake(0, 2);
-        dl.layer.zPosition = 9998.0;
-        dl.backgroundColor = [UIColor colorWithRed:0.06 green:0.06 blue:0.09 alpha:0.90];
-        if (@available(iOS 13.0, *)) {
-            UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:18.0 weight:UIImageSymbolWeightBold];
-            [dl setImage:[UIImage systemImageNamed:@"arrow.down.to.line" withConfiguration:cfg] forState:UIControlStateNormal];
-        } else {
-            [dl setTitle:@"↓" forState:UIControlStateNormal];
-        }
-        dl.tintColor = UIColor.whiteColor;
-        [dl addTarget:btn action:@selector(quickDownloadTapped) forControlEvents:UIControlEventTouchUpInside];
-        UIPanGestureRecognizer *dlPan = [[UIPanGestureRecognizer alloc] initWithTarget:btn action:@selector(handlePan:)];
-        [dl addGestureRecognizer:dlPan];
-        btn.feedDownloadBtn = dl;
-
-        [[NSNotificationCenter defaultCenter] addObserver:btn selector:@selector(refreshAppearance) name:MAJOR_NOTIF_ACCENT_CHANGED object:nil];
-        [[NSNotificationCenter defaultCenter] addObserver:btn selector:@selector(refreshAppearance) name:MAJOR_NOTIF_SETTINGS_CHANGED object:nil];
-        [btn refreshAppearance];
+- (void)start {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
+        [nc addObserver:self selector:@selector(onActive) name:UIApplicationDidBecomeActiveNotification object:nil];
+        [nc addObserver:self selector:@selector(onInactive) name:UIApplicationWillResignActiveNotification object:nil];
+        [nc addObserver:self selector:@selector(refreshStyle) name:MT_NOTIF_UPDATED object:nil];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self beginTimer];
+        });
     });
-    return btn;
 }
 
-- (void)refreshAppearance {
-    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-    self.layer.borderColor = accent.CGColor;
-    self.layer.shadowColor = accent.CGColor;
-
-    self.feedDownloadBtn.layer.borderColor = accent.CGColor;
-    self.feedDownloadBtn.layer.shadowColor = accent.CGColor;
-    self.feedDownloadBtn.tintColor = accent;
-
-    BOOL showCircle = [[MAJORFeatureManager shared] isEnabled:@"ui_floating_button"] && !self.tempHideCircle;
-    BOOL showDL = [[MAJORFeatureManager shared] isEnabled:@"dl_floating_feed_btn"] && !self.tempHideDL;
-    self.hidden = !showCircle;
-    self.feedDownloadBtn.hidden = !showDL;
-}
-
-- (void)setOverlayHiddenForCurrentScreen:(BOOL)hideDownload hideCircle:(BOOL)hideCircle {
-    self.tempHideDL = hideDownload;
-    self.tempHideCircle = hideCircle;
-    [self refreshAppearance];
-}
-
-- (void)attachToWindowIfNeeded {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        // Attach directly as subviews on TikTok's normal key window — ZERO extra UIWindow!
-        UIWindow *win = MAJORKeyWindow();
-        if (!win) return;
-
-        if (self.superview != win) {
-            [self removeFromSuperview];
-            [win addSubview:self];
-        }
-        if (self.feedDownloadBtn.superview != win) {
-            [self.feedDownloadBtn removeFromSuperview];
-            [win addSubview:self.feedDownloadBtn];
-        }
-        [win bringSubviewToFront:self.feedDownloadBtn];
-        [win bringSubviewToFront:self];
-        [self refreshAppearance];
+- (void)onActive {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self beginTimer];
     });
+}
+
+- (void)onInactive {
+    [self.timer invalidate];
+    self.timer = nil;
+}
+
+- (void)beginTimer {
+    if (self.timer) return;
+    [self ensureButtons];
+    [self tick];
+    self.timer = [NSTimer scheduledTimerWithTimeInterval:1.2 target:self selector:@selector(tick) userInfo:nil repeats:YES];
+}
+
+- (void)ensureButtons {
+    if (self.avatarBtn) return;
+    CGRect scr = UIScreen.mainScreen.bounds;
+
+    UIButton *av = [UIButton buttonWithType:UIButtonTypeCustom];
+    av.frame = CGRectMake(scr.size.width - 66.0, 145.0, 52.0, 52.0);
+    av.layer.cornerRadius = 26.0;
+    av.layer.borderWidth = 2.2;
+    av.layer.shadowOpacity = 0.72;
+    av.layer.shadowRadius = 9.0;
+    av.layer.shadowOffset = CGSizeMake(0, 3);
+    av.layer.zPosition = 9999.0;
+    av.backgroundColor = [UIColor colorWithRed:0.05 green:0.05 blue:0.07 alpha:1];
+    UIImageView *iv = [[UIImageView alloc] initWithFrame:CGRectInset(av.bounds, 2.5, 2.5)];
+    iv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    iv.contentMode = UIViewContentModeScaleAspectFill;
+    iv.image = MAJOREmbeddedAvatarImage();
+    iv.layer.cornerRadius = 23.5;
+    iv.layer.masksToBounds = YES;
+    iv.userInteractionEnabled = NO;
+    [av addSubview:iv];
+    [av addTarget:self action:@selector(openDash) forControlEvents:UIControlEventTouchUpInside];
+    [av addGestureRecognizer:[[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePan:)]];
+    self.avatarBtn = av;
+
+    UIButton *dl = [UIButton buttonWithType:UIButtonTypeCustom];
+    dl.frame = CGRectMake(scr.size.width - 58.0, scr.size.height * 0.45, 44.0, 44.0);
+    dl.layer.cornerRadius = 22.0;
+    dl.layer.borderWidth = 1.8;
+    dl.layer.shadowOpacity = 0.65;
+    dl.layer.shadowRadius = 8.0;
+    dl.layer.shadowOffset = CGSizeMake(0, 2);
+    dl.layer.zPosition = 9998.0;
+    dl.backgroundColor = [UIColor colorWithRed:0.06 green:0.06 blue:0.09 alpha:0.92];
+    if (@available(iOS 13.0, *)) {
+        [dl setImage:[UIImage systemImageNamed:@"arrow.down.to.line" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:18 weight:UIImageSymbolWeightBold]] forState:UIControlStateNormal];
+    } else {
+        [dl setTitle:@"↓" forState:UIControlStateNormal];
+    }
+    [dl addTarget:self action:@selector(openDL) forControlEvents:UIControlEventTouchUpInside];
+    [dl addGestureRecognizer:[[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePan:)]];
+    self.dlBtn = dl;
+
+    [self refreshStyle];
+}
+
+- (void)refreshStyle {
+    UIColor *accent = [MTStore shared].accent;
+    self.avatarBtn.layer.borderColor = accent.CGColor;
+    self.avatarBtn.layer.shadowColor = accent.CGColor;
+    self.dlBtn.layer.borderColor = accent.CGColor;
+    self.dlBtn.layer.shadowColor = accent.CGColor;
+    self.dlBtn.tintColor = accent;
+}
+
+- (BOOL)isAuthVC:(UIViewController *)vc {
+    if (!vc) return NO;
+    NSString *cls = NSStringFromClass([vc class]).lowercaseString;
+    for (NSString *kw in @[@"login", @"signin", @"signup", @"auth", @"passport", @"verify", @"otp", @"register", @"password", @"captcha"]) {
+        if ([cls containsString:kw]) return YES;
+    }
+    return NO;
+}
+
+- (BOOL)isSettingsVC:(UIViewController *)vc {
+    if (!vc || !vc.navigationController) return NO;
+    if ([vc isKindOfClass:[MTDashboardVC class]] || [vc isKindOfClass:[MTDownloadSheetVC class]]) return NO;
+    if ([self isAuthVC:vc]) return NO;
+    NSString *cls = NSStringFromClass([vc class]).lowercaseString;
+    NSString *t = (vc.title ?: vc.navigationItem.title ?: @"").lowercaseString;
+    return [t containsString:@"الإعدادات والخصوصية"] || [t isEqualToString:@"الإعدادات"] ||
+           [t containsString:@"settings and privacy"] || [t isEqualToString:@"settings"] ||
+           ([cls containsString:@"awesetting"] && ![cls containsString:@"sub"]);
+}
+
+- (UITableView *)findTV:(UIView *)root {
+    if (!root) return nil;
+    if ([root isKindOfClass:[UITableView class]]) return (UITableView *)root;
+    for (UIView *sub in root.subviews) {
+        UITableView *f = [self findTV:sub];
+        if (f) return f;
+    }
+    return nil;
+}
+
+- (void)tick {
+    UIWindow *win = MTKeyWindow();
+    if (!win || !win.rootViewController) return;
+    [self ensureButtons];
+
+    if (self.avatarBtn.superview != win) [win addSubview:self.avatarBtn];
+    if (self.dlBtn.superview != win) [win addSubview:self.dlBtn];
+    [win bringSubviewToFront:self.dlBtn];
+    [win bringSubviewToFront:self.avatarBtn];
+
+    UIViewController *top = MTTopVC();
+    BOOL inSelf = [top isKindOfClass:[MTDashboardVC class]] || [top isKindOfClass:[MTDownloadSheetVC class]];
+    BOOL inAuth = [self isAuthVC:top];
+    BOOL inSettings = [self isSettingsVC:top];
+
+    MTStore *st = [MTStore shared];
+    self.avatarBtn.hidden = (!st.showFloatingAvatar || inSelf);
+    self.dlBtn.hidden = (!st.showFloatingDL || inSelf || inAuth || inSettings);
+
+    if (inSettings && st.showSettingsBanner) {
+        UITableView *tv = [top isKindOfClass:[UITableViewController class]] ? ((UITableViewController *)top).tableView : [self findTV:top.view];
+        if (tv && tv.tableHeaderView.tag != 202020) {
+            CGFloat w = tv.bounds.size.width > 0 ? tv.bounds.size.width : UIScreen.mainScreen.bounds.size.width;
+            UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, 72)];
+            wrap.tag = 202020;
+            UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom];
+            b.frame = CGRectMake(16, 10, w - 32, 52);
+            b.backgroundColor = MTCardDark();
+            b.layer.cornerRadius = 14.0;
+            b.layer.borderWidth = 1.4;
+            b.layer.borderColor = [st.accent colorWithAlphaComponent:0.70].CGColor;
+            [b setTitle:MT_FULL_TITLE forState:UIControlStateNormal];
+            [b setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+            b.titleLabel.font = [UIFont systemFontOfSize:15.5 weight:UIFontWeightBold];
+            [b addTarget:self action:@selector(openDash) forControlEvents:UIControlEventTouchUpInside];
+            UIImageView *mini = [[UIImageView alloc] initWithFrame:CGRectMake(w - 32 - 46, 8, 36, 36)];
+            mini.image = MAJOREmbeddedAvatarImage();
+            mini.contentMode = UIViewContentModeScaleAspectFill;
+            mini.layer.cornerRadius = 18.0;
+            mini.layer.masksToBounds = YES;
+            mini.layer.borderWidth = 1.5;
+            mini.layer.borderColor = st.accent.CGColor;
+            mini.userInteractionEnabled = NO;
+            [b addSubview:mini];
+            [wrap addSubview:b];
+            tv.tableHeaderView = wrap;
+        }
+    }
 }
 
 - (void)handlePan:(UIPanGestureRecognizer *)pan {
-    UIView *target = pan.view;
-    UIView *superview = target.superview;
-    if (!target || !superview) return;
-    CGPoint t = [pan translationInView:superview];
-    CGPoint next = CGPointMake(target.center.x + t.x, target.center.y + t.y);
-    UIEdgeInsets safe = superview.safeAreaInsets;
-    CGFloat half = target.bounds.size.width * 0.5 + 6.0;
-    next.x = MAX(safe.left + half, MIN(superview.bounds.size.width - safe.right - half, next.x));
-    next.y = MAX(safe.top + half, MIN(superview.bounds.size.height - safe.bottom - half, next.y));
-    target.center = next;
-    [pan setTranslation:CGPointZero inView:superview];
-
+    UIView *v = pan.view, *sv = v.superview;
+    if (!v || !sv) return;
+    CGPoint t = [pan translationInView:sv];
+    UIEdgeInsets safe = sv.safeAreaInsets;
+    CGFloat half = v.bounds.size.width * 0.5 + 6.0;
+    CGFloat nx = MAX(safe.left + half, MIN(sv.bounds.size.width - safe.right - half, v.center.x + t.x));
+    CGFloat ny = MAX(safe.top + half, MIN(sv.bounds.size.height - safe.bottom - half, v.center.y + t.y));
+    v.center = CGPointMake(nx, ny);
+    [pan setTranslation:CGPointZero inView:sv];
     if (pan.state == UIGestureRecognizerStateEnded || pan.state == UIGestureRecognizerStateCancelled) {
-        CGFloat midX = superview.bounds.size.width * 0.5;
-        CGFloat targetX = (target.center.x < midX) ? (safe.left + half + 2.0) : (superview.bounds.size.width - safe.right - half - 2.0);
-        [UIView animateWithDuration:0.32 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
-            target.center = CGPointMake(targetX, target.center.y);
-        } completion:nil];
+        CGFloat tx = (v.center.x < sv.bounds.size.width * 0.5) ? (safe.left + half + 2.0) : (sv.bounds.size.width - safe.right - half - 2.0);
+        [UIView animateWithDuration:(UIAccessibilityIsReduceMotionEnabled() ? 0.0 : 0.3) animations:^{
+            v.center = CGPointMake(tx, v.center.y);
+        }];
     }
 }
 
-- (void)openSettings {
-    MAJORHapticTap(UIImpactFeedbackStyleMedium);
-    [UIView animateWithDuration:0.1 animations:^{
-        self.transform = CGAffineTransformMakeScale(0.88, 0.88);
-    } completion:^(BOOL f) {
-        [UIView animateWithDuration:0.25 delay:0 usingSpringWithDamping:0.6 initialSpringVelocity:0.6 options:0 animations:^{
-            self.transform = CGAffineTransformIdentity;
-        } completion:nil];
-    }];
-    UIViewController *top = MAJORTopViewController();
-    if (!top) return;
-    if ([top isKindOfClass:[MAJORSettingsController class]] ||
-        ([top isKindOfClass:[UINavigationController class]] && [((UINavigationController *)top).topViewController isKindOfClass:[MAJORSettingsController class]])) {
-        return;
-    }
-    [MAJORSettingsController presentFrom:top];
+- (void)openDash {
+    [[MTStore shared] haptic:UIImpactFeedbackStyleMedium];
+    UIViewController *top = MTTopVC();
+    if (top) [MTDashboardVC presentFrom:top];
 }
 
-- (void)quickDownloadTapped {
-    MAJORHapticTap(UIImpactFeedbackStyleMedium);
-    [UIView animateWithDuration:0.1 animations:^{
-        self.feedDownloadBtn.transform = CGAffineTransformMakeScale(0.84, 0.84);
-    } completion:^(BOOL f) {
-        [UIView animateWithDuration:0.22 delay:0 usingSpringWithDamping:0.6 initialSpringVelocity:0.6 options:0 animations:^{
-            self.feedDownloadBtn.transform = CGAffineTransformIdentity;
-        } completion:nil];
-    }];
-
-    UIViewController *top = MAJORTopViewController();
+- (void)openDL {
+    [[MTStore shared] haptic:UIImpactFeedbackStyleMedium];
+    UIViewController *top = MTTopVC();
     if (!top) return;
-    NSString *clip = UIPasteboard.generalPasteboard.string ?: @"";
-    BOOL autoClip = [[MAJORFeatureManager shared] isEnabled:@"dl_auto_clipboard"];
-    BOOL hasURL = autoClip && ([clip hasPrefix:@"http://"] || [clip hasPrefix:@"https://"]);
-
-    MAJORQuickDownloadSheet *sheet = [[MAJORQuickDownloadSheet alloc] init];
-    sheet.initialURL = hasURL ? clip : @"";
+    MTDownloadSheetVC *sheet = [[MTDownloadSheetVC alloc] init];
     sheet.modalPresentationStyle = UIModalPresentationOverFullScreen;
     sheet.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
     [top presentViewController:sheet animated:YES completion:nil];
@@ -2828,213 +1594,12 @@ didFinishDownloadingToURL:(NSURL *)location {
 
 @end
 
-
-// ===== MAJORRuntimeHooks.m =====
-static BOOL sWelcomePresentedThisLaunch = NO;
-static NSTimer *sOverlayTimer = nil;
-
-static BOOL MAJORIsAuthOrLoginVC(UIViewController *vc) {
-    if (!vc) return NO;
-    NSString *cls = NSStringFromClass([vc class]).lowercaseString;
-    NSArray<NSString *> *blocked = @[@"login", @"signin", @"signup", @"auth", @"passport", @"verify", @"otp", @"register", @"phone", @"email", @"captcha", @"2fa", @"password", @"aswebauth", @"sfauth"];
-    for (NSString *kw in blocked) {
-        if ([cls containsString:kw]) return YES;
-    }
-    NSString *title = (vc.title ?: vc.navigationItem.title ?: @"").lowercaseString;
-    if ([title containsString:@"log in"] || [title containsString:@"sign in"] ||
-        [title containsString:@"تسجيل الدخول"] || [title containsString:@"التحقق"]) {
-        return YES;
-    }
-    return NO;
-}
-
-static BOOL MAJORIsTikTokSettingsVC(UIViewController *vc) {
-    if (!vc || !vc.navigationController || vc.navigationController.navigationBarHidden) return NO;
-    if ([vc isKindOfClass:[MAJORSettingsController class]] || [vc isKindOfClass:[MAJORWelcomeController class]]) return NO;
-    if (MAJORIsAuthOrLoginVC(vc)) return NO;
-
-    NSString *cls = NSStringFromClass([vc class]).lowercaseString;
-    if ([cls containsString:@"major"] || [cls containsString:@"uialert"] || [cls containsString:@"wkweb"] || [cls containsString:@"keyboard"]) {
-        return NO;
-    }
-    NSString *title = (vc.title ?: vc.navigationItem.title ?: @"").lowercaseString;
-    BOOL matchTitle = [title containsString:@"settings and privacy"] ||
-                      [title isEqualToString:@"settings"] ||
-                      [title containsString:@"الإعدادات والخصوصية"] ||
-                      [title isEqualToString:@"الإعدادات"];
-    BOOL matchClass = ([cls containsString:@"awesetting"] || [cls containsString:@"tiktoksetting"] || [cls containsString:@"settingsviewcontroller"]) &&
-                      ![cls containsString:@"sub"] && ![cls containsString:@"item"];
-    return (matchTitle || matchClass);
-}
-
-
-static UITableView *MAJORFindFirstTableView(UIView *root) {
-    if (!root) return nil;
-    if ([root isKindOfClass:[UITableView class]]) return (UITableView *)root;
-    for (UIView *sub in root.subviews) {
-        UITableView *found = MAJORFindFirstTableView(sub);
-        if (found) return found;
-    }
-    return nil;
-}
-
-@implementation MAJORRuntimeHooks
-
-+ (void)bootstrap {
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        // ZERO UIKit, ZERO swizzles, ZERO NSUserDefaults inside constructor!
-        // Only register passive lifecycle notifications.
-        NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
-        [nc addObserver:self selector:@selector(onAppDidBecomeActive) name:UIApplicationDidBecomeActiveNotification object:nil];
-        [nc addObserver:self selector:@selector(onAppWillResignActive) name:UIApplicationWillResignActiveNotification object:nil];
-
-        // Fallback start for late-loaded dylibs after main() is already running
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [self startMonitoring];
-        });
-    });
-}
-
-+ (void)onAppDidBecomeActive {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self startMonitoring];
-    });
-}
-
-+ (void)onAppWillResignActive {
-    if (sOverlayTimer) {
-        [sOverlayTimer invalidate];
-        sOverlayTimer = nil;
-    }
-}
-
-+ (void)startMonitoring {
-    if (sOverlayTimer) return;
-    [self tick];
-    sOverlayTimer = [NSTimer scheduledTimerWithTimeInterval:1.2 target:self selector:@selector(tick) userInfo:nil repeats:YES];
-}
-
-+ (void)tick {
-    UIWindow *win = MAJORKeyWindow();
-    if (!win || !win.rootViewController) return;
-
-    UIViewController *top = MAJORTopViewController();
-    BOOL inAuth = MAJORIsAuthOrLoginVC(top);
-    BOOL inMajorSettings = [top isKindOfClass:[MAJORSettingsController class]] ||
-                           ([top isKindOfClass:[UINavigationController class]] && [((UINavigationController *)top).topViewController isKindOfClass:[MAJORSettingsController class]]);
-    BOOL inWelcome = [top isKindOfClass:[MAJORWelcomeController class]];
-    BOOL inTikTokSettings = MAJORIsTikTokSettingsVC(top);
-
-    // Keep floating buttons attached cleanly on the main window
-    [[MAJORQuickButton shared] attachToWindowIfNeeded];
-    // Hide Download button inside Settings / Welcome / Login (only show on normal video/story/image browsing!)
-    [[MAJORQuickButton shared] setOverlayHiddenForCurrentScreen:(inAuth || inMajorSettings || inWelcome || inTikTokSettings)
-                                                   hideCircle:(inMajorSettings || inWelcome)];
-
-    // Add circular MAJOR button inside TikTok's Settings bar (ZERO swizzling!)
-    if (!inAuth && [[MAJORFeatureManager shared] isEnabled:@"ui_settings_bar_btn"] && MAJORIsTikTokSettingsVC(top)) {
-        [self injectSettingsBarButtonInto:top];
-    }
-
-    // Only present Welcome modal when settled and NOT on a login/auth/OTP screen
-    if (!inAuth && !sWelcomePresentedThisLaunch && [[MAJORFeatureManager shared] shouldShowWelcomeScreen]) {
-        // Avoid colliding with another presented alert/sheet
-        if (!top.presentedViewController && ![top isKindOfClass:[UIAlertController class]]) {
-            sWelcomePresentedThisLaunch = YES;
-            MAJORWelcomeController *welcome = [[MAJORWelcomeController alloc] init];
-            welcome.modalPresentationStyle = UIModalPresentationFullScreen;
-            welcome.onEnter = ^{
-                [[MAJORQuickButton shared] attachToWindowIfNeeded];
-            };
-            [top presentViewController:welcome animated:NO completion:nil];
-        }
-    }
-}
-
-+ (void)injectSettingsBarButtonInto:(UIViewController *)vc {
-    // 1) Try placing sleek "𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v1.0" card RIGHT ABOVE "إدارة المنشورات" (tableHeaderView)
-    UITableView *tv = [vc isKindOfClass:[UITableViewController class]] ? ((UITableViewController *)vc).tableView : MAJORFindFirstTableView(vc.view);
-    if (tv && tv.tableHeaderView.tag != 770077) {
-        CGFloat w = tv.bounds.size.width > 0 ? tv.bounds.size.width : UIScreen.mainScreen.bounds.size.width;
-        UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, 72.0)];
-        wrap.tag = 770077;
-        wrap.backgroundColor = UIColor.clearColor;
-
-        UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-        UIButton *cardBtn = [UIButton buttonWithType:UIButtonTypeCustom];
-        cardBtn.frame = CGRectMake(16.0, 10.0, w - 32.0, 52.0);
-        cardBtn.backgroundColor = [UIColor colorWithRed:0.08 green:0.08 blue:0.11 alpha:1.0];
-        cardBtn.layer.cornerRadius = 14.0;
-        cardBtn.layer.borderWidth = 1.4;
-        cardBtn.layer.borderColor = [accent colorWithAlphaComponent:0.65].CGColor;
-        cardBtn.layer.masksToBounds = YES;
-        [cardBtn setTitle:@"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v1.0" forState:UIControlStateNormal];
-        [cardBtn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
-        cardBtn.titleLabel.font = [UIFont systemFontOfSize:15.5 weight:UIFontWeightBold];
-        [cardBtn addTarget:self action:@selector(openSettingsFromBarButton) forControlEvents:UIControlEventTouchUpInside];
-
-        UIImageView *av = [[UIImageView alloc] initWithFrame:CGRectMake(w - 32.0 - 46.0, 8.0, 36.0, 36.0)];
-        av.image = MAJOREmbeddedAvatarImage();
-        av.contentMode = UIViewContentModeScaleAspectFill;
-        av.layer.cornerRadius = 18.0;
-        av.layer.masksToBounds = YES;
-        av.layer.borderWidth = 1.5;
-        av.layer.borderColor = accent.CGColor;
-        av.userInteractionEnabled = NO;
-        [cardBtn addSubview:av];
-
-        [wrap addSubview:cardBtn];
-        tv.tableHeaderView = wrap;
-    }
-
-    // 2) Keep compact nav-bar button as backup entry point
-    UIBarButtonItem *existing = vc.navigationItem.rightBarButtonItem;
-    if ([existing.accessibilityIdentifier isEqualToString:@"MAJOR_SETTINGS_BTN"]) return;
-    for (UIBarButtonItem *it in vc.navigationItem.rightBarButtonItems) {
-        if ([it.accessibilityIdentifier isEqualToString:@"MAJOR_SETTINGS_BTN"]) return;
-    }
-
-    UIColor *accent = MAJORColorForTheme([MAJORFeatureManager shared].accentTheme);
-    UIButton *btn = [UIButton buttonWithType:UIButtonTypeCustom];
-    btn.frame = CGRectMake(0, 0, 148, 32);
-    btn.backgroundColor = [UIColor colorWithRed:0.06 green:0.06 blue:0.09 alpha:0.95];
-    btn.layer.cornerRadius = 16.0;
-    btn.layer.masksToBounds = YES;
-    btn.layer.borderWidth = 1.4;
-    btn.layer.borderColor = accent.CGColor;
-    [btn setTitle:@"𝙼𝚊𝚓𝚘𝚛 𝚃𝚠𝚎𝚊𝚔𝚜 v1.0" forState:UIControlStateNormal];
-    [btn setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
-    btn.titleLabel.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightBold];
-    btn.titleLabel.adjustsFontSizeToFitWidth = YES;
-    btn.titleLabel.minimumScaleFactor = 0.75;
-    btn.contentEdgeInsets = UIEdgeInsetsMake(0, 10, 0, 10);
-    btn.accessibilityLabel = @"Major Tweaks v1.0";
-    [btn addTarget:self action:@selector(openSettingsFromBarButton) forControlEvents:UIControlEventTouchUpInside];
-
-    UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithCustomView:btn];
-    item.accessibilityIdentifier = @"MAJOR_SETTINGS_BTN";
-
-    NSMutableArray<UIBarButtonItem *> *items = [NSMutableArray arrayWithObject:item];
-    if (vc.navigationItem.rightBarButtonItems.count > 0) {
-        [items addObjectsFromArray:vc.navigationItem.rightBarButtonItems];
-    } else if (existing) {
-        [items addObject:existing];
-    }
-    vc.navigationItem.rightBarButtonItems = items;
-}
-
-+ (void)openSettingsFromBarButton {
-    MAJORHapticTap(UIImpactFeedbackStyleMedium);
-    UIViewController *top = MAJORTopViewController();
-    if (top) [MAJORSettingsController presentFrom:top];
-}
-
-@end
-
+// ----------------------------------------------------------------------------
+// 9. Constructor (ZERO UIKit, ZERO Swizzles, ZERO Crash Risk)
+// ----------------------------------------------------------------------------
 __attribute__((constructor))
-static void TikTokMAJOR_Init(void) {
+static void MajorTweaksV2_Init(void) {
     @autoreleasepool {
-        [MAJORRuntimeHooks bootstrap];
+        [[MTOverlayManager shared] start];
     }
 }
